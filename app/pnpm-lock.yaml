@@ -8,13 +8,16 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/newsreader':
+      '@fontsource/big-shoulders-display':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/courier-prime':
+      '@fontsource/bodoni-moda':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/league-gothic':
+      '@fontsource/cutive-mono':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource/libre-caslon-text':
         specifier: ^5.3.0
         version: 5.3.0
       '@react-three/drei':
@@ -206,14 +209,17 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource-variable/newsreader@5.3.0':
-    resolution: {integrity: sha512-rrzYi43qMpbzwuFtf9OkWH8sxAPVPcQQQEwXpPtwaKYeJ8yVg5aLs5kawmo1f2Q1t1M38TLmEKCkGVDsYwgdFw==}
+  '@fontsource/big-shoulders-display@5.3.0':
+    resolution: {integrity: sha512-d4+Tcsq/WfoKeqWfB6wFdeNDsSYYnilJbSNNpf5w53MlWrGHAc9YvkAjC6id6PgFDiGaFKsXfP0RFAQtpt0bog==}
 
-  '@fontsource/courier-prime@5.3.0':
-    resolution: {integrity: sha512-KIi1k4VG1Wv+/CGpb1AUpLkUuOAQA6zmvthqxOZGN0AV8BEgQgbK7qAtquv14zsBJAY1bb5BHIEbWVFLgENh0w==}
+  '@fontsource/bodoni-moda@5.3.0':
+    resolution: {integrity: sha512-Wt2XBCHivYxkTP3ydq/Ax+7VshwsOh/6ayA5om2t+yClCkGwLPj2Mi6OnyMANjyLcqDUWs4rlOHnc8SBLf6/pA==}
 
-  '@fontsource/league-gothic@5.3.0':
-    resolution: {integrity: sha512-gqedetX+UlaiJgLiPnOzWGB1sY3OtNhS8YMjTy2D73AcsagIqpdIizssr1MStcUYf3D/zzanECuXawIgMGZxDg==}
+  '@fontsource/cutive-mono@5.3.0':
+    resolution: {integrity: sha512-2E3zbb6eLvsw9cqeXNeoxWPMD0Dqs3z0DlgeUuB6NSjwkOVLFVp6T0DG36OERKfC4Nb+6QhU1kEOIctZbq49hg==}
+
+  '@fontsource/libre-caslon-text@5.3.0':
+    resolution: {integrity: sha512-zuGBMEtekNBbeH4YIbL2sUu8BZKFGr1o6b41v/QPnWaEAOgZHSf4ZFdr90YmRbE3uB5G1oAEIIACgwnFRk/F7w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2513,11 +2519,13 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fontsource-variable/newsreader@5.3.0': {}
+  '@fontsource/big-shoulders-display@5.3.0': {}
 
-  '@fontsource/courier-prime@5.3.0': {}
+  '@fontsource/bodoni-moda@5.3.0': {}
 
-  '@fontsource/league-gothic@5.3.0': {}
+  '@fontsource/cutive-mono@5.3.0': {}
+
+  '@fontsource/libre-caslon-text@5.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

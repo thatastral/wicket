@@ -6,169 +6,222 @@ import { AnimatePresence, motion } from "motion/react";
 import { useProgress } from "@react-three/drei";
 import type { DoorPhase } from "./door-scene";
 import { FilmGrain, Letterbox, ProjectorVeil } from "@/components/cinema/film";
-import { Leader } from "@/components/cinema/leader";
-import { WicketMark } from "@/components/brand/wicket-mark";
+import { WicketWordmark } from "@/components/brand/wicket-mark";
+import { sfx } from "@/lib/sound";
 
 const DoorScene = dynamic(() => import("./door-scene").then((m) => m.DoorScene), { ssr: false });
 
 type Recipient = { name: string; title?: string | null };
 
-const settle = [0.16, 1, 0.3, 1] as const;
+export const settle = [0.16, 1, 0.3, 1] as const;
 
+/**
+ * Pacing (from first frame): picture fades up 0–0.9s, title holds 0.3–2.2s, the knock
+ * prompt is live by 2.4s. Knock → wicket opens at 0.9s → push through at 2.2s → cut at 3.0s.
+ */
 export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; onEnter?: () => void }) {
-  const { progress, active } = useProgress();
-  const [rolling, setRolling] = useState(false); // leader finished
+  const { active, progress } = useProgress();
+  const ready = !active && progress >= 100;
   const [phase, setPhase] = useState<DoorPhase>("intro");
-  const [card, setCard] = useState<0 | 1 | 2>(0); // opening title cards
+  const [title, setTitle] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [nudge, setNudge] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const startReel = useCallback(() => {
-    setRolling(true);
-    later(400, () => setCard(1));
-    later(3200, () => setCard(2));
-    later(5600, () => setCard(0));
-    later(6700, () => setPhase("idle"));
-  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    sfx.ambience("alley");
+    later(300, () => setTitle(true));
+    later(2200, () => setTitle(false));
+    later(2400, () => setPhase("idle"));
+    // If nobody knocks for a while, the light under the door breathes to invite them.
+    later(7400, () => setNudge(true));
+  }, [ready]);
 
   const knock = useCallback(() => {
     if (phase !== "idle") return;
+    sfx.play("knock");
     setPhase("knocking");
-    later(1500, () => setPhase("open"));
-    later(4300, () => setPhase("enter"));
-    later(6200, () => onEnter?.());
+    later(900, () => {
+      sfx.play("door-open");
+      setPhase("open");
+    });
+    later(2200, () => setPhase("enter"));
+    later(3000, () => {
+      sfx.stopAmbience();
+      onEnter?.();
+    });
   }, [phase, onEnter]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === "k" || e.key === "Enter") knock();
+      if (e.repeat) return;
+      if (e.key.toLowerCase() === "k" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        knock();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [knock]);
 
-  const showUI = phase === "idle" || phase === "knocking";
+  const canKnock = phase === "idle";
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-night" style={{ cursor: hovering && phase === "idle" ? "pointer" : "default" }}>
-      <div className="gate-weave absolute inset-0">
-        <DoorScene phase={phase} recipient={recipient} onKnock={knock} onHover={setHovering} />
-      </div>
+    <main className="fixed inset-0 overflow-hidden bg-night" style={{ cursor: hovering && canKnock ? "pointer" : "default" }}>
+      <motion.div
+        className="gate-weave absolute inset-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: ready ? 1 : 0 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
+      >
+        <DoorScene
+          phase={phase}
+          recipient={recipient}
+          onKnock={knock}
+          onHover={setHovering}
+          invite={canKnock && (hovering || nudge)}
+        />
+      </motion.div>
 
       <ProjectorVeil />
-      <Letterbox open={rolling} />
+      <Letterbox open />
       <FilmGrain />
 
-      {/* fade to black on entering */}
+      {/* Quiet until the picture is ready: no countdown, just the lamp coming on. */}
+      <AnimatePresence>
+        {!ready && (
+          <motion.p
+            className="fixed inset-x-0 top-1/2 z-40 text-center font-type text-xs tracking-[0.3em] text-paper/45 uppercase"
+            exit={{ opacity: 0, transition: { duration: 0.3 } }}
+          >
+            Lighting the lamp…
+          </motion.p>
+        )}
+      </AnimatePresence>
+
       <motion.div
         className="pointer-events-none fixed inset-0 z-[35] bg-black"
         initial={false}
         animate={{ opacity: phase === "enter" ? 1 : 0 }}
-        transition={{ duration: 1.6, delay: phase === "enter" ? 0.9 : 0, ease: "easeIn" }}
+        transition={{ duration: 0.75, delay: phase === "enter" ? 0.1 : 0, ease: "easeIn" }}
       />
 
-      {/* Opening title cards, centred like 1940s credits */}
-      <AnimatePresence mode="wait">
-        {card === 1 && (
-          <motion.p
-            key="presents"
-            className="fixed inset-x-0 top-1/2 z-40 -translate-y-1/2 text-center font-type text-[13px] tracking-[0.42em] text-paper/80 uppercase"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.1 }}
-          >
-            A Wicket picture
-          </motion.p>
-        )}
-        {card === 2 && (
+      <AnimatePresence>
+        {title && (
           <motion.div
             key="title"
-            className="fixed inset-x-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-5 text-paper"
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.9 } }}
-            transition={{ duration: 1.6, ease: settle }}
+            className="fixed inset-x-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-3 text-paper"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.35 } }}
+            transition={{ duration: 0.7, ease: settle }}
           >
-            <span className="font-type text-[13px] tracking-[0.42em] uppercase text-paper/70">The door of</span>
-            <h1 className="font-display text-[clamp(64px,11vw,168px)] leading-[0.82] tracking-[0.02em] uppercase [text-shadow:0_0_40px_rgba(0,0,0,.6)]">
+            <span className="font-flourish text-[clamp(20px,2vw,28px)] italic text-paper/80">The door of</span>
+            <h1 className="font-display text-[clamp(64px,10vw,156px)] leading-[0.85] font-extrabold tracking-[0.01em] uppercase [text-shadow:0_0_40px_rgba(0,0,0,.6)]">
               {recipient.name}
             </h1>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Lower third and the one action. Sits inside the letterbox, like a subtitle. */}
+      {/* Lower third + the one action. */}
       <AnimatePresence>
-        {showUI && (
+        {(phase === "idle" || phase === "knocking") && (
           <motion.div
-            className="fixed inset-x-0 bottom-0 z-40 flex items-end justify-between gap-8 px-[4.5vw] pb-[max(calc((100vh-100vw/2.39)/2+28px),28px)]"
-            initial={{ opacity: 0, y: 10 }}
+            className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start justify-between gap-6 px-[4.5vw] pb-[max(calc((100vh-100vw/2.39)/2+28px),28px)] sm:flex-row sm:items-end"
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.4 } }}
-            transition={{ duration: 1.2, ease: settle }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            transition={{ duration: 0.5, ease: settle }}
           >
             <div className="max-w-md">
-              <p className="font-display text-[clamp(28px,2.8vw,42px)] leading-none tracking-[0.04em] uppercase text-paper">
+              <p className="font-display text-[clamp(30px,2.8vw,42px)] leading-none font-extrabold tracking-[0.02em] uppercase text-paper">
                 {recipient.name}
               </p>
               {recipient.title ? (
-                <p className="mt-2 font-type text-[13px] tracking-[0.12em] text-smoke">{recipient.title}</p>
+                <p className="mt-2 font-type text-[13px] tracking-[0.08em] text-smoke">{recipient.title}</p>
               ) : null}
-              <p className="mt-5 max-w-sm font-serif text-[17px] leading-snug text-paper/80 italic">
+              <p className="mt-4 max-w-sm font-serif text-[16px] leading-relaxed text-paper/75 italic">
                 Busy people keep a small door. Knock, make your case aloud, and the Keeper decides if it goes in.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={knock}
-              disabled={phase !== "idle"}
-              className="group relative flex shrink-0 items-center gap-4 rounded-[2px] border border-brass/60 bg-black/40 py-3 pr-6 pl-4 text-left backdrop-blur-[2px] transition-[border-color,background-color,transform] duration-200 ease-settle hover:border-lamp hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lamp active:scale-[0.98] disabled:opacity-60"
-            >
-              <span className="grid size-10 place-items-center rounded-full border border-brass/50 text-lamp transition-colors group-hover:border-lamp">
-                <WicketMark className="h-6 w-auto" />
-              </span>
-              <span>
-                <span className="block font-display text-[26px] leading-none tracking-[0.08em] uppercase text-lamp">
-                  {phase === "knocking" ? "Knocking…" : "Knock"}
-                </span>
-                <span className="mt-1 block font-type text-[11px] tracking-[0.2em] text-smoke uppercase">
-                  or press K
-                </span>
-              </span>
-            </button>
+            <KnockButton onKnock={knock} knocking={phase === "knocking"} />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Subtitles: the Keeper speaks before you see him */}
       <AnimatePresence>
-        {(phase === "open" || phase === "enter") && (
+        {phase === "open" && (
           <motion.p
             key="sub"
-            className="fixed inset-x-0 bottom-[max(calc((100vh-100vw/2.39)/2+36px),36px)] z-40 text-center font-type text-[clamp(15px,1.3vw,19px)] text-[#f4e9c8] [text-shadow:0_1px_2px_#000]"
+            className="fixed inset-x-0 bottom-[max(calc((100vh-100vw/2.39)/2+36px),36px)] z-40 px-6 text-center font-type text-[clamp(15px,1.3vw,19px)] text-[#f4e9c8] [text-shadow:0_1px_2px_#000]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, delay: 0.6 }}
+            transition={{ duration: 0.2, delay: 0.2 }}
           >
-            <span className="text-smoke">THE KEEPER:</span> Ah. A visitor. Do come in. Mind the umbrella stand.
+            <span className="text-smoke">THE KEEPER:</span> Ah. A visitor. Do come in.
           </motion.p>
         )}
       </AnimatePresence>
 
-      {/* corner mark, like a studio bug */}
-      <div className="pointer-events-none fixed top-[max(calc((100vh-100vw/2.39)/2+22px),22px)] left-[4.5vw] z-40 flex items-center gap-2 text-paper/55">
-        <WicketMark className="h-5 w-auto" glow={false} />
-        <span className="font-display text-[15px] tracking-[0.18em] uppercase">Wicket</span>
+      <div className="pointer-events-none fixed top-[max(calc((100vh-100vw/2.39)/2+22px),22px)] left-[4.5vw] z-40 text-paper/60">
+        <WicketWordmark className="text-[22px]" />
       </div>
-
-      <AnimatePresence>
-        {!rolling && <Leader progress={progress} ready={!active && progress >= 100} onDone={startReel} />}
-      </AnimatePresence>
     </main>
+  );
+}
+
+/** The one thing to do on this screen. Lit like the door, impossible to miss, quiet about it. */
+function KnockButton({ onKnock, knocking }: { onKnock: () => void; knocking: boolean }) {
+  return (
+    <div className="relative flex shrink-0 flex-col items-end gap-2">
+      <button
+        type="button"
+        onClick={onKnock}
+        disabled={knocking}
+        className="group relative isolate flex items-center gap-4 rounded-[3px] bg-lamp py-4 pr-7 pl-5 text-ink shadow-[0_0_0_1px_rgba(255,214,150,.6),0_10px_40px_-6px_rgba(255,180,92,.55)] transition-[transform,box-shadow,background-color] duration-150 ease-settle hover:bg-[#ffd796] hover:shadow-[0_0_0_1px_rgba(255,214,150,.9),0_14px_56px_-4px_rgba(255,180,92,.75)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lamp active:scale-[0.97] disabled:cursor-default"
+      >
+        {/* slow breathing halo so the eye finds it */}
+        {!knocking && (
+          <span
+            aria-hidden
+            className="absolute -inset-1 -z-10 rounded-[5px] bg-lamp/40 blur-md motion-safe:animate-[knock-breathe_2.4s_ease-in-out_infinite]"
+          />
+        )}
+        <KnuckleIcon className="size-7" knocking={knocking} />
+        <span className="text-left">
+          <span className="block font-display text-[26px] leading-none font-extrabold tracking-[0.04em] uppercase">
+            {knocking ? "Knocking…" : "Knock on the door"}
+          </span>
+        </span>
+      </button>
+      <p className="font-type text-[12px] tracking-[0.12em] text-paper/55">
+        or press <kbd className="rounded-[2px] border border-paper/30 px-1.5 py-0.5 text-paper/80">K</kbd>
+      </p>
+    </div>
+  );
+}
+
+function KnuckleIcon({ className, knocking }: { className?: string; knocking: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className={`${className} ${knocking ? "motion-safe:animate-[knock-rap_.3s_ease-out_3]" : ""}`}
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* a fist, knuckles forward */}
+      <path d="M9 13.5V11a2 2 0 0 1 4 0v1.5M13 12V9.5a2 2 0 0 1 4 0V12M17 12v-1.5a2 2 0 0 1 4 0V13M21 13a2 2 0 0 1 4 0v4.5c0 4.7-3.6 8.5-8.3 8.5h-.9c-3.2 0-6-1.9-7.2-4.8L7 17.6a2 2 0 0 1 3.5-1.8L12 18" />
+      <path d="M3 7.5 5.5 9M3 13h2.5M4.5 2.8 6.6 5.4" strokeWidth="1.6" />
+    </svg>
   );
 }

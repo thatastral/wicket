@@ -231,11 +231,13 @@ function Interior() {
   );
 }
 
-function Gate({ phase, onKnock, hover }: { phase: DoorPhase; onKnock: () => void; hover: (v: boolean) => void }) {
+function Gate({ phase, onKnock, hover, invite }: { phase: DoorPhase; onKnock: () => void; hover: (v: boolean) => void; invite: boolean }) {
   const wood = useTiled("wood", [1.6, 0.8], Math.PI / 2);
   const wicket = useRef<THREE.Group>(null);
   const spill = useRef<THREE.SpotLight>(null);
   const seams = useRef<THREE.MeshBasicMaterial>(null);
+  const sideSeam = useRef<THREE.MeshBasicMaterial>(null);
+  const knocker = useRef<THREE.MeshStandardMaterial>(null);
   const opening = phase === "open" || phase === "enter";
 
   useFrame((state, dt) => {
@@ -243,11 +245,16 @@ function Gate({ phase, onKnock, hover }: { phase: DoorPhase; onKnock: () => void
     if (!g) return;
     // The wicket swings inward with a heavy, damped ease; it catches once on the latch.
     const target = opening ? -1.25 : 0;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, target, opening ? 1.6 : 6, dt);
-    if (spill.current) spill.current.intensity = THREE.MathUtils.damp(spill.current.intensity, opening ? 90 : 0, 2.2, dt);
-    if (seams.current) {
-      const flicker = 0.85 + Math.sin(state.clock.elapsedTime * 13.1) * 0.04 + Math.sin(state.clock.elapsedTime * 3.7) * 0.06;
-      seams.current.color.copy(SODIUM).multiplyScalar(2.6 * flicker);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, target, opening ? 2.6 : 6, dt);
+    if (spill.current) spill.current.intensity = THREE.MathUtils.damp(spill.current.intensity, opening ? 90 : 0, 3.2, dt);
+    const t = state.clock.elapsedTime;
+    const flicker = 0.85 + Math.sin(t * 13.1) * 0.04 + Math.sin(t * 3.7) * 0.06;
+    // When inviting a knock, the light at the seams swells slowly: someone is waiting.
+    const breathe = invite ? 1.6 + Math.sin(t * 2.6) * 0.9 : 1;
+    seams.current?.color.copy(SODIUM).multiplyScalar(2.6 * flicker * breathe);
+    sideSeam.current?.color.copy(SODIUM).multiplyScalar(2 * breathe);
+    if (knocker.current) {
+      knocker.current.emissiveIntensity = THREE.MathUtils.damp(knocker.current.emissiveIntensity, invite ? 0.9 + Math.sin(t * 2.6) * 0.5 : 0, 6, dt);
     }
   });
 
@@ -289,7 +296,7 @@ function Gate({ phase, onKnock, hover }: { phase: DoorPhase; onKnock: () => void
       </mesh>
       <mesh position={[rightEdge - 0.004, WK_H / 2, 0.075]}>
         <planeGeometry args={[0.008, WK_H - 0.02]} />
-        <meshBasicMaterial color={SODIUM.clone().multiplyScalar(2)} toneMapped={false} />
+        <meshBasicMaterial ref={sideSeam} color={SODIUM.clone().multiplyScalar(2)} toneMapped={false} />
       </mesh>
 
       {/* the wicket: hinged on its left edge */}
@@ -309,7 +316,7 @@ function Gate({ phase, onKnock, hover }: { phase: DoorPhase; onKnock: () => void
           {/* the knocker */}
           <mesh position={[0.22, 1.08, 0.1]}>
             <torusGeometry args={[0.065, 0.011, 10, 28]} />
-            <meshStandardMaterial color="#8a6a33" metalness={1} roughness={0.28} />
+            <meshStandardMaterial ref={knocker} color="#8a6a33" metalness={1} roughness={0.28} emissive="#ffb45c" emissiveIntensity={0} />
           </mesh>
           <mesh position={[0.22, 1.15, 0.085]}>
             <cylinderGeometry args={[0.022, 0.022, 0.03, 16]} />
@@ -358,7 +365,7 @@ function Nameplate({ name, title }: { name: string; title?: string | null }) {
         </mesh>
       ))}
       <Text
-        font="/fonts/league-gothic.woff"
+        font="/fonts/big-shoulders-800.woff"
         fontSize={0.105}
         letterSpacing={0.08}
         position={[0, title ? 0.035 : 0, 0.0105]}
@@ -372,7 +379,7 @@ function Nameplate({ name, title }: { name: string; title?: string | null }) {
       </Text>
       {title ? (
         <Text
-          font="/fonts/courier-prime.woff"
+          font="/fonts/cutive-mono.woff"
           fontSize={0.028}
           position={[0, -0.07, 0.0105]}
           anchorX="center"
@@ -641,7 +648,7 @@ function CameraRig({ phase }: { phase: DoorPhase }) {
     // breathing, handheld
     target.x += Math.sin(t * 0.37) * 0.03;
     target.y += Math.sin(t * 0.53) * 0.02;
-    const lambda = phase === "intro" ? 0.6 : phase === "enter" ? 1.1 : 1.4;
+    const lambda = phase === "intro" ? 1.1 : phase === "enter" ? 2.2 : phase === "open" ? 2 : 1.6;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, target.x, lambda, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, target.y, lambda, dt);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, target.z, lambda, dt);
@@ -649,7 +656,7 @@ function CameraRig({ phase }: { phase: DoorPhase }) {
     // three knocks: three thumps of the frame
     if (knockAt.current !== null) {
       const k = (performance.now() - knockAt.current) / 1000;
-      const hit = [0, 0.42, 0.84].reduce((acc, at) => acc + Math.max(0, 1 - Math.abs(k - at) * 9) * 0.012, 0);
+      const hit = [0, 0.3, 0.6].reduce((acc, at) => acc + Math.max(0, 1 - Math.abs(k - at) * 9) * 0.012, 0);
       camera.position.z -= hit;
       camera.position.y += hit * 0.4;
     }
@@ -668,11 +675,13 @@ export function DoorScene({
   recipient,
   onKnock,
   onHover,
+  invite = false,
 }: {
   phase: DoorPhase;
   recipient: { name: string; title?: string | null };
   onKnock: () => void;
   onHover: (v: boolean) => void;
+  invite?: boolean;
 }) {
   return (
     <Canvas
@@ -710,7 +719,7 @@ export function DoorScene({
         </Environment>
         <Street />
         <Walls />
-        <Gate phase={phase} onKnock={onKnock} hover={onHover} />
+        <Gate phase={phase} onKnock={onKnock} hover={onHover} invite={invite} />
         <Nameplate name={recipient.name} title={recipient.title} />
         <Neon />
         <Sconce />

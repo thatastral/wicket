@@ -9,7 +9,7 @@ import "server-only";
  *
  * Off a Sprite (local dev), we fall back to the provider's base URL plus a key from env.
  */
-type Provider = "gemini" | "assemblyai" | "pushover" | "supabase" | "agentmail";
+type Provider = "gemini" | "assemblyai" | "pushover" | "supabase" | "agentmail" | "elevenlabs";
 
 type ProviderConfig = {
   gatewayEnv: string;
@@ -46,6 +46,12 @@ const providers: Record<Provider, ProviderConfig> = {
         ? { apikey: key }
         : { apikey: key, authorization: `Bearer ${key}` };
     },
+  },
+  elevenlabs: {
+    gatewayEnv: "ELEVENLABS_GATEWAY_URL",
+    baseUrl: () => "https://api.elevenlabs.io",
+    authHeaders: () =>
+      process.env.ELEVENLABS_API_KEY ? { "xi-api-key": process.env.ELEVENLABS_API_KEY } : undefined,
   },
   agentmail: {
     gatewayEnv: "AGENTMAIL_GATEWAY_URL",

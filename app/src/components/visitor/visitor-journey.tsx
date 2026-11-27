@@ -1,0 +1,488 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { DoorExperience } from "@/components/scenes/door/door-experience";
+import type { KeeperMood, OfficeShot } from "@/components/scenes/office/office-scene";
+import { FilmGrain, ProjectorVeil } from "@/components/cinema/film";
+import { WicketWordmark } from "@/components/brand/wicket-mark";
+import { Paper, PaperArea, PaperButton, PaperField, PaperHeading, StampMark } from "./paper";
+import { LiveWords, RecorderBar } from "./recorder";
+import { useRecorder } from "@/lib/client/use-recorder";
+import { demoGate, GateError, liveGate, type Session, type VisitorCase } from "@/lib/client/gate";
+import { KEEPER_LINES, type KeeperLineKey } from "@/lib/keeper-lines";
+import { sfx, speak, hush } from "@/lib/sound";
+
+const OfficeScene = dynamic(() => import("@/components/scenes/office/office-scene").then((m) => m.OfficeScene), { ssr: false });
+
+type Stage =
+  | "door"
+  | "arrive"
+  | "slip"
+  | "speak"
+  | "sending"
+  | "reading"
+  | "challenge"
+  | "deliberating"
+  | "verdict"
+  | "needs_text";
+
+type Recipient = { slug: string; name: string; title?: string | null; mustInclude?: string[] };
+
+const BAR = "7vh";
+
+export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Recipient; skipDoor?: boolean }) {
+  const gate = useMemo(() => (recipient.slug === "demo" ? demoGate(recipient.name) : liveGate(recipient.slug)), [recipient]);
+  const [stage, setStage] = useState<Stage>(skipDoor ? "arrive" : "door");
+  const [line, setLine] = useState<{ text: string; key: number } | null>(null);
+  const [visitor, setVisitor] = useState({ name: "", email: "" });
+  const [writing, setWriting] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [kase, setKase] = useState<VisitorCase | null>(null);
+  const [slam, setSlam] = useState(0);
+  const [settled, setSettled] = useState<"pleased" | "sorry" | null>(null);
+  const rec = useRecorder();
+  const readingSince = useRef(0);
+
+  // The Keeper speaks: subtitle always, voice when available.
+  const say = useCallback((key: KeeperLineKey | null, text?: string) => {
+    const t = key ? KEEPER_LINES[key] : text ?? "";
+    setLine({ text: t, key: Date.now() });
+    if (key) void speak({ line: key });
+  }, []);
+
+  // Arrival: the room settles, then he asks for your details.
+  useEffect(() => {
+    if (stage !== "arrive") return;
+    sfx.ambience("office");
+    const t = setTimeout(() => {
+      say("sit");
+      setStage("slip");
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [stage, say]);
+
+  // Poll the case while the Keeper works.
+  useEffect(() => {
+    if (!session || !["reading", "deliberating"].includes(stage)) return;
+    let alive = true;
+    let stillSaid = false;
+    const tick = async () => {
+      try {
+        const c = await gate.poll(session);
+        if (!alive) return;
+        setKase(c);
+        if (c.status === "challenge" && c.challengeQuestion) {
+          rec.reset();
+          setWriting(false);
+          setDraft("");
+          setStage("challenge");
+          setLine({ text: c.challengeQuestion, key: Date.now() });
+          void speak({ submissionId: session.id, token: session.token, kind: "challenge" });
+          return;
+        }
+        if (c.status === "needs_text") {
+          setStage("needs_text");
+          say("typeInstead");
+          return;
+        }
+        if (c.final) {
+          setStage("verdict");
+          hush();
+          setSlam((n) => n + 1);
+          setTimeout(() => sfx.play("stamp"), 680);
+          setTimeout(() => {
+            setSettled(c.status === "surfaced" ? "pleased" : "sorry");
+            setLine({ text: c.keeperLine ?? KEEPER_LINES[c.status === "surfaced" ? "surfacedSeal" : c.status === "held" ? "held" : "declinedSeal"], key: Date.now() });
+            void speak({ submissionId: session.id, token: session.token, kind: "verdict" });
+          }, 1100);
+          return;
+        }
+        if (!stillSaid && performance.now() - readingSince.current > 14000) {
+          stillSaid = true;
+          say("stillReading");
+        }
+      } catch {
+        // network blips: keep polling quietly
+      }
+      if (alive) setTimeout(tick, 1200);
+    };
+    const t = setTimeout(tick, 900);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [session, stage, gate, say, rec]);
+
+  const submitCase = async () => {
+    setError(null);
+    const audio = !writing && rec.blob ? rec.blob : undefined;
+    const text = writing ? draft.trim() : undefined;
+    if (!audio && (!text || text.length < 20)) {
+      setError("Give the Keeper a little more: who you are, what you want, and why them.");
+      return;
+    }
+    setStage("sending");
+    sfx.play("paper");
+    try {
+      const r = await gate.submit({ name: visitor.name, email: visitor.email, audio, text, heard: rec.heard });
+      setSession(r.session);
+      setKase(r.case);
+      readingSince.current = performance.now();
+      setStage("reading");
+      say("reading");
+    } catch (e) {
+      setStage("speak");
+      setError(e instanceof GateError ? e.message : "The case didn't reach the desk. Try again.");
+    }
+  };
+
+  const submitAnswer = async () => {
+    if (!session) return;
+    setError(null);
+    const audio = !writing && rec.blob ? rec.blob : undefined;
+    const text = writing ? draft.trim() : undefined;
+    if (!audio && (!text || text.length < 2)) {
+      setError("Answer the Keeper's question, aloud or in writing.");
+      return;
+    }
+    sfx.play("paper");
+    try {
+      const c = await gate.answer(session, { audio, text, heard: rec.heard });
+      setKase(c);
+      readingSince.current = performance.now();
+      setStage("deliberating");
+      say("heard");
+    } catch (e) {
+      setError(e instanceof GateError ? e.message : "The answer didn't reach the desk. Try again.");
+    }
+  };
+
+  const submitWritten = async () => {
+    if (!session) return;
+    if (draft.trim().length < 2) return setError("Write down what you said. A sentence or two will do.");
+    try {
+      const c = await gate.writeInstead(session, draft.trim());
+      setKase(c);
+      readingSince.current = performance.now();
+      setStage(c.status === "deliberating" ? "deliberating" : "reading");
+      say("reading");
+    } catch (e) {
+      setError(e instanceof GateError ? e.message : "That didn't reach the desk. Try again.");
+    }
+  };
+
+  if (stage === "door") {
+    return <DoorExperience recipient={recipient} onEnter={() => setStage("arrive")} />;
+  }
+
+  const mood: KeeperMood =
+    stage === "verdict"
+      ? settled ?? "stamping"
+      : stage === "speak"
+        ? rec.state === "recording"
+          ? "listening"
+          : "idle"
+        : stage === "challenge"
+          ? "asking"
+          : stage === "reading" || stage === "deliberating" || stage === "sending"
+            ? "reading"
+            : "idle";
+  const shot: OfficeShot =
+    stage === "arrive" ? "seat" : stage === "challenge" ? "challenge" : stage === "verdict" && !settled ? "desk" : stage === "speak" ? "lean" : "seat";
+
+  return (
+    <main className="fixed inset-0 overflow-hidden bg-night">
+      <motion.div className="gate-weave absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.1 }}>
+        <OfficeScene mood={mood} shot={shot} slam={slam} />
+      </motion.div>
+      <ProjectorVeil />
+      <FilmGrain opacity={0.09} />
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-30 bg-black" style={{ height: BAR }} />
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-black" style={{ height: BAR }} />
+
+      {/* top bar inside the letterbox */}
+      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-[4vw]" style={{ height: BAR }}>
+        <Link href="/" className="text-paper/60 transition-colors hover:text-paper" aria-label="Wicket home">
+          <WicketWordmark className="text-[20px]" />
+        </Link>
+        <div className="flex items-center gap-5">
+          <p className="hidden font-type text-[12px] tracking-[0.14em] text-paper/45 uppercase sm:block">The office of {recipient.name}</p>
+          <SoundToggle />
+        </div>
+      </header>
+
+      {/* The Keeper's subtitle */}
+      <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-6" style={{ bottom: `calc(${BAR} + min(46vh, 430px))` }}>
+        <AnimatePresence mode="wait">
+          {line && (
+            <motion.p
+              key={line.key}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              transition={{ duration: 0.25 }}
+              className="max-w-3xl text-center font-type text-[clamp(15px,1.25vw,19px)] leading-snug text-[#f4e9c8] [text-shadow:0_1px_3px_#000,0_0_18px_rgba(0,0,0,.8)]"
+            >
+              <span className="text-smoke">THE KEEPER:</span> <TypeOn text={line.text} />
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* The paper slid across the desk */}
+      <div className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: `calc(${BAR} + 18px)` }}>
+        <AnimatePresence mode="wait">
+          {stage === "slip" && (
+            <Paper id="slip" className="w-full max-w-[560px] px-8 pt-7 pb-6">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  const name = String(f.get("name") ?? "").trim();
+                  const email = String(f.get("email") ?? "").trim();
+                  if (!name) return setError("The Keeper needs a name for the ledger.");
+                  if (!/^\S+@\S+\.\S+$/.test(email)) return setError("That email won't reach you. Check it and try again.");
+                  setError(null);
+                  setVisitor({ name, email });
+                  sfx.play("pen");
+                  setStage("speak");
+                  say("listen");
+                }}
+              >
+                <PaperHeading kicker="Form W-1 · Visitor's slip">Sign the ledger</PaperHeading>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <PaperField id="name" name="name" label="Your name" autoComplete="name" autoFocus required defaultValue={visitor.name} />
+                  <PaperField
+                    id="email"
+                    name="email"
+                    type="email"
+                    label="Where replies go"
+                    autoComplete="email"
+                    required
+                    defaultValue={visitor.email}
+                    hint="Only used to send you a reply."
+                  />
+                </div>
+                <FormError error={error} />
+                <div className="mt-6 flex items-center justify-between gap-4">
+                  <p className="max-w-[240px] font-serif text-[13px] leading-snug text-ink/60 italic">
+                    Next, you&apos;ll say your case out loud. A minute is plenty.
+                  </p>
+                  <PaperButton type="submit">Take a seat</PaperButton>
+                </div>
+              </form>
+            </Paper>
+          )}
+
+          {(stage === "speak" || stage === "sending") && (
+            <Paper id="speak" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16">
+              <PaperHeading kicker={`Case for ${recipient.name}`}>Make your case</PaperHeading>
+              {writing ? (
+                <PaperArea
+                  autoFocus
+                  rows={4}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Who you are, what you want, and why them."
+                  maxLength={5000}
+                  aria-label="Your case, written"
+                />
+              ) : (
+                <LiveWords
+                  heard={rec.heard}
+                  interim={rec.interim}
+                  placeholder={
+                    rec.state === "denied"
+                      ? "The Keeper can't hear you. Allow the microphone in your browser, or write it down instead."
+                      : rec.state === "unsupported"
+                        ? "This browser won't record. Write your case down instead."
+                        : rec.state === "recording"
+                          ? "Listening…"
+                          : rec.state === "done"
+                            ? "Recorded. The Keeper will transcribe it properly."
+                            : "Who you are, what you want, and why them."
+                  }
+                />
+              )}
+              {recipient.mustInclude && recipient.mustInclude.length > 0 && !writing && rec.state === "idle" && (
+                <p className="mt-1 font-serif text-[13px] text-ink/60 italic">
+                  {recipient.name} asks that you mention: {recipient.mustInclude.join("; ")}.
+                </p>
+              )}
+              <FormError error={error} />
+              <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-ink/15 pt-4">
+                {writing ? (
+                  <button type="button" onClick={() => setWriting(false)} className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+                    Speak it instead
+                  </button>
+                ) : (
+                  <RecorderBar rec={rec} onWrite={() => (rec.stop(), setWriting(true))} />
+                )}
+                {(writing || rec.state === "done") && (
+                  <PaperButton onClick={submitCase} disabled={stage === "sending"}>
+                    {stage === "sending" ? "Handing over…" : "Hand it over"}
+                  </PaperButton>
+                )}
+              </div>
+            </Paper>
+          )}
+
+          {(stage === "reading" || stage === "deliberating") && (
+            <Paper id="reading" className="w-full max-w-[600px] px-8 py-6" tilt={0.4}>
+              <PaperHeading kicker="Filed · awaiting the Keeper">{stage === "reading" ? "Under review" : "Deliberating"}</PaperHeading>
+              <p className="max-h-[120px] overflow-hidden font-type text-[15px] leading-[26px] text-ink/80 [mask-image:linear-gradient(#000_70%,transparent)]">
+                {kase?.transcript ?? "Transcribing what you said…"}
+              </p>
+              <div className="mt-4 flex items-center gap-3 border-t border-ink/15 pt-3 font-type text-[12px] tracking-[0.1em] text-ink/60 uppercase">
+                <Dots /> {stage === "reading" ? "The Keeper is reading against the house rules" : "The Keeper is weighing your answer"}
+              </div>
+              <p className="mt-2 font-serif text-[13px] text-ink/55 italic">You can close this page. Your case is already on file.</p>
+            </Paper>
+          )}
+
+          {stage === "challenge" && kase?.challengeQuestion && (
+            <Paper id="challenge" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16" tilt={-0.3}>
+              <p className="font-type text-[11px] tracking-[0.22em] text-oxblood uppercase">One question from the Keeper</p>
+              <h2 className="mt-2 font-flourish text-[clamp(20px,1.7vw,25px)] leading-snug text-ink italic">“{kase.challengeQuestion}”</h2>
+              <div className="mt-3">
+                {writing ? (
+                  <PaperArea autoFocus rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your answer…" maxLength={3000} aria-label="Your answer, written" />
+                ) : (
+                  <LiveWords heard={rec.heard} interim={rec.interim} placeholder={rec.state === "done" ? "Recorded." : "Answer aloud. Short and specific wins."} />
+                )}
+              </div>
+              <FormError error={error} />
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-ink/15 pt-4">
+                {writing ? (
+                  <button type="button" onClick={() => setWriting(false)} className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+                    Speak it instead
+                  </button>
+                ) : (
+                  <RecorderBar rec={rec} idleLabel="Answer" onWrite={() => (rec.stop(), setWriting(true))} />
+                )}
+                {(writing || rec.state === "done") && <PaperButton onClick={submitAnswer}>Give my answer</PaperButton>}
+              </div>
+            </Paper>
+          )}
+
+          {stage === "needs_text" && (
+            <Paper id="needs-text" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16">
+              <PaperHeading kicker="The recording machine jammed">Write it down instead</PaperHeading>
+              <PaperArea autoFocus rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="What you said, in a few sentences." aria-label="Your case, written" />
+              <FormError error={error} />
+              <div className="mt-4 flex justify-end border-t border-ink/15 pt-4">
+                <PaperButton onClick={submitWritten}>Hand it over</PaperButton>
+              </div>
+            </Paper>
+          )}
+
+          {stage === "verdict" && kase && settled && <Verdict kase={kase} recipient={recipient} visitorEmail={visitor.email} />}
+        </AnimatePresence>
+      </div>
+    </main>
+  );
+}
+
+function Verdict({ kase, recipient, visitorEmail }: { kase: VisitorCase; recipient: Recipient; visitorEmail: string }) {
+  const surfaced = kase.status === "surfaced";
+  const held = kase.status === "held";
+  return (
+    <Paper id="verdict" className="w-full max-w-[600px] px-8 pt-7 pb-6" tilt={-0.8}>
+      <div className="flex items-start justify-between gap-4">
+        <PaperHeading kicker={`Case file · ${recipient.name}`}>
+          {surfaced ? "On the pile" : held ? "Filed, unread" : "Not through the wicket"}
+        </PaperHeading>
+        <StampMark tone={surfaced || held ? "oxblood" : "ink"} delay={0.05}>
+          {surfaced ? "Surfaced" : held ? "Received" : "Not today"}
+        </StampMark>
+      </div>
+      <p className="font-serif text-[16px] leading-relaxed text-ink/85">
+        {surfaced ? (
+          <>
+            {recipient.name} has been notified and your case is waiting in their review pile. A confirmation is on its way to{" "}
+            <span className="font-type">{visitorEmail}</span>; any reply arrives in that same thread, and you can answer it directly.
+          </>
+        ) : held ? (
+          <>The Keeper couldn&apos;t rule tonight, so your case went to {recipient.name} as-is. Nothing was lost.</>
+        ) : (
+          <>This one didn&apos;t meet {recipient.name}&apos;s rules. It&apos;s kept on file, not thrown away.</>
+        )}
+      </p>
+      <p className="mt-3 font-serif text-[13px] text-ink/55 italic">
+        {surfaced ? "A reading is promised. A reply isn't." : "Specific asks with a clear reason for choosing this person do best."}
+      </p>
+      <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4">
+        <Link href="/" className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+          What is Wicket?
+        </Link>
+        <Link href="/office" className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+          Get a door of your own
+        </Link>
+      </div>
+    </Paper>
+  );
+}
+
+function FormError({ error }: { error: string | null }) {
+  return (
+    <AnimatePresence>
+      {error && (
+        <motion.p
+          role="alert"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="mt-3 font-serif text-[14px] text-oxblood italic"
+        >
+          {error}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function Dots() {
+  return (
+    <span className="inline-flex gap-1" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <motion.span key={i} className="size-1.5 rounded-full bg-ink/60" animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18 }} />
+      ))}
+    </span>
+  );
+}
+
+/** Subtitles arrive at speaking pace, not all at once. */
+function TypeOn({ text }: { text: string }) {
+  const [n, setN] = useState(0);
+  // Remounted per line (the subtitle is keyed), so it always starts from zero.
+  useEffect(() => {
+    const id = setInterval(() => setN((v) => (v >= text.length ? (clearInterval(id), v) : v + 2)), 28);
+    return () => clearInterval(id);
+  }, [text]);
+  return (
+    <>
+      <span>{text.slice(0, n)}</span>
+      <span className="opacity-0">{text.slice(n)}</span>
+    </>
+  );
+}
+
+function SoundToggle() {
+  // Only rendered client-side after the door, so reading the saved preference here is safe.
+  const [on, setOn] = useState(() => sfx.enabled);
+  return (
+    <button
+      type="button"
+      onClick={() => setOn(sfx.toggle())}
+      className="font-type text-[12px] tracking-[0.14em] text-paper/55 uppercase transition-colors hover:text-paper"
+      aria-pressed={on}
+    >
+      Sound {on ? "on" : "off"}
+    </button>
+  );
+}

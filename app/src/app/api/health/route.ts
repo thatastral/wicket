@@ -26,6 +26,7 @@ export async function GET() {
       pushover: connectorMode("pushover"),
       supabase: connectorMode("supabase"),
       agentmail: connectorMode("agentmail"),
+      elevenlabs: connectorMode("elevenlabs"),
     },
     channels: { email: emailReady(), telegram: telegramReady() },
   });
