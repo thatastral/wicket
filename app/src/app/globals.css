@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Wicket — a 1940s noir short.
+ * Black does most of the work. One warm key (sodium lamplight), one accent (neon oxblood).
+ */
+@theme {
+  --font-display: "League Gothic", "Arial Narrow", sans-serif;
+  --font-type: "Courier Prime", "Courier New", monospace;
+  --font-serif: "Newsreader Variable", Georgia, serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-night: #04070a;
+  --color-soot: #0d1113;
+  --color-sodium: #ffb45c;
+  --color-lamp: #f3c77a;
+  --color-neon: #ff2b1c;
+  --color-oxblood: #8e2219;
+  --color-brass: #a5803e;
+  --color-paper: #ece3cf;
+  --color-ink: #1d1712;
+  --color-smoke: #9aa6a3;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --ease-curtain: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-paper);
+  font-family: var(--font-serif);
+}
+
+::selection {
+  background: var(--color-sodium);
+  color: var(--color-ink);
+}
+
+/* Projector gate weave: the whole frame drifts a hair, like film in a gate. */
+@keyframes gate-weave {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(0.4px, -0.3px, 0); }
+  40% { transform: translate3d(-0.3px, 0.5px, 0); }
+  60% { transform: translate3d(0.2px, 0.2px, 0); }
+  80% { transform: translate3d(-0.4px, -0.2px, 0); }
+}
+.gate-weave { animation: gate-weave 0.42s steps(4) infinite; }
+
+@keyframes projector-flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 0.96; }
+  50% { opacity: 0.9; }
+  52% { opacity: 0.97; }
+}
+.projector-veil { animation: projector-flicker 3.1s infinite; }
+
+@keyframes leader-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-weave, .projector-veil { animation: none; }
 }
