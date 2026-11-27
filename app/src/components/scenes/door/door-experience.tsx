@@ -16,8 +16,8 @@ type Recipient = { name: string; title?: string | null };
 export const settle = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Pacing: you can knock as soon as the picture is up. Title holds 0.15–1.5s, then the prompt.
- * Knock → wicket opens at 0.7s → push through at 1.7s → cut to the office at 2.3s.
+ * Pacing: you can knock as soon as the picture is up. Title holds 0.15–2.1s, then the prompt.
+ * Knock → wicket opens at 0.8s → his greeting reads → push through at 2.1s → office at 2.7s.
  */
 export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; onEnter?: () => void }) {
   const { active, progress } = useProgress();
@@ -35,7 +35,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
     sfx.ambience("alley");
     later(0, () => setPhase("idle")); // you can knock the moment the picture is up
     later(150, () => setTitle(true));
-    later(1500, () => setTitle(false));
+    later(2100, () => setTitle(false));
     // If nobody knocks for a moment, the light around the wicket breathes to invite them.
     later(4500, () => setNudge(true));
   }, [ready]);
@@ -45,12 +45,12 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
     sfx.play("knock");
     setPhase("knocking");
     setTitle(false);
-    later(700, () => {
+    later(800, () => {
       sfx.play("door-open");
       setPhase("open");
     });
-    later(1700, () => setPhase("enter"));
-    later(2300, () => {
+    later(2100, () => setPhase("enter"));
+    later(2700, () => {
       sfx.stopAmbience();
       onEnter?.();
     });

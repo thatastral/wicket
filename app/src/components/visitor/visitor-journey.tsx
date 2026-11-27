@@ -63,7 +63,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
     const t = setTimeout(() => {
       say("sit");
       setStage("slip");
-    }, 800);
+    }, 1100);
     return () => clearTimeout(t);
   }, [stage, say]);
 
@@ -464,7 +464,7 @@ function TypeOn({ text }: { text: string }) {
   const [n, setN] = useState(0);
   // Remounted per line (the subtitle is keyed), so it always starts from zero.
   useEffect(() => {
-    const id = setInterval(() => setN((v) => (v >= text.length ? (clearInterval(id), v) : v + 3)), 22);
+    const id = setInterval(() => setN((v) => (v >= text.length ? (clearInterval(id), v) : v + 2)), 26);
     return () => clearInterval(id);
   }, [text]);
   return (
