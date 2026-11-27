@@ -143,11 +143,46 @@ export const sfx = new Sound();
  */
 export type VoiceRequest =
   | { line: string }
+  | { file: string }
   | { submissionId: string; token: string; kind: "challenge" | "verdict" | "greeting" };
 
 let voiceEl: HTMLAudioElement | null = null;
+
+/** Let the line he's already saying finish (up to a few seconds) rather than talking over himself. */
+function waitForCurrent(maxMs = 4000) {
+  const cur = voiceEl;
+  if (!cur || cur.paused || cur.ended) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const t = setTimeout(resolve, maxMs);
+    cur.addEventListener("ended", () => (clearTimeout(t), resolve()), { once: true });
+  });
+}
+
+async function playUrl(url: string, revoke = false) {
+  await waitForCurrent();
+  return new Promise<boolean>((resolve) => {
+    voiceEl?.pause();
+    const a = new Audio(url);
+    a.volume = 1;
+    voiceEl = a;
+    a.onended = () => revoke && URL.revokeObjectURL(url);
+    a.onerror = () => resolve(false);
+    a.play().then(() => resolve(true), () => resolve(false));
+  });
+}
+
+/**
+ * The Keeper speaks. His fixed lines are pre-recorded (ElevenLabs, his designed voice) and
+ * ship with the app, so they play with no key. Lines written for one visitor's case are
+ * rendered on the server through the ElevenLabs connector and cached there.
+ */
 export async function speak(req: VoiceRequest) {
   if (!sfx.enabled || typeof window === "undefined") return;
+  if ("file" in req) {
+    await playUrl(`/assets/voice/${req.file}.mp3`);
+    return;
+  }
+  if ("line" in req && (await playUrl(`/assets/voice/${req.line}.mp3`))) return;
   try {
     const res = await fetch("/api/voice", {
       method: "POST",
@@ -155,11 +190,7 @@ export async function speak(req: VoiceRequest) {
       body: JSON.stringify(req),
     });
     if (!res.ok) return;
-    const url = URL.createObjectURL(await res.blob());
-    voiceEl?.pause();
-    voiceEl = new Audio(url);
-    voiceEl.onended = () => URL.revokeObjectURL(url);
-    await voiceEl.play();
+    await playUrl(URL.createObjectURL(await res.blob()), true);
   } catch {
     // Subtitles carry the line regardless.
   }

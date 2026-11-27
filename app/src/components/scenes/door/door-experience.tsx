@@ -7,7 +7,7 @@ import { useProgress } from "@react-three/drei";
 import type { DoorPhase } from "./door-scene";
 import { FilmGrain, Letterbox, ProjectorVeil } from "@/components/cinema/film";
 import { WicketWordmark } from "@/components/brand/wicket-mark";
-import { sfx } from "@/lib/sound";
+import { sfx, speak } from "@/lib/sound";
 import { SoundToggle } from "@/components/cinema/sound-toggle";
 
 const DoorScene = dynamic(() => import("./door-scene").then((m) => m.DoorScene), { ssr: false });
@@ -49,6 +49,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
     later(800, () => {
       sfx.play("door-open");
       setPhase("open");
+      void speak({ line: "greeting" });
     });
     later(2100, () => setPhase("enter"));
     later(2700, () => {

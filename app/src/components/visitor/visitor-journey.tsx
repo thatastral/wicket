@@ -35,7 +35,8 @@ type Recipient = { slug: string; name: string; title?: string | null; mustInclud
 const BAR = "7vh";
 
 export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Recipient; skipDoor?: boolean }) {
-  const gate = useMemo(() => (recipient.slug === "demo" ? demoGate(recipient.name) : liveGate(recipient.slug)), [recipient]);
+  const demo = recipient.slug === "demo";
+  const gate = useMemo(() => (demo ? demoGate(recipient.name) : liveGate(recipient.slug)), [demo, recipient]);
   const [stage, setStage] = useState<Stage>(skipDoor ? "arrive" : "door");
   const [line, setLine] = useState<{ text: string; key: number } | null>(null);
   const [visitor, setVisitor] = useState({ name: "", email: "" });
@@ -85,7 +86,11 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           setStage("challenge");
           sfx.play("bell");
           setLine({ text: c.challengeQuestion, key: Date.now() });
-          void speak({ submissionId: session.id, token: session.token, kind: "challenge" });
+          void speak(
+            demo
+              ? { file: c.challengeQuestion.startsWith("That is rather brief") ? "demo-challenge-brief" : "demo-challenge-ten" }
+              : { submissionId: session.id, token: session.token, kind: "challenge" },
+          );
           return;
         }
         if (c.status === "needs_text") {
@@ -102,7 +107,11 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
             sfx.play("drawer");
             setSettled(c.status === "surfaced" ? "pleased" : "sorry");
             setLine({ text: c.keeperLine ?? KEEPER_LINES[c.status === "surfaced" ? "surfacedSeal" : c.status === "held" ? "held" : "declinedSeal"], key: Date.now() });
-            void speak({ submissionId: session.id, token: session.token, kind: "verdict" });
+            void speak(
+              demo
+                ? { file: c.status === "surfaced" ? "demo-surfaced" : "demo-declined" }
+                : { submissionId: session.id, token: session.token, kind: "verdict" },
+            );
           }, 1100);
           return;
         }
@@ -120,7 +129,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
       alive = false;
       clearTimeout(t);
     };
-  }, [session, stage, gate, say, rec]);
+  }, [session, stage, gate, say, rec, demo]);
 
   const submitCase = async () => {
     setError(null);
