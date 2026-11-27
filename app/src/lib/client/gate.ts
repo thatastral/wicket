@@ -117,8 +117,8 @@ export function demoGate(recipientName: string): Gate {
     },
     async poll() {
       const age = now() - state.at;
-      if (state.status === "listening" && age > 1600) set({ status: "reading" });
-      else if (state.status === "reading" && age > 2600) {
+      if (state.status === "listening" && age > 1100) set({ status: "reading" });
+      else if (state.status === "reading" && age > 1800) {
         const words = (state.transcript ?? "").split(/\s+/).length;
         set({
           status: "challenge",
@@ -128,7 +128,7 @@ export function demoGate(recipientName: string): Gate {
               : `Suppose ${recipientName} gives you ten minutes. What, precisely, will be different for them at the end of it?`,
           keeperLine: "One question, and then I shall decide.",
         });
-      } else if (state.status === "deliberating" && age > 2400) {
+      } else if (state.status === "deliberating" && age > 1700) {
         const good = (state.challengeAnswer ?? "").split(/\s+/).length >= 6;
         set({
           status: good ? "surfaced" : "declined",

@@ -648,7 +648,7 @@ function CameraRig({ phase, offsetX = 0 }: { phase: DoorPhase; offsetX?: number 
     // breathing, handheld
     target.x += Math.sin(t * 0.37) * 0.03;
     target.y += Math.sin(t * 0.53) * 0.02;
-    const lambda = phase === "intro" ? 1.1 : phase === "enter" ? 2.2 : phase === "open" ? 2 : 1.6;
+    const lambda = phase === "intro" ? 1.4 : phase === "enter" ? 2.8 : phase === "open" ? 2.4 : 1.8;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, target.x, lambda, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, target.y, lambda, dt);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, target.z, lambda, dt);
@@ -656,7 +656,7 @@ function CameraRig({ phase, offsetX = 0 }: { phase: DoorPhase; offsetX?: number 
     // three knocks: three thumps of the frame
     if (knockAt.current !== null) {
       const k = (performance.now() - knockAt.current) / 1000;
-      const hit = [0, 0.3, 0.6].reduce((acc, at) => acc + Math.max(0, 1 - Math.abs(k - at) * 9) * 0.012, 0);
+      const hit = [0, 0.22, 0.44].reduce((acc, at) => acc + Math.max(0, 1 - Math.abs(k - at) * 9) * 0.012, 0);
       camera.position.z -= hit;
       camera.position.y += hit * 0.4;
     }

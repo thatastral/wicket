@@ -72,7 +72,7 @@ export function Landing() {
 
       {/* How it works: three reels */}
       <section className="relative mx-auto max-w-[1200px] px-[4.5vw] py-28">
-        <p className="font-type text-[12px] tracking-[0.3em] text-paper/45 uppercase">How the door works</p>
+        <p className="font-flourish text-[18px] text-paper/75 italic">How the door works</p>
         <h2 className="mt-3 max-w-[18ch] font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Get through the wicket.</h2>
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {[
@@ -114,7 +114,7 @@ export function Landing() {
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_40%_70%_at_75%_50%,rgba(143,211,180,.16),transparent_70%)]" />
         <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-[4.5vw] py-28 md:grid-cols-[1.1fr_.9fr]">
           <div>
-            <p className="font-type text-[12px] tracking-[0.3em] text-paper/45 uppercase">Meet the Keeper</p>
+            <p className="font-flourish text-[18px] text-paper/75 italic">Meet the Keeper</p>
             <h2 className="mt-3 font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Fussy. Theatrical. Fair.</h2>
             <p className="mt-6 max-w-xl font-serif text-[18px] leading-relaxed text-paper/75">
               The Keeper is an agent living on a Fly.io Sprite. He hears you through AssemblyAI, thinks with Gemini, keeps his ledger in Supabase, writes letters through AgentMail and buzzes phones through Pushover. None of those keys live on his Sprite: every call goes through Sprites connectors.
@@ -128,14 +128,14 @@ export function Landing() {
             <p className="font-flourish text-[clamp(26px,2.6vw,38px)] leading-snug text-paper italic">
               “State your business, slowly, and in order of importance.”
             </p>
-            <footer className="mt-4 font-type text-[13px] tracking-[0.2em] text-paper/50 uppercase">The Keeper</footer>
+            <footer className="mt-4 font-type text-[13px] tracking-[0.2em] text-paper/65 uppercase">The Keeper</footer>
           </blockquote>
         </div>
       </section>
 
       <footer className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-[4.5vw] py-12">
         <WicketWordmark className="text-[22px] text-paper/70" />
-        <p className="font-type text-[12px] tracking-[0.12em] text-paper/45">Built for Fly.io Hacksgiving 2026 · Models &amp; textures: Poly Haven (CC0)</p>
+        <p className="font-type text-[12px] tracking-[0.12em] text-paper/65">Built for Fly.io Hacksgiving 2026 · Models &amp; textures: Poly Haven (CC0)</p>
       </footer>
       <FilmGrain opacity={0.06} />
     </main>

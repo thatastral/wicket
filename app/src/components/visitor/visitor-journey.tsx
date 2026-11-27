@@ -63,7 +63,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
     const t = setTimeout(() => {
       say("sit");
       setStage("slip");
-    }, 1500);
+    }, 800);
     return () => clearTimeout(t);
   }, [stage, say]);
 
@@ -112,9 +112,9 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
       } catch {
         // network blips: keep polling quietly
       }
-      if (alive) setTimeout(tick, 1200);
+      if (alive) setTimeout(tick, 900);
     };
-    const t = setTimeout(tick, 900);
+    const t = setTimeout(tick, 600);
     return () => {
       alive = false;
       clearTimeout(t);
@@ -215,31 +215,30 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           <WicketWordmark className="text-[20px]" />
         </Link>
         <div className="flex items-center gap-5">
-          <p className="hidden font-type text-[12px] tracking-[0.14em] text-paper/45 uppercase sm:block">The office of {recipient.name}</p>
+          <p className="hidden font-type text-[12px] tracking-[0.14em] text-paper/65 uppercase sm:block">The office of {recipient.name}</p>
           <SoundToggle />
         </div>
       </header>
 
-      {/* The Keeper's subtitle */}
-      <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-6" style={{ bottom: `calc(${BAR} + min(46vh, 430px))` }}>
-        <AnimatePresence mode="wait">
-          {line && (
-            <motion.p
-              key={line.key}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              transition={{ duration: 0.25 }}
-              className="max-w-3xl text-center font-type text-[clamp(15px,1.25vw,19px)] leading-snug text-[#f4e9c8] [text-shadow:0_1px_3px_#000,0_0_18px_rgba(0,0,0,.8)]"
-            >
-              <span className="text-smoke">THE KEEPER:</span> <TypeOn text={line.text} />
-            </motion.p>
-          )}
-        </AnimatePresence>
-      </div>
-
       {/* The paper slid across the desk */}
-      <div className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: `calc(${BAR} + 18px)` }}>
+      <div className="fixed inset-x-0 z-40 flex flex-col items-center gap-4 px-4" style={{ bottom: `calc(${BAR} + 18px)` }}>
+        {/* The Keeper's subtitle sits above the paper, never on it */}
+        <div className="pointer-events-none flex min-h-[44px] w-full justify-center" aria-live="polite">
+          <AnimatePresence mode="wait">
+            {line && (
+              <motion.p
+                key={line.key}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                transition={{ duration: 0.2 }}
+                className="max-w-[min(760px,92vw)] rounded-[2px] bg-black/55 px-4 py-2 text-center font-type text-[clamp(16px,1.3vw,19px)] leading-snug text-[#f6ecd0] backdrop-blur-[2px]"
+              >
+                <span className="text-lamp/90">The Keeper:</span> <TypeOn text={line.text} />
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
         <AnimatePresence mode="wait">
           {stage === "slip" && (
             <Paper id="slip" className="w-full max-w-[560px] px-8 pt-7 pb-6">
@@ -274,7 +273,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                 </div>
                 <FormError error={error} />
                 <div className="mt-6 flex items-center justify-between gap-4">
-                  <p className="max-w-[240px] font-serif text-[13px] leading-snug text-ink/60 italic">
+                  <p className="max-w-[240px] font-serif text-[13px] leading-snug text-ink/70 italic">
                     Next, you&apos;ll say your case out loud. A minute is plenty.
                   </p>
                   <PaperButton type="submit">Take a seat</PaperButton>
@@ -314,7 +313,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                 />
               )}
               {recipient.mustInclude && recipient.mustInclude.length > 0 && !writing && rec.state === "idle" && (
-                <p className="mt-1 font-serif text-[13px] text-ink/60 italic">
+                <p className="mt-1 font-serif text-[13px] text-ink/70 italic">
                   {recipient.name} asks that you mention: {recipient.mustInclude.join("; ")}.
                 </p>
               )}
@@ -342,16 +341,16 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
               <p className="max-h-[120px] overflow-hidden font-type text-[15px] leading-[26px] text-ink/80 [mask-image:linear-gradient(#000_70%,transparent)]">
                 {kase?.transcript ?? "Transcribing what you said…"}
               </p>
-              <div className="mt-4 flex items-center gap-3 border-t border-ink/15 pt-3 font-type text-[12px] tracking-[0.1em] text-ink/60 uppercase">
+              <div className="mt-4 flex items-center gap-3 border-t border-ink/15 pt-3 font-type text-[12px] tracking-[0.1em] text-ink/70 uppercase">
                 <Dots /> {stage === "reading" ? "The Keeper is reading against the house rules" : "The Keeper is weighing your answer"}
               </div>
-              <p className="mt-2 font-serif text-[13px] text-ink/55 italic">You can close this page. Your case is already on file.</p>
+              <p className="mt-2 font-serif text-[13px] text-ink/65 italic">You can close this page. Your case is already on file.</p>
             </Paper>
           )}
 
           {stage === "challenge" && kase?.challengeQuestion && (
             <Paper id="challenge" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16" tilt={-0.3}>
-              <p className="font-type text-[11px] tracking-[0.22em] text-oxblood uppercase">One question from the Keeper</p>
+              <p className="font-flourish text-[16px] leading-tight text-oxblood italic">One question from the Keeper</p>
               <h2 className="mt-2 font-flourish text-[clamp(20px,1.7vw,25px)] leading-snug text-ink italic">“{kase.challengeQuestion}”</h2>
               <div className="mt-3">
                 {writing ? (
@@ -417,7 +416,7 @@ function Verdict({ kase, recipient, visitorEmail }: { kase: VisitorCase; recipie
           <>This one didn&apos;t meet {recipient.name}&apos;s rules. It&apos;s kept on file, not thrown away.</>
         )}
       </p>
-      <p className="mt-3 font-serif text-[13px] text-ink/55 italic">
+      <p className="mt-3 font-serif text-[13px] text-ink/65 italic">
         {surfaced ? "A reading is promised. A reply isn't." : "Specific asks with a clear reason for choosing this person do best."}
       </p>
       <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4">
@@ -465,7 +464,7 @@ function TypeOn({ text }: { text: string }) {
   const [n, setN] = useState(0);
   // Remounted per line (the subtitle is keyed), so it always starts from zero.
   useEffect(() => {
-    const id = setInterval(() => setN((v) => (v >= text.length ? (clearInterval(id), v) : v + 2)), 28);
+    const id = setInterval(() => setN((v) => (v >= text.length ? (clearInterval(id), v) : v + 3)), 22);
     return () => clearInterval(id);
   }, [text]);
   return (
@@ -483,7 +482,7 @@ function SoundToggle() {
     <button
       type="button"
       onClick={() => setOn(sfx.toggle())}
-      className="font-type text-[12px] tracking-[0.14em] text-paper/55 uppercase transition-colors hover:text-paper"
+      className="font-type text-[12px] tracking-[0.14em] text-paper/70 uppercase transition-colors hover:text-paper"
       aria-pressed={on}
     >
       Sound {on ? "on" : "off"}

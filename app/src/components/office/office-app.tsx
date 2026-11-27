@@ -62,7 +62,7 @@ export function OfficeApp() {
   if (owner === undefined)
     return (
       <DeskShell>
-        <p className="mt-24 text-center font-type text-[12px] tracking-[0.3em] text-paper/45 uppercase">Unlocking the office…</p>
+        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 italic">Unlocking the office…</p>
       </DeskShell>
     );
 
@@ -180,7 +180,7 @@ function OpenOffice({ onDone }: { onDone: (o: Owner) => void }) {
           <PaperField id="title" name="title" label="Title (optional)" maxLength={120} placeholder="Founder, Halloway & Co." />
           <PaperField id="email" name="email" type="email" label="Your email" required hint="Where stamped cases and your office key are sent." />
           <label className="block">
-            <span className="font-type text-[11px] tracking-[0.2em] text-ink/60 uppercase">Your door&apos;s address</span>
+            <span className="font-type text-[11px] tracking-[0.2em] text-ink/70 uppercase">Your door&apos;s address</span>
             <span className="mt-1 flex items-baseline border-b border-ink/40 font-type text-[18px] focus-within:border-ink">
               <span className="text-ink/45">/w/</span>
               <input
@@ -258,7 +258,7 @@ function RulesStep({ owner, onDone, sample }: { owner: Owner; onDone: (o: Owner)
               <RecorderBar rec={rec} idleLabel="Dictate" onWrite={() => (rec.stop(), setWriting(true))} />
             )}
             <div className="flex items-center gap-4">
-              <button type="button" onClick={() => setCriteria(EMPTY_RULES)} className="font-type text-[13px] text-ink/60 underline underline-offset-4">
+              <button type="button" onClick={() => setCriteria(EMPTY_RULES)} className="font-type text-[13px] text-ink/70 underline underline-offset-4">
                 Write the rules myself
               </button>
               {(writing ? text.trim().length > 10 : rec.state === "done") && (
@@ -273,7 +273,7 @@ function RulesStep({ owner, onDone, sample }: { owner: Owner; onDone: (o: Owner)
         <div>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">Step two · your house rules</p>
+              <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">Step two · your house rules</p>
               <h2 className="font-display text-[36px] leading-none font-extrabold uppercase">Check his notes</h2>
               <p className="mt-2 max-w-md font-serif text-[15px] text-paper/65 italic">Edit anything. The Keeper follows these, not his own taste.</p>
             </div>
@@ -350,7 +350,7 @@ function ChannelRows({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Ow
   return (
     <ul className="divide-y divide-ink/15">
       <Row title="Email" detail={ch.email.address} status={ch.email.ready ? <Chip tone="live">Connected</Chip> : <Chip tone="off">Not set up on the server</Chip>}>
-        <p className="font-serif text-[13px] text-ink/60 italic">Every stamped case, with a summary and a link to the case file.</p>
+        <p className="font-serif text-[13px] text-ink/70 italic">Every stamped case, with a summary and a link to the case file.</p>
       </Row>
       <Row
         title="Telegram"
@@ -362,7 +362,7 @@ function ChannelRows({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Ow
             <a href={ch.telegram.link} target="_blank" rel="noreferrer" className="rounded-[3px] bg-ink px-4 py-2 font-display text-[17px] font-extrabold tracking-[0.05em] text-paper uppercase hover:bg-ink/85">
               Open Telegram
             </a>
-            <span className="font-serif text-[13px] text-ink/60 italic">Press Start in the bot. This page updates on its own.</span>
+            <span className="font-serif text-[13px] text-ink/70 italic">Press Start in the bot. This page updates on its own.</span>
           </div>
         )}
       </Row>
@@ -418,7 +418,7 @@ function ChannelsStep({ owner, onOwner, sample, onDone }: { owner: Owner; onOwne
       <PaperHeading kicker="Step three">Where should the Keeper send word?</PaperHeading>
       <ChannelRows owner={owner} onOwner={onOwner} sample={sample} />
       <div className="mt-6 flex items-center justify-between gap-4 border-t border-ink/15 pt-4">
-        <p className="max-w-sm font-serif text-[13px] text-ink/60 italic">You can change these any time from your office.</p>
+        <p className="max-w-sm font-serif text-[13px] text-ink/70 italic">You can change these any time from your office.</p>
         <PaperButton onClick={onDone}>Continue</PaperButton>
       </div>
     </Paper>
@@ -535,7 +535,7 @@ function Tray({ sample }: { sample: boolean }) {
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">Inbox tray</p>
+          <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">Inbox tray</p>
           <h1 className="font-display text-[44px] leading-none font-extrabold uppercase">Tonight&apos;s pile</h1>
         </div>
         <div role="tablist" aria-label="Filter cases" className="flex flex-wrap gap-1 rounded-[3px] bg-black/40 p-1">
@@ -557,7 +557,7 @@ function Tray({ sample }: { sample: boolean }) {
       </div>
 
       {error && <p className="font-serif text-[15px] text-[#ff9b8a] italic">{error}</p>}
-      {!data && !error && <p className="font-type text-[12px] tracking-[0.2em] text-paper/45 uppercase">Sorting the tray…</p>}
+      {!data && !error && <p className="font-type text-[12px] tracking-[0.2em] text-paper/65 uppercase">Sorting the tray…</p>}
       {data && data.submissions.length === 0 && (
         <div className="mt-10 max-w-md">
           <p className="font-display text-[26px] font-extrabold uppercase">Nothing here yet</p>
@@ -587,7 +587,7 @@ function Tray({ sample }: { sample: boolean }) {
                     )}
                     {s.urgency === "high" && s.status !== "declined" && <Chip tone="waiting">Time-sensitive</Chip>}
                   </div>
-                  <p className="font-type text-[12px] text-ink/55">{timeAgo(s.createdAt)}</p>
+                  <p className="font-type text-[12px] text-ink/65">{timeAgo(s.createdAt)}</p>
                 </div>
                 <p className="mt-2 font-serif text-[15px] leading-relaxed text-ink/80">{s.summary ?? "Still with the Keeper."}</p>
                 <p className="mt-3 font-type text-[12px] text-ink/50 group-hover:text-ink">Open the case file →</p>
@@ -605,7 +605,7 @@ function DoorCard({ owner }: { owner: Owner }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="sticky top-6 rounded-[2px] bg-black/45 p-5 backdrop-blur-[2px]">
-      <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">Your door</p>
+      <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">Your door</p>
       <p className="mt-1 font-display text-[24px] leading-none font-extrabold uppercase">{owner.displayName}</p>
       <div className="mt-3 flex items-center gap-2 rounded-[2px] border border-paper/15 px-3 py-2">
         <span className="min-w-0 flex-1 truncate font-type text-[13px] text-paper/80">{url.replace(/^https?:\/\//, "")}</span>
@@ -635,7 +635,7 @@ function RulesPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Own
   return (
     <div>
       <div className="mb-5">
-        <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">House rules</p>
+        <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">House rules</p>
         <h1 className="font-display text-[44px] leading-none font-extrabold uppercase">Who gets in</h1>
       </div>
       <RulesEditor value={c} onChange={(v) => (setC(v), setSaved("idle"))} />
@@ -661,7 +661,7 @@ function ChannelsPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: 
   return (
     <div>
       <div className="mb-5">
-        <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">Send word</p>
+        <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">Send word</p>
         <h1 className="font-display text-[44px] leading-none font-extrabold uppercase">How you hear about it</h1>
       </div>
       <Paper className="px-8 py-6" tilt={0}>
@@ -675,7 +675,7 @@ function DoorPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Owne
   return (
     <div>
       <div className="mb-5">
-        <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">Your door</p>
+        <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">Your door</p>
         <h1 className="font-display text-[44px] leading-none font-extrabold uppercase">It&apos;s open</h1>
       </div>
       <Paper className="px-8 py-7" tilt={0}>

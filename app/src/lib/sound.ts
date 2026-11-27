@@ -17,7 +17,7 @@ type Cue =
   | "lamp-click";
 type Ambience = "alley" | "office";
 
-const FILES: Record<Cue | Ambience, string> = {
+const FILES: Record<Cue, string> = {
   knock: "/assets/sfx/knock.mp3",
   "door-open": "/assets/sfx/door-open.mp3",
   "door-close": "/assets/sfx/door-close.mp3",
@@ -28,22 +28,33 @@ const FILES: Record<Cue | Ambience, string> = {
   pen: "/assets/sfx/pen.mp3",
   drawer: "/assets/sfx/drawer.mp3",
   "lamp-click": "/assets/sfx/lamp-click.mp3",
-  alley: "/assets/sfx/alley-rain.mp3",
-  office: "/assets/sfx/office-room.mp3",
 };
 
-const VOLUME: Partial<Record<Cue | Ambience, number>> = {
-  alley: 0.45,
-  office: 0.3,
-  typewriter: 0.5,
-  paper: 0.7,
+const VOLUME: Partial<Record<Cue, number>> = { typewriter: 0.45, paper: 0.6, bell: 0.5, pen: 0.6, "lamp-click": 0.5 };
+
+/**
+ * Each place is a quiet bed of layers, mixed low so it's felt more than heard.
+ * The alley: rain, a far-off city, the neon's buzz. The office: rain on the window,
+ * an old house breathing, and a clock that never quite stops.
+ */
+const BEDS: Record<Ambience, { src: string; vol: number }[]> = {
+  alley: [
+    { src: "/assets/sfx/alley-rain.mp3", vol: 0.3 },
+    { src: "/assets/sfx/alley-city.mp3", vol: 0.1 },
+    { src: "/assets/sfx/neon-buzz.mp3", vol: 0.045 },
+  ],
+  office: [
+    { src: "/assets/sfx/office-rain.mp3", vol: 0.12 },
+    { src: "/assets/sfx/office-tone.mp3", vol: 0.09 },
+    { src: "/assets/sfx/office-room.mp3", vol: 0.06 },
+  ],
 };
 
 const KEY = "wicket:sound";
 
 class Sound {
   private cache = new Map<string, HTMLAudioElement>();
-  private bed: HTMLAudioElement | null = null;
+  private bed: HTMLAudioElement[] = [];
   private bedName: Ambience | null = null;
   enabled = true;
 
@@ -51,20 +62,20 @@ class Sound {
     if (typeof window !== "undefined") this.enabled = localStorage.getItem(KEY) !== "off";
   }
 
-  private el(name: Cue | Ambience) {
-    let a = this.cache.get(name);
+  private el(src: string) {
+    let a = this.cache.get(src);
     if (!a) {
-      a = new Audio(FILES[name]);
+      a = new Audio(src);
       a.preload = "auto";
-      this.cache.set(name, a);
+      this.cache.set(src, a);
     }
     return a;
   }
 
   play(name: Cue) {
     if (!this.enabled || typeof window === "undefined") return;
-    const a = this.el(name).cloneNode(true) as HTMLAudioElement;
-    a.volume = VOLUME[name] ?? 0.85;
+    const a = this.el(FILES[name]).cloneNode(true) as HTMLAudioElement;
+    a.volume = VOLUME[name] ?? 0.8;
     a.play().catch(() => {});
   }
 
@@ -73,33 +84,34 @@ class Sound {
     this.bedName = name;
     if (!this.enabled) return;
     this.stopAmbience(false);
-    const a = this.el(name);
-    a.loop = true;
-    a.volume = 0;
+    const layers = BEDS[name].map(({ src, vol }, i) => {
+      const a = this.el(src);
+      a.loop = true;
+      a.volume = 0;
+      // stagger loop points so the seams never line up
+      a.currentTime = i * 7.3;
+      return { a, vol };
+    });
+    this.bed = layers.map((l) => l.a);
     const go = () =>
-      a
-        .play()
-        .then(() => this.fade(a, VOLUME[name] ?? 0.4, 900))
+      Promise.all(layers.map(({ a, vol }) => a.play().then(() => this.fade(a, vol, 1400))))
         .catch(() => {
           // Autoplay blocked: start the room the moment the visitor touches anything.
           const once = () => {
             window.removeEventListener("pointerdown", once);
             window.removeEventListener("keydown", once);
-            if (this.bed === a && this.enabled) go();
+            if (this.bedName === name && this.enabled) go();
           };
           window.addEventListener("pointerdown", once, { once: true });
           window.addEventListener("keydown", once, { once: true });
         });
-    go();
-    this.bed = a;
+    void go();
   }
 
   stopAmbience(forget = true) {
-    const a = this.bed;
     if (forget) this.bedName = null;
-    if (!a) return;
-    this.fade(a, 0, 500, () => a.pause());
-    this.bed = null;
+    for (const a of this.bed) this.fade(a, 0, 600, () => a.pause());
+    this.bed = [];
   }
 
   toggle() {
@@ -115,7 +127,7 @@ class Sound {
     const start = performance.now();
     const step = (t: number) => {
       const k = Math.min((t - start) / ms, 1);
-      a.volume = from + (to - from) * k;
+      a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
       if (k < 1) requestAnimationFrame(step);
       else done?.();
     };

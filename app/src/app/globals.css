@@ -76,3 +76,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .gate-weave, .projector-veil { animation: none; }
 }
+
+/* Cutive Mono is a light typewriter cut: give it a hair more ink so it reads on paper and in the dark. */
+.font-type {
+  -webkit-text-stroke: 0.25px currentColor;
+}

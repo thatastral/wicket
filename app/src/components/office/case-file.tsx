@@ -65,7 +65,7 @@ export function CaseFileView({ id }: { id: string }) {
   if (!kase)
     return (
       <DeskShell nav={back}>
-        <p className="mt-24 text-center font-type text-[12px] tracking-[0.3em] text-paper/45 uppercase">Fetching the file…</p>
+        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 italic">Fetching the file…</p>
       </DeskShell>
     );
 
@@ -78,12 +78,12 @@ export function CaseFileView({ id }: { id: string }) {
       aside={
         <div className="sticky top-6 space-y-5">
           <div className="rounded-[2px] bg-black/45 p-5">
-            <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">The Keeper&apos;s reading</p>
+            <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">The Keeper&apos;s reading</p>
             {kase.verdict ? (
               <>
                 <p className="mt-2 font-display text-[44px] leading-none font-extrabold tabular-nums">
                   {kase.verdict.score}
-                  <span className="text-[20px] text-paper/45">/100</span>
+                  <span className="text-[20px] text-paper/65">/100</span>
                 </p>
                 <ul className="mt-3 space-y-1.5">
                   {kase.verdict.reasons.map((r) => (
@@ -95,16 +95,16 @@ export function CaseFileView({ id }: { id: string }) {
             ) : (
               <p className="mt-2 font-serif text-[14px] text-paper/70 italic">No ruling. It reached you unjudged.</p>
             )}
-            <p className="mt-4 border-t border-paper/10 pt-3 font-serif text-[12px] text-paper/50 italic">An agent&apos;s judgement. Yours is the one that counts.</p>
+            <p className="mt-4 border-t border-paper/10 pt-3 font-serif text-[12px] text-paper/65 italic">An agent&apos;s judgement. Yours is the one that counts.</p>
           </div>
           <div className="rounded-[2px] bg-black/45 p-5">
-            <p className="font-type text-[11px] tracking-[0.2em] text-paper/50 uppercase">Delivery</p>
+            <p className="font-flourish text-[17px] leading-tight text-paper/75 italic">Delivery</p>
             <ul className="mt-2 space-y-1">
-              {kase.notifications.length === 0 && <li className="font-type text-[13px] text-paper/55">No notifications sent.</li>}
+              {kase.notifications.length === 0 && <li className="font-type text-[13px] text-paper/70">No notifications sent.</li>}
               {kase.notifications.map((n, i) => (
                 <li key={i} className="flex justify-between font-type text-[13px] text-paper/75">
                   <span className="capitalize">{n.channel.replace("visitor_email", "visitor email")}</span>
-                  <span className={n.status === "sent" ? "text-[#9fd1b8]" : n.status === "failed" ? "text-[#ff9b8a]" : "text-paper/50"}>
+                  <span className={n.status === "sent" ? "text-[#9fd1b8]" : n.status === "failed" ? "text-[#ff9b8a]" : "text-paper/65"}>
                     {n.status === "pending" ? `retrying (${n.attempts})` : n.status}
                   </span>
                 </li>
@@ -119,7 +119,7 @@ export function CaseFileView({ id }: { id: string }) {
         <span aria-hidden className="absolute -top-5 left-8 h-6 w-44 rounded-t-[4px] bg-[#d9c79a]" />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-type text-[11px] tracking-[0.2em] text-ink/55 uppercase">
+            <p className="font-flourish text-[15px] leading-tight text-ink/70 italic">
               Case file · {timeAgo(kase.createdAt)} · {kase.inputMode === "voice" ? "spoken" : "written"}
             </p>
             <h1 className="mt-1 font-display text-[44px] leading-[0.9] font-extrabold uppercase">{kase.visitor.name}</h1>
@@ -134,7 +134,7 @@ export function CaseFileView({ id }: { id: string }) {
         </div>
 
         <section className="mt-7">
-          <h2 className="font-type text-[11px] tracking-[0.2em] text-ink/55 uppercase">In brief</h2>
+          <h2 className="font-flourish text-[15px] leading-tight text-ink/70 italic">In brief</h2>
           <p className="mt-2 max-w-2xl font-serif text-[19px] leading-relaxed">{kase.summary}</p>
         </section>
 
@@ -147,13 +147,13 @@ export function CaseFileView({ id }: { id: string }) {
               ["Offers", kase.extracted.offered?.join("; ") || "—"],
             ].map(([k, v]) => (
               <div key={k}>
-                <dt className="font-type text-[11px] tracking-[0.2em] text-ink/55 uppercase">{k}</dt>
+                <dt className="font-flourish text-[15px] leading-tight text-ink/70 italic">{k}</dt>
                 <dd className="mt-1 font-type text-[15px] leading-6">{v || "—"}</dd>
               </div>
             ))}
             {kase.extracted.linksMentioned && kase.extracted.linksMentioned.length > 0 && (
               <div className="sm:col-span-2">
-                <dt className="font-type text-[11px] tracking-[0.2em] text-ink/55 uppercase">Links mentioned</dt>
+                <dt className="font-flourish text-[15px] leading-tight text-ink/70 italic">Links mentioned</dt>
                 <dd className="mt-1 font-type text-[14px]">
                   {kase.extracted.linksMentioned.join(", ")} <span className="text-ink/50">(not opened by the Keeper)</span>
                 </dd>
@@ -164,7 +164,7 @@ export function CaseFileView({ id }: { id: string }) {
 
         {kase.challenge && (
           <section className="mt-6">
-            <h2 className="font-type text-[11px] tracking-[0.2em] text-ink/55 uppercase">The Keeper&apos;s question</h2>
+            <h2 className="font-flourish text-[15px] leading-tight text-ink/70 italic">The Keeper&apos;s question</h2>
             <p className="mt-2 font-flourish text-[19px] leading-snug italic">“{kase.challenge.question}”</p>
             <p className="mt-2 border-l-2 border-ink/25 pl-4 font-type text-[15px] leading-6">{kase.challenge.answer ?? "No answer given."}</p>
           </section>
@@ -190,7 +190,7 @@ export function CaseFileView({ id }: { id: string }) {
 
         {kase.thread.length > 0 && (
           <section className="mt-8 border-t border-ink/15 pt-5">
-            <h2 className="font-type text-[11px] tracking-[0.2em] text-ink/55 uppercase">Correspondence</h2>
+            <h2 className="font-flourish text-[15px] leading-tight text-ink/70 italic">Correspondence</h2>
             <ol className="mt-3 space-y-3">
               {kase.thread.map((m) => (
                 <li key={m.id} className={`max-w-[85%] rounded-[2px] px-4 py-3 ${m.author === "recipient" ? "ml-auto bg-ink text-paper" : "bg-[#e2d6b8]"}`}>
@@ -207,7 +207,7 @@ export function CaseFileView({ id }: { id: string }) {
 
         <section className="mt-8 border-t border-ink/15 pt-5">
           <h2 className="font-display text-[22px] font-extrabold uppercase">Your reply</h2>
-          <p className="font-serif text-[13px] text-ink/60 italic">Sent to {kase.visitor.email} by email. Their reply comes back here.</p>
+          <p className="font-serif text-[13px] text-ink/70 italic">Sent to {kase.visitor.email} by email. Their reply comes back here.</p>
           <div className="mt-3 rounded-[2px] border border-ink/20 bg-[#f4ecda] px-4 py-2">
             <PaperArea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={`Write to ${kase.visitor.name.split(" ")[0]}…`} aria-label="Your reply" />
           </div>

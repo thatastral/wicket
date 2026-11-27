@@ -51,7 +51,7 @@ export function Paper({
 export function PaperHeading({ kicker, children }: { kicker?: string; children: ReactNode }) {
   return (
     <header className="mb-4">
-      {kicker && <p className="font-type text-[11px] tracking-[0.22em] text-ink/55 uppercase">{kicker}</p>}
+      {kicker && <p className="font-flourish text-[16px] leading-tight text-ink/70 italic">{kicker}</p>}
       <h2 className="mt-1 font-display text-[30px] leading-[0.95] font-extrabold tracking-[0.01em] uppercase">{children}</h2>
     </header>
   );
@@ -82,14 +82,14 @@ export const PaperField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLI
   function PaperField({ label, hint, id, className = "", ...rest }, ref) {
     return (
       <label className={`block ${className}`} htmlFor={id}>
-        <span className="font-type text-[11px] tracking-[0.2em] text-ink/60 uppercase">{label}</span>
+        <span className="font-type text-[13px] text-ink/75">{label}</span>
         <input
           ref={ref}
           id={id}
-          className="mt-1 block w-full border-0 border-b border-ink/40 bg-transparent px-0 py-1.5 font-type text-[18px] text-ink placeholder:text-ink/35 focus:border-ink focus:ring-0 focus:outline-none"
+          className="mt-1 block w-full border-0 border-b border-ink/40 bg-transparent px-0 py-1.5 font-type text-[18px] text-ink placeholder:text-ink/45 focus:border-ink focus:ring-0 focus:outline-none"
           {...rest}
         />
-        {hint && <span className="mt-1 block font-serif text-[13px] text-ink/55 italic">{hint}</span>}
+        {hint && <span className="mt-1 block font-serif text-[13px] text-ink/65 italic">{hint}</span>}
       </label>
     );
   },
@@ -102,7 +102,7 @@ export const PaperArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<
   return (
     <textarea
       ref={ref}
-      className={`block w-full resize-none border-0 bg-transparent p-0 font-type text-[17px] leading-[32px] text-ink placeholder:text-ink/35 focus:ring-0 focus:outline-none ${className}`}
+      className={`block w-full resize-none border-0 bg-transparent p-0 font-type text-[17px] leading-[32px] text-ink placeholder:text-ink/45 focus:ring-0 focus:outline-none ${className}`}
       {...rest}
     />
   );

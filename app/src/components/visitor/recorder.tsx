@@ -91,7 +91,7 @@ export function RecorderBar({
         {live ? (
           <span className="inline-flex items-center gap-2">
             <span className="size-2 animate-pulse rounded-full bg-oxblood" aria-hidden />
-            {mmss(rec.elapsed)} <span className="text-ink/40">/ {mmss(rec.maxMs)}</span>
+            {mmss(rec.elapsed)} <span className="text-ink/50">/ {mmss(rec.maxMs)}</span>
           </span>
         ) : rec.state === "done" ? (
           <span>Recorded {mmss(rec.elapsed)}</span>
@@ -113,7 +113,7 @@ export function LiveWords({ heard, interim, placeholder }: { heard: string; inte
   return (
     <p className="min-h-[96px] font-type text-[17px] leading-[32px] text-ink" aria-live="polite">
       {empty ? (
-        <span className="text-ink/40">{placeholder}</span>
+        <span className="text-ink/50">{placeholder}</span>
       ) : (
         <>
           {heard} <span className="text-ink/45">{interim}</span>

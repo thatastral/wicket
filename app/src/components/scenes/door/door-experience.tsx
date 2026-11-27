@@ -16,8 +16,8 @@ type Recipient = { name: string; title?: string | null };
 export const settle = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Pacing (from first frame): picture fades up 0–0.9s, title holds 0.3–2.2s, the knock
- * prompt is live by 2.4s. Knock → wicket opens at 0.9s → push through at 2.2s → cut at 3.0s.
+ * Pacing: you can knock as soon as the picture is up. Title holds 0.15–1.5s, then the prompt.
+ * Knock → wicket opens at 0.7s → push through at 1.7s → cut to the office at 2.3s.
  */
 export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; onEnter?: () => void }) {
   const { active, progress } = useProgress();
@@ -33,23 +33,24 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
   useEffect(() => {
     if (!ready) return;
     sfx.ambience("alley");
-    later(300, () => setTitle(true));
-    later(2200, () => setTitle(false));
-    later(2400, () => setPhase("idle"));
-    // If nobody knocks for a while, the light under the door breathes to invite them.
-    later(7400, () => setNudge(true));
+    later(0, () => setPhase("idle")); // you can knock the moment the picture is up
+    later(150, () => setTitle(true));
+    later(1500, () => setTitle(false));
+    // If nobody knocks for a moment, the light around the wicket breathes to invite them.
+    later(4500, () => setNudge(true));
   }, [ready]);
 
   const knock = useCallback(() => {
     if (phase !== "idle") return;
     sfx.play("knock");
     setPhase("knocking");
-    later(900, () => {
+    setTitle(false);
+    later(700, () => {
       sfx.play("door-open");
       setPhase("open");
     });
-    later(2200, () => setPhase("enter"));
-    later(3000, () => {
+    later(1700, () => setPhase("enter"));
+    later(2300, () => {
       sfx.stopAmbience();
       onEnter?.();
     });
@@ -94,7 +95,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
       <AnimatePresence>
         {!ready && (
           <motion.p
-            className="fixed inset-x-0 top-1/2 z-40 text-center font-type text-xs tracking-[0.3em] text-paper/45 uppercase"
+            className="fixed inset-x-0 top-1/2 z-40 text-center font-type text-xs tracking-[0.3em] text-paper/65 uppercase"
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
           >
             Lighting the lamp…
@@ -106,7 +107,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
         className="pointer-events-none fixed inset-0 z-[35] bg-black"
         initial={false}
         animate={{ opacity: phase === "enter" ? 1 : 0 }}
-        transition={{ duration: 0.75, delay: phase === "enter" ? 0.1 : 0, ease: "easeIn" }}
+        transition={{ duration: 0.55, ease: "easeIn" }}
       />
 
       <AnimatePresence>
@@ -129,7 +130,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
 
       {/* Lower third + the one action. */}
       <AnimatePresence>
-        {(phase === "idle" || phase === "knocking") && (
+        {(phase === "idle" || phase === "knocking") && !title && (
           <motion.div
             className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start justify-between gap-6 px-[4.5vw] pb-[max(calc((100vh-100vw/2.39)/2+28px),28px)] sm:flex-row sm:items-end"
             initial={{ opacity: 0, y: 8 }}
@@ -200,7 +201,7 @@ function KnockButton({ onKnock, knocking }: { onKnock: () => void; knocking: boo
           </span>
         </span>
       </button>
-      <p className="font-type text-[12px] tracking-[0.12em] text-paper/55">
+      <p className="font-type text-[12px] tracking-[0.12em] text-paper/70">
         or press <kbd className="rounded-[2px] border border-paper/30 px-1.5 py-0.5 text-paper/80">K</kbd>
       </p>
     </div>
