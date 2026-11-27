@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { DoorExperience } from "@/components/scenes/door/door-experience";
 import type { KeeperMood, OfficeShot } from "@/components/scenes/office/office-scene";
 import { FilmGrain, ProjectorVeil } from "@/components/cinema/film";
+import { SoundToggle } from "@/components/cinema/sound-toggle";
 import { WicketWordmark } from "@/components/brand/wicket-mark";
 import { Paper, PaperArea, PaperButton, PaperField, PaperHeading, StampMark } from "./paper";
 import { LiveWords, RecorderBar } from "./recorder";
@@ -472,20 +473,5 @@ function TypeOn({ text }: { text: string }) {
       <span>{text.slice(0, n)}</span>
       <span className="opacity-0">{text.slice(n)}</span>
     </>
-  );
-}
-
-function SoundToggle() {
-  // Only rendered client-side after the door, so reading the saved preference here is safe.
-  const [on, setOn] = useState(() => sfx.enabled);
-  return (
-    <button
-      type="button"
-      onClick={() => setOn(sfx.toggle())}
-      className="font-type text-[12px] tracking-[0.14em] text-paper/70 uppercase transition-colors hover:text-paper"
-      aria-pressed={on}
-    >
-      Sound {on ? "on" : "off"}
-    </button>
   );
 }

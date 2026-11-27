@@ -25,7 +25,7 @@ export async function transcribeFile(path: string, opts: { timeoutMs?: number } 
     timeoutMs: 60_000,
   }).then((r) => r.json() as Promise<{ upload_url: string }>);
 
-  const models = (process.env.ASSEMBLYAI_SPEECH_MODELS || "universal-3-pro,universal-2")
+  const models = (process.env.ASSEMBLYAI_SPEECH_MODELS || "assemblyai-stt-3-7")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
@@ -38,6 +38,7 @@ export async function transcribeFile(path: string, opts: { timeoutMs?: number } 
       language_detection: true,
       punctuate: true,
       format_text: true,
+      disfluencies: false,
     },
   });
 

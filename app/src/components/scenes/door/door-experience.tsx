@@ -8,6 +8,7 @@ import type { DoorPhase } from "./door-scene";
 import { FilmGrain, Letterbox, ProjectorVeil } from "@/components/cinema/film";
 import { WicketWordmark } from "@/components/brand/wicket-mark";
 import { sfx } from "@/lib/sound";
+import { SoundToggle } from "@/components/cinema/sound-toggle";
 
 const DoorScene = dynamic(() => import("./door-scene").then((m) => m.DoorScene), { ssr: false });
 
@@ -172,6 +173,9 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
 
       <div className="pointer-events-none fixed top-[max(calc((100vh-100vw/2.39)/2+22px),22px)] left-[4.5vw] z-40 text-paper/60">
         <WicketWordmark className="text-[22px]" />
+      </div>
+      <div className="fixed top-[max(calc((100vh-100vw/2.39)/2+22px),22px)] right-[4.5vw] z-40">
+        <SoundToggle />
       </div>
     </main>
   );
