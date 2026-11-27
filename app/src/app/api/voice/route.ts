@@ -21,7 +21,8 @@ const dir = () => path.join(process.env.DATA_DIR ?? path.join(process.cwd(), ".d
  */
 export async function POST(req: Request) {
   try {
-    const voice = process.env.ELEVENLABS_VOICE_ID;
+    // Default: "Wicket Old Man", the voice designed for the Keeper.
+    const voice = process.env.ELEVENLABS_VOICE_ID || "uxJ6DrOhKIiHQsbp347v";
     if (!voice || !isConfigured("elevenlabs")) throw new HttpError(503, "The Keeper has lost his voice tonight.");
     const parsed = Body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) throw new HttpError(400, "Nothing to say.");

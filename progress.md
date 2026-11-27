@@ -12,5 +12,5 @@ Newest first. Mirror status changes to the Notion tracker.
 - v1 Claude Design UI rejected (generic). Rebuilt the whole front end as a cinematic noir short in three.js: door alley hero, Keeper's office with silhouette Keeper, paper UI.
 - New type system, new logo, no loading leader, tighter pacing, unmissable knock button.
 - Visitor flow complete (demo + live API); owner office complete (setup, dictated rules, channels, tray, case file); landing page; styled 404.
-- Real Pixabay SFX trimmed with ffmpeg; ElevenLabs voice endpoint (waiting on voice pick).
+- Real Pixabay SFX trimmed with ffmpeg; Keeper voice chosen: "Wicket Old Man" (ElevenLabs uxJ6DrOhKIiHQsbp347v).
 - Still needed from you: accounts/connectors for the live backend, voice pick, public repo before submission.
