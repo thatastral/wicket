@@ -623,7 +623,7 @@ function Mist() {
 // ---------------------------------------------------------------------------------------
 // Camera: a slow, handheld push, with knock thumps and a dolly through the wicket
 
-function CameraRig({ phase }: { phase: DoorPhase }) {
+function CameraRig({ phase, offsetX = 0 }: { phase: DoorPhase; offsetX?: number }) {
   const { camera, pointer } = useThree();
   const knockAt = useRef<number | null>(null);
   const look = useMemo(() => new THREE.Vector3(0, 1.7, 0), []);
@@ -644,7 +644,7 @@ function CameraRig({ phase }: { phase: DoorPhase }) {
           : phase === "open"
             ? [WK_X * 0.5, 1.3, 6.2]
             : [0, 1.75, 11.2 - Math.min(t * 0.015, 0.8)];
-    target.set(pos[0] + pointer.x * 0.35, pos[1] + pointer.y * 0.15, pos[2]);
+    target.set(pos[0] + offsetX + pointer.x * 0.35, pos[1] + pointer.y * 0.15, pos[2]);
     // breathing, handheld
     target.x += Math.sin(t * 0.37) * 0.03;
     target.y += Math.sin(t * 0.53) * 0.02;
@@ -661,7 +661,7 @@ function CameraRig({ phase }: { phase: DoorPhase }) {
       camera.position.y += hit * 0.4;
     }
 
-    lookTarget.set(phase === "enter" ? WK_X : 0, phase === "enter" ? 1.0 : 1.75, phase === "enter" ? -1 : 0);
+    lookTarget.set(phase === "enter" ? WK_X : offsetX, phase === "enter" ? 1.0 : 1.75, phase === "enter" ? -1 : 0);
     look.lerp(lookTarget, 1 - Math.exp(-dt * 1.5));
     camera.lookAt(look);
   });
@@ -676,12 +676,15 @@ export function DoorScene({
   onKnock,
   onHover,
   invite = false,
+  offsetX = 0,
 }: {
   phase: DoorPhase;
   recipient: { name: string; title?: string | null };
   onKnock: () => void;
   onHover: (v: boolean) => void;
   invite?: boolean;
+  /** Slide the framing sideways (negative puts the door in the right third). */
+  offsetX?: number;
 }) {
   return (
     <Canvas
@@ -727,7 +730,7 @@ export function DoorScene({
         <Props />
         <Rain />
         <Mist />
-        <CameraRig phase={phase} />
+        <CameraRig phase={phase} offsetX={offsetX} />
 
         <EffectComposer multisampling={0}>
           <Bloom mipmapBlur intensity={1.6} luminanceThreshold={0.7} luminanceSmoothing={0.2} />
