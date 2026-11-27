@@ -59,6 +59,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
   useEffect(() => {
     if (stage !== "arrive") return;
     sfx.ambience("office");
+    sfx.play("lamp-click");
     const t = setTimeout(() => {
       say("sit");
       setStage("slip");
@@ -81,6 +82,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           setWriting(false);
           setDraft("");
           setStage("challenge");
+          sfx.play("bell");
           setLine({ text: c.challengeQuestion, key: Date.now() });
           void speak({ submissionId: session.id, token: session.token, kind: "challenge" });
           return;
@@ -96,6 +98,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           setSlam((n) => n + 1);
           setTimeout(() => sfx.play("stamp"), 680);
           setTimeout(() => {
+            sfx.play("drawer");
             setSettled(c.status === "surfaced" ? "pleased" : "sorry");
             setLine({ text: c.keeperLine ?? KEEPER_LINES[c.status === "surfaced" ? "surfacedSeal" : c.status === "held" ? "held" : "declinedSeal"], key: Date.now() });
             void speak({ submissionId: session.id, token: session.token, kind: "verdict" });
@@ -135,6 +138,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
       readingSince.current = performance.now();
       setStage("reading");
       say("reading");
+      sfx.play("typewriter");
     } catch (e) {
       setStage("speak");
       setError(e instanceof GateError ? e.message : "The case didn't reach the desk. Try again.");

@@ -76,9 +76,21 @@ class Sound {
     const a = this.el(name);
     a.loop = true;
     a.volume = 0;
-    a.play()
-      .then(() => this.fade(a, VOLUME[name] ?? 0.4, 900))
-      .catch(() => {});
+    const go = () =>
+      a
+        .play()
+        .then(() => this.fade(a, VOLUME[name] ?? 0.4, 900))
+        .catch(() => {
+          // Autoplay blocked: start the room the moment the visitor touches anything.
+          const once = () => {
+            window.removeEventListener("pointerdown", once);
+            window.removeEventListener("keydown", once);
+            if (this.bed === a && this.enabled) go();
+          };
+          window.addEventListener("pointerdown", once, { once: true });
+          window.addEventListener("keydown", once, { once: true });
+        });
+    go();
     this.bed = a;
   }
 

@@ -57,3 +57,14 @@ One Next.js app runs as a service on a Fly.io Sprite. It serves the illustrated 
 | POST | `/api/webhooks/agentmail` | inbound visitor replies |
 | POST | `/api/webhooks/telegram` | optional webhook mode |
 | GET | `/api/health` | connector wiring + queue |
+
+## Frontend
+| Route | What it is |
+|---|---|
+| `/` | Landing: the live door scene as the hero |
+| `/w/[slug]` | Visitor journey: door scene → knock → Keeper's office (3D) → slip → case (voice/typed) → challenge → stamp |
+| `/w/demo` | Same journey with a scripted Keeper (no backend) |
+| `/office` | Owner: setup (office, house rules by dictation, channels, publish), inbox tray, rules, channels, door. `?sample=1` for fixtures |
+| `/review/[id]?t=` | Protected case file: summary, extracted fields, challenge Q&A, transcript, thread, reply / defer / decline |
+
+Scenes live in `src/components/scenes/` (React Three Fiber + postprocessing). Paper UI in `src/components/visitor/paper.tsx`. Sound in `src/lib/sound.ts`, voice via `POST /api/voice`.
