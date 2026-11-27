@@ -232,7 +232,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, transition: { duration: 0.12 } }}
                 transition={{ duration: 0.2 }}
-                className="max-w-[min(760px,92vw)] rounded-[2px] bg-black/55 px-4 py-2 text-center font-type text-[clamp(16px,1.3vw,19px)] leading-snug text-[#f6ecd0] backdrop-blur-[2px]"
+                className="max-w-[min(760px,92vw)] text-center font-type text-[clamp(16px,1.3vw,19px)] leading-snug text-[#f6ecd0] [text-shadow:0_1px_2px_#000,0_0_14px_rgba(0,0,0,.95),0_0_28px_rgba(0,0,0,.8)]"
               >
                 <span className="text-lamp/90">The Keeper:</span> <TypeOn text={line.text} />
               </motion.p>
