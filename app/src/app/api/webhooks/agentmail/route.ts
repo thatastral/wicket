@@ -1,11 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { db, type Message, type Submission } from "@/lib/server/db";
 import { enqueue } from "@/lib/server/jobs";
-import type { InboundMessage } from "@/lib/server/channels";
+import { agentmailWebhookSecret, type InboundMessage } from "@/lib/server/channels";
 
-/** Verify AgentMail's Svix-style signature when AGENTMAIL_WEBHOOK_SECRET is set. */
-function verify(req: Request, raw: string) {
-  const secret = process.env.AGENTMAIL_WEBHOOK_SECRET;
+/** Verify AgentMail's Svix-style signature (secret from env or saved when the webhook was created). */
+function verify(req: Request, raw: string, secret: string | null) {
   if (!secret) return process.env.NODE_ENV !== "production";
   const id = req.headers.get("svix-id") ?? req.headers.get("webhook-id");
   const ts = req.headers.get("svix-timestamp") ?? req.headers.get("webhook-timestamp");
@@ -27,7 +26,7 @@ const addr = (from?: string) => (from?.match(/<([^>]+)>/)?.[1] ?? from ?? "").tr
 /** Visitor replies by email land here and are routed back to the same submission thread. */
 export async function POST(req: Request) {
   const raw = await req.text();
-  if (!verify(req, raw)) return Response.json({ error: "bad signature" }, { status: 401 });
+  if (!verify(req, raw, await agentmailWebhookSecret())) return Response.json({ error: "bad signature" }, { status: 401 });
   const event = JSON.parse(raw || "{}") as { event_type?: string; type?: string; message?: InboundMessage };
   const type = event.event_type ?? event.type;
   const m = event.message;

@@ -2,7 +2,7 @@ import "server-only";
 import { db, type Job, type Recipient } from "./db";
 import { runJob } from "./pipeline";
 import { isConfigured } from "./connectors";
-import { telegram, telegramReady } from "./channels";
+import { ensureMailbox, telegram, telegramReady } from "./channels";
 
 /**
  * The Keeper's heartbeat. Runs inside the Next.js server process on the Sprite:
@@ -16,6 +16,7 @@ export function startWorker() {
   }
   globalThis.__wicketWorker = true;
   console.log("[wicket] the Keeper is at his desk");
+  void ensureMailbox().catch((err) => console.error("[wicket] couldn't set up the AgentMail inbox", err));
   void jobLoop();
   if (telegramReady() && process.env.TELEGRAM_MODE !== "webhook") void telegramLoop();
 }
