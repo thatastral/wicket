@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:BS;src:url(bs800.woff)}
+@font-face{font-family:Cas;src:url(caslon-i.woff);font-style:italic}
+@font-face{font-family:Cut;src:url(cutive.woff)}
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
+.sub{position:absolute;left:0;right:0;top:872px;text-align:center;font:30px/1.2 Cut;color:#f4e9c8;}.sub span{color:#9aa6a3}
+.word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 74px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;letter-spacing:-.01em;}
+.win{position:absolute;width:520px;border-radius:12px;background:rgba(24,24,26,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.6);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;padding:18px 20px;box-sizing:border-box}
+.win .top{display:flex;justify-content:space-between;font-size:15px;color:rgba(255,255,255,.55);margin-bottom:8px}
+.win .who{font-weight:600;font-size:20px;margin-bottom:4px}
+.win .what{font-size:18px;color:rgba(255,255,255,.82)}
+.win .app{display:inline-flex;align-items:center;gap:8px}
+.win .dot{width:18px;height:18px;border-radius:5px;background:#666;display:inline-block}
+.stampw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.stampw .s{transform:rotate(-8deg);border:9px solid #b0281c;border-radius:14px;padding:14px 46px 16px;color:#b0281c;text-align:center;filter:url(#rough);background:rgba(10,6,4,.18)}
+.stampw .s b{display:block;font-family:BS;font-size:150px;letter-spacing:18px;line-height:1}
+.stampw .s span{display:block;font:24px Cut;letter-spacing:6px;margin-top:6px;font-weight:700;-webkit-text-stroke:.6px #b0281c}
+.slip{position:absolute;width:500px;padding:20px 24px 22px;box-sizing:border-box;background:#ece3cf;background-image:linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.06));color:#1d1712;font-family:Cut;box-shadow:0 30px 50px -18px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.15)}
+.slip .hd{display:flex;justify-content:space-between;font-size:14px;letter-spacing:.18em;color:rgba(29,23,18,.55);border-bottom:1px solid rgba(29,23,18,.2);padding-bottom:8px;margin-bottom:10px}
+.slip .ln{font-size:20px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:440px}
+.slip .re{color:rgba(29,23,18,.8);max-width:330px}
+.slip .un{position:absolute;right:18px;bottom:14px;font-family:BS;font-size:24px;letter-spacing:4px;color:#9b2a20;border:3px solid #9b2a20;padding:2px 8px 0;transform:rotate(-6deg);opacity:.85}
+.big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111;}
+.big .k{font:500 40px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em;color:rgba(17,17,17,.8);margin-bottom:6px}
+.big .t{font-family:BS;font-size:230px;line-height:.9;letter-spacing:10px}
+.blk{position:absolute;max-width:760px;color:#ece3cf;}
+.blk .k{font:500 26px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(236,227,207,.82)}
+.blk .t{font-family:BS;font-size:96px;line-height:.92;letter-spacing:3px;margin-top:6px}
+.blk .l{font:18px/1 Cut;letter-spacing:.22em;color:#F3C77A;margin-top:14px}
+.slip{position:absolute;width:440px;padding:16px 22px 18px;box-sizing:border-box;background:#efe7d4;color:#1d1712;box-shadow:0 26px 44px -16px rgba(0,0,0,.85);border-left:4px solid #a5803e}
+.slip .hd{display:flex;justify-content:space-between;font:13px Cut;letter-spacing:.2em;color:rgba(29,23,18,.55);margin-bottom:8px}
+.slip .who{font:600 22px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1712}
+.slip .re{font:17px/1.3 Cut;color:rgba(29,23,18,.75);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+.slip .dot{position:absolute;right:18px;top:44px;width:10px;height:10px;border-radius:50%;background:#9b2a20}
+.nt{position:absolute;width:520px;padding:14px 16px 15px;box-sizing:border-box;border-radius:20px;background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:#111}
+.nt .row{display:flex;gap:12px;align-items:flex-start}
+.nt .ic{flex:0 0 40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.nt .tx{flex:1;min-width:0}
+.nt .top{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.02em;color:rgba(20,20,24,.62);margin-bottom:2px}
+.nt .who{font-weight:600;font-size:18px;line-height:1.25}
+.nt .what{font-size:17px;line-height:1.3;color:#1c1c1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt.peek{padding:0}
+.pill{position:absolute;width:200px;padding:8px 0;border-radius:999px;background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);text-align:center;font:600 14px/1 -apple-system,"Helvetica Neue",Helvetica,Arial;color:#1c1c1e}
+.more{position:absolute;text-align:center;font:500 15px/1 -apple-system,"Helvetica Neue",Helvetica,Arial;color:rgba(255,255,255,.85)}
+.m .nt,.m .pill{background:#fff!important;box-shadow:none!important;opacity:1!important}.m .nt *,.m .pill{color:transparent!important}.m .nt .ic,.m .nt svg{visibility:hidden}
+.tech{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#ece3cf;text-align:center}
+.tech .k{font:500 30px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em;color:rgba(236,227,207,.78)}
+.tech .l{font:26px/1.6 Cut;letter-spacing:.06em;color:#ece3cf;max-width:1300px}
+.tech .l b{color:#F3C77A;font-weight:normal}
+.logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:BS;font-size:210px;line-height:1;letter-spacing:16px;color:#ece3cf}
+.logo i{display:inline-block;width:38px;height:152px;margin:0 14px 0 16px;background:linear-gradient(180deg,#fff1d6,#F3C77A 45%,#c9833a);box-shadow:0 0 60px rgba(243,199,122,.55);vertical-align:-6px}
+.tag{position:absolute;left:0;right:0;top:700px;text-align:center;font:500 34px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;color:rgba(236,227,207,.85)}
+</style></head><body><svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.55"/><feComposite in="SourceGraphic" operator="in"/></filter></svg><div id="root"></div>
+<script>
+window.__icons = {
+    WhatsApp: `<div class="ic" style="background:#25D366"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#fff" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm0 1.6a7.4 7.4 0 1 1-3.8 13.8l-.3-.2-2.7.7.7-2.6-.2-.3A7.4 7.4 0 0 1 12 4.6zm-2.6 3.6c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.1.8 2.6.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2-1.6-.8c-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1-.3-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.3 0-.4.1-.5l.4-.5.2-.4v-.4l-.7-1.8c-.2-.5-.4-.4-.5-.4h-.4z"/></svg></div>`,
+    X: `<div class="ic" style="background:#000"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#fff" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg></div>`,
+    Gmail: `<div class="ic" style="background:#fff"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="#4285F4" d="M2 6.5v11c0 .8.7 1.5 1.5 1.5H6V10l-4-3.5z"/><path fill="#34A853" d="M18 19h2.5c.8 0 1.5-.7 1.5-1.5v-11L18 10z"/><path fill="#FBBC04" d="M18 5v5l4-3.5v-1c0-1.3-1.5-2-2.5-1.2z"/><path fill="#EA4335" d="M6 10V5l6 4.5L18 5v5l-6 4.5z"/><path fill="#C5221F" d="M2 5.5v1L6 10V5l-1.5-1.2C3.5 3 2 3.7 2 5.5z"/></svg></div>`,
+    Instagram: `<div class="ic" style="background:radial-gradient(circle at 30% 110%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285AEB 90%)"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17" cy="7" r="1.2" fill="#fff"/></svg></div>`,
+    LinkedIn: `<div class="ic" style="background:#0A66C2"><span style="font:700 22px/1 Helvetica,Arial;color:#fff;letter-spacing:-1px">in</span></div>`,
+    Slack: `<div class="ic" style="background:#4A154B"><svg viewBox="0 0 24 24" width="22" height="22"><g fill="none" stroke-width="3.2" stroke-linecap="round"><path stroke="#36C5F0" d="M9 3v6M3 9h6"/><path stroke="#2EB67D" d="M15 3v6"/><path stroke="#ECB22E" d="M15 21v-6M21 15h-6"/><path stroke="#E01E5A" d="M9 21v-6M3 15h6"/></g></svg></div>`,
+  };
+window.__card = (app, who, what, when) => {
+  const icons = window.__icons;
+  return `<div class="nt"><div class="row">${icons[app] || icons.Gmail}<div class="tx"><div class="top"><span>${app}</span><span>${when}</span></div><div class="who">${who}</div><div class="what">${what}</div></div></div></div>`;
+};
+let [kind, ...rest] = decodeURIComponent(location.hash.slice(1)).split("|");
+if (kind === "stackm") { kind = "stack"; document.body.classList.add("m"); }
+const R = document.getElementById("root");
+if (kind === "sub") R.innerHTML = `<div class="sub"><span>THE KEEPER:</span> ${rest[0]}</div>`;
+if (kind === "word") R.innerHTML = `<div class="big"><div class="k">Everything is</div><div class="t">${rest[0]}</div></div>`;
+if (kind === "tech") R.innerHTML = `<div class="tech"><div class="k">The Keeper lives on a Fly.io Sprite</div><div class="l">hears with <b>AssemblyAI</b> · thinks with <b>Gemini</b> · speaks with <b>ElevenLabs</b><br>remembers in <b>Supabase</b> · writes with <b>AgentMail</b> · pings on <b>Telegram</b></div></div>`;
+if (kind === "block") {
+  const [pos, k, t, l] = rest;
+  const place = { tl: "left:120px;top:176px;text-align:left", tr: "right:120px;top:176px;text-align:right", bl: "left:120px;bottom:250px;text-align:left", br: "right:120px;bottom:250px;text-align:right" }[pos];
+  R.innerHTML = `<div class="blk" style="${place}"><div class="k">${k}</div><div class="t">${t}</div>${l ? `<div class="l">${l}</div>` : ""}</div>`;
+}
+if (kind === "stack") {
+  const [x, y, collapsed, more, ...items] = rest;
+  const cards = items.map((it) => it.split("~"));
+  const html = (app, who, what, when, top, extra) => window.__card(app, who, what, when).replace('class="nt"', `class="nt" style="left:${x}px;top:${top}px;${extra || ""}"`);
+  if (collapsed === "1") {
+    const [a] = cards;
+    R.innerHTML = `<div class="nt peek" style="left:${+x + 30}px;top:${+y + 28}px;width:460px;height:90px;opacity:.45"></div>
+      <div class="nt peek" style="left:${+x + 15}px;top:${+y + 14}px;width:490px;height:90px;opacity:.7"></div>
+      ${html(a[0], a[1], a[2], a[3], y)}
+      <div class="more" style="left:${x}px;top:${+y + 140}px;width:520px">${more} more notifications</div>`;
+  } else {
+    // the full stack; when a count is given, older ones collapse under the last card with an iOS-style "N more"
+    const last = +y + (cards.length - 1) * 104;
+    const tail = more !== "0" ? `<div class="nt peek" style="left:${+x + 30}px;top:${last + 28}px;width:460px;height:90px;opacity:.45"></div>
+      <div class="nt peek" style="left:${+x + 15}px;top:${last + 14}px;width:490px;height:90px;opacity:.7"></div>` : "";
+    const pill = more !== "0" ? `<div class="pill" style="left:${+x + 160}px;top:${last + 132}px">${more} more notifications</div>` : "";
+    R.innerHTML = tail + cards.map((c, i) => html(c[0], c[1], c[2], c[3], +y + i * 104)).join("") + pill;
+  }
+}
+if (kind === "logo") R.innerHTML = `<div class="logo">W<i></i>CKET</div>`;
+if (kind === "tag") R.innerHTML = `<div class="tag">Busy people keep a small door.</div>`;
+if (kind === "win") {
+  const [x, y, rot, app, color, who, what, when] = rest;
+  R.innerHTML = window.__card(app, who, what, when).replace('class="nt"', `class="nt" style="left:${x}px;top:${y}px"`);
+  void `<div class="nt" style="left:${x}px;top:${y}px"><div class="row">${icons[app] || icons.Gmail}<div class="tx"><div class="top"><span>${app.toUpperCase()}</span><span>${when === "now" ? "now" : when + " ago"}</span></div><div class="who">${who}</div><div class="what">${what}</div></div></div></div>`;
+}
+</script></body></html>

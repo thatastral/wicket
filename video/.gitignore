@@ -1,3 +1,7 @@
 cache/
-exports/*.mp4
-inputs/footage/
+exports/
+inputs/footage/*.webm
+inputs/stock/
+inputs/music/
+inputs/vo/
+tools/node_modules/
