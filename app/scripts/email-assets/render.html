@@ -4,7 +4,7 @@
 @font-face{font-family:Cut;src:url(cutive.woff)}
 html,body{margin:0;background:transparent}
 .asset{display:none}
-body.header #header,body.stamp #stamp,body.mark #mark{display:block}
+body.logo #logo,body.header #header,body.stamp #stamp,body.mark #mark{display:block}
 /* header: 1040x184 (renders at 520x92) */
 #header{width:1040px;height:184px;position:relative;overflow:hidden;border-radius:20px 20px 0 0;
  background:radial-gradient(ellipse 260px 150px at 100px 120px,rgba(243,199,122,.30),transparent 70%),linear-gradient(180deg,#141210,#0b0a09)}
@@ -20,6 +20,10 @@ body.header #header,body.stamp #stamp,body.mark #mark{display:block}
  filter:url(#rough);color:#9b2a20;text-align:center}
 #stamp .s b{display:block;font-family:BS;font-size:72px;letter-spacing:10px;line-height:1;margin-top:14px}
 #stamp .s span{display:block;font-family:Cut;font-size:20px;font-weight:700;letter-spacing:5px;margin-top:6px;-webkit-text-stroke:.6px #9b2a20}
+/* logo: 360x96 (renders at 180x48) */
+#logo{width:240px;height:80px;position:relative}
+#logo .w{position:absolute;left:0;top:6px;font-family:BS;font-size:76px;line-height:1;letter-spacing:6px;color:#16130f;white-space:nowrap}
+#logo .w i{display:inline-block;width:14px;height:55px;margin:0 5px 0 6px;background:linear-gradient(180deg,#f7d999,#e8b25c 45%,#c07a2e);vertical-align:-1px}
 /* mark: 64x90 */
 #mark{width:64px;height:90px}
 </style></head><body>
@@ -35,6 +39,7 @@ body.header #header,body.stamp #stamp,body.mark #mark{display:block}
  <div class="tag">from the Keeper's desk</div>
  <div class="rule"></div>
 </div>
+<div id="logo" class="asset"><div class="w">W<i></i>CKET</div></div>
 <div id="stamp" class="asset"><div class="s"><b>PASSED</b><span>THE KEEPER · WICKET</span></div></div>
 <div id="mark" class="asset"><svg viewBox="0 0 40 56" width="64" height="90" fill="none">
   <path d="M3 44V17C3 8.7 10.6 2 20 2s17 6.7 17 15v27H25.5V29.5h-9V44H3Z" fill="#16130f"/>
