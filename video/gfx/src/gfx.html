@@ -3,7 +3,7 @@
 @font-face{font-family:Cas;src:url(caslon-i.woff);font-style:italic}
 @font-face{font-family:Cut;src:url(cutive.woff)}
 html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
-.sub{position:absolute;left:0;right:0;top:872px;text-align:center;font:30px/1.2 Cut;color:#f4e9c8;}.sub span{color:#9aa6a3}
+.sub{position:absolute;left:0;right:0;top:876px;text-align:center;font:26px/1.2 Cut;color:#f4e9c8;}.sub span{color:#9aa6a3}
 .word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 74px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;letter-spacing:-.01em;}
 .win{position:absolute;width:520px;border-radius:12px;background:rgba(24,24,26,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.6);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;padding:18px 20px;box-sizing:border-box}
 .win .top{display:flex;justify-content:space-between;font-size:15px;color:rgba(255,255,255,.55);margin-bottom:8px}
@@ -24,9 +24,9 @@ html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hi
 .big .k{font:500 40px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em;color:rgba(17,17,17,.8);margin-bottom:6px}
 .big .t{font-family:BS;font-size:230px;line-height:.9;letter-spacing:10px}
 .blk{position:absolute;max-width:760px;color:#ece3cf;}
-.blk .k{font:500 26px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(236,227,207,.82)}
-.blk .t{font-family:BS;font-size:96px;line-height:.92;letter-spacing:3px;margin-top:6px}
-.blk .l{font:18px/1 Cut;letter-spacing:.22em;color:#F3C77A;margin-top:14px}
+.blk .k{font:500 22px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(236,227,207,.82)}
+.blk .t{font-family:BS;font-size:78px;line-height:.92;letter-spacing:3px;margin-top:6px}
+.blk .l{font:16px/1 Cut;letter-spacing:.22em;color:#F3C77A;margin-top:14px}
 .slip{position:absolute;width:440px;padding:16px 22px 18px;box-sizing:border-box;background:#efe7d4;color:#1d1712;box-shadow:0 26px 44px -16px rgba(0,0,0,.85);border-left:4px solid #a5803e}
 .slip .hd{display:flex;justify-content:space-between;font:13px Cut;letter-spacing:.2em;color:rgba(29,23,18,.55);margin-bottom:8px}
 .slip .who{font:600 22px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1712}
@@ -49,7 +49,7 @@ html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hi
 .tech .l b{color:#F3C77A;font-weight:normal}
 .logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:BS;font-size:210px;line-height:1;letter-spacing:16px;color:#ece3cf}
 .logo i{display:inline-block;width:38px;height:152px;margin:0 14px 0 16px;background:linear-gradient(180deg,#fff1d6,#F3C77A 45%,#c9833a);box-shadow:0 0 60px rgba(243,199,122,.55);vertical-align:-6px}
-.tag{position:absolute;left:0;right:0;top:700px;text-align:center;font:500 34px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;color:rgba(236,227,207,.85)}
+.tag{position:absolute;left:0;right:0;top:640px;text-align:center;font:500 24px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.32em;color:rgba(236,227,207,.85)}
 </style></head><body><svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.55"/><feComposite in="SourceGraphic" operator="in"/></filter></svg><div id="root"></div>
 <script>
 window.__icons = {
@@ -95,7 +95,7 @@ if (kind === "stack") {
   }
 }
 if (kind === "logo") R.innerHTML = `<div class="logo">W<i></i>CKET</div>`;
-if (kind === "tag") R.innerHTML = `<div class="tag">Busy people keep a small door.</div>`;
+if (kind === "tag") R.innerHTML = `<div class="tag">ONLY WHAT MATTERS GETS THROUGH.</div>`;
 if (kind === "win") {
   const [x, y, rot, app, color, who, what, when] = rest;
   R.innerHTML = window.__card(app, who, what, when).replace('class="nt"', `class="nt" style="left:${x}px;top:${y}px"`);

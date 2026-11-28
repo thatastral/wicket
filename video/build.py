@@ -27,8 +27,7 @@ STOCK, SCENE, CARD = "stock", "scene", "card"
 SCREEN = "screen"
 # transition_in types: fade · hblur (motion smear) · fadewhite (door light) · smoothleft (swipe) · fadeblack
 SHOTS = [
-    (0.0, 1.0, "black", 0, SCENE, 1, 1, 0, 0, 0, "fade"),                                    # hook: knocks on black
-    (0.95, 2.9, IN/"stock/crosswalk.mp4", 3.0, STOCK, 1.06, 1.18, 0.05, -0.04, 0.00, "fade"),
+    (0.0, 2.9, IN/"stock/crosswalk.mp4", 3.0, STOCK, 1.06, 1.20, 0, -0.04, 0.00, "fade"),
     (2.6, 4.9, IN/"stock/subway.mp4", 2.0, STOCK, 1.20, 1.08, 0.3, 0.00, 0.03, "hblur"),
     (4.6, 7.44, IN/"stock/phone-message.mp4", 1.0, STOCK, 1.06, 1.20, 0.3, 0.04, -0.02, "hblur"),
     (7.4, 8.4, "black", 0, SCENE, 1, 1, 0.034, 0, 0, "fade"),                                 # the one hard cut
@@ -39,7 +38,7 @@ SHOTS = [
     (20.1, 24.1, IN/"footage/journey.webm", 27.4, SCENE, 1.06, 1.14, 0.3, 0.0, -0.02, "fade"),
     (23.8, 25.9, IN/"footage/office.webm", 22.5, SCENE, 1.06, 1.18, 0.3, 0.04, 0.0, "fade"),
     (25.7, 27.6, IN/"footage/office.webm", 24.9, SCENE, 1.16, 1.06, 0.2, 0.0, 0.0, "fade"),
-    (27.3, 29.4, IN/"footage/journey.webm", 50.4, SCENE, 1.06, 1.14, 0.3, -0.02, 0.0, "fade"),
+    (27.3, 29.4, IN/"footage/journey.webm", 50.4, SCENE, 1.12, 1.02, 0.3, -0.02, 0.0, "fadewhite"),   # the peak
     # the real interfaces: open wide so you know where you are, then travel into what matters
     (29.0, 32.7, IN/"footage/gmail-full.png", 0, SCREEN, 1.02, 1.45, 0.5, -0.06, -0.13, "smoothleft"),
     (32.2, 35.9, IN/"footage/telegram-full.png", 0, SCREEN, 1.02, 1.40, 0.5, 0.0, -0.13, "smoothleft"),
@@ -147,7 +146,7 @@ OVERLAYS = [(p, t0, t1, 0.06) for p, t0, t1 in STACK] + [
     ("blk-question.png", 20.4, 23.9, 0.35), ("sub06.png", 20.6, 22.6, 0.2),
     ("blk-stamp.png", 24.0, 27.5, 0.35), ("sub07.png", 24.3, 26.4, 0.2),
     ("blk-word.png", 32.5, 35.7, 0.4), ("sub08.png", 29.3, 32.5, 0.2),
-    ("tech.png", 35.9, 38.4, 0.4), ("logo.png", 38.6, 45.0, 0.7), ("tag.png", 40.1, 45.0, 0.6),
+    ("tech.png", 35.9, 38.4, 0.4), ("logo.png", 38.6, 45.0, 0.7), ("tag.png", 39.6, 45.0, 0.6), ("flash.png", 25.95, 26.35, 0.12),
 ]
 # which way each title block slides in from (its own corner), in pixels
 SLIDE = {"blk-knocks": -48, "blk-door": -48, "blk-listen": -48, "blk-stamp": 48,
@@ -201,7 +200,7 @@ PHRASES = [(0.00, 3.55, 1.0), (3.55, 5.60, 4.8), (5.60, 7.92, 8.7), (7.92, 11.50
 CHIME = "atrim=0:0.6,asetrate=48000*1.9,aresample=48000,afade=t=out:st=0.18:d=0.14,highpass=f=900"
 BOOM = "asetrate=48000*0.5,aresample=48000,lowpass=f=420,aecho=0.8:0.7:90|180:0.35|0.22"
 CUES = [
-    ("knock.mp3", 0.12, -1, None, ""), ("alley-city.mp3", 0.95, -16, 6.45, ""),                       # distant city under the opening
+    ("alley-city.mp3", 0.0, -16, 7.4, ""),                       # distant city under the opening
     ("bell.mp3", 1.2, -12, None, CHIME), ("bell.mp3", 1.75, -12, None, CHIME), ("bell.mp3", 2.3, -11, None, CHIME),
     ("bell.mp3", 2.85, -11, None, CHIME), ("bell.mp3", 3.4, -10, None, CHIME),
     ("stamp.mp3", 6.25, -1, None, BOOM),                         # NOISE. lands as a low hit
@@ -209,7 +208,7 @@ CUES = [
     ("knock.mp3", 12.88, -2, None, ""), ("door-open.mp3", 13.72, -6, None, ""),
     ("paper.mp3", 15.55, -9, None, ""), ("office-room.mp3", 15.5, -20, 13.0, ""),
     ("bell.mp3", 20.55, -8, None, ""), ("paper.mp3", 23.9, -10, None, ""),
-    ("stamp.mp3", 25.98, -1, None, ""), ("stamp.mp3", 25.98, -6, None, BOOM),   # the ruling has weight
+    ("stamp.mp3", 25.98, -1, None, ""), ("stamp.mp3", 25.98, 0, None, BOOM), ("knock.mp3", 27.3, -3, None, BOOM),   # the ruling has weight
     ("drawer.mp3", 27.45, -9, None, ""),
     ("pen.mp3", 29.1, -14, None, ""), ("bell.mp3", 32.25, -10, None, ""),
     ("lamp-click.mp3", 38.55, -5, None, ""), ("knock.mp3", 38.6, -4, None, BOOM),  # the wordmark arrives
@@ -222,7 +221,7 @@ def mix(name):
     inputs, fc, labels = ["-ss", str(music_in), "-t", str(DUR), "-i", path], [], []
     # steady music bed; one deliberate breath at the hard cut, then back up for the door
     fc.append(f"[0:a]aresample=48000,volume={music_db}dB,"
-              f"volume='if(between(t,7.35,8.6),0.35,1)':eval=frame,afade=t=in:st=0:d=0.8,afade=t=out:st={DUR - 3.0}:d=3.0[mus]")
+              f"volume='if(between(t,7.35,8.6),0.35,1)*(1+0.55*max(0,min(1,(t-22.5)/3.5))*max(0,min(1,(29.5-t)/1.5)))':eval=frame,afade=t=in:st=0:d=0.8,afade=t=out:st={DUR - 3.0}:d=3.0[mus]")
     labels.append("[mus]")
     idx = 1
     for a, b, t in PHRASES:
