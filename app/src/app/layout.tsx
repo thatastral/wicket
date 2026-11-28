@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: "Wicket: only what matters gets through",
     description: DESCRIPTION,
     images: [{ url: "/og/wicket-og.png", width: 1200, height: 630, alt: "WICKET, with the Keeper at his desk" }],
-    videos: [{ url: "/og/wicket-og.mp4", width: 1280, height: 720, type: "video/mp4" }],
+    videos: [{ url: `${SITE}/og/wicket-og.mp4`, width: 1280, height: 720, type: "video/mp4" }],
   },
   twitter: {
     card: "summary_large_image",
