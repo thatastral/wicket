@@ -19,7 +19,9 @@ async function load(slug: string) {
 export async function generateMetadata(props: PageProps<"/w/[slug]">) {
   const { slug } = await props.params;
   const r = await load(slug);
-  return { title: r ? `The door of ${r.name} · Wicket` : "Wicket" };
+  // Settle "no such door" here: metadata resolves before the page streams, so the status is a real 404.
+  if (!r) notFound();
+  return { title: `The door of ${r.name} · Wicket` };
 }
 
 export default async function Door(props: PageProps<"/w/[slug]">) {

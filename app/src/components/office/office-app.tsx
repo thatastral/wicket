@@ -572,7 +572,7 @@ function Tray({ sample }: { sample: boolean }) {
                     )}
                     {s.urgency === "high" && s.status !== "declined" && <Chip tone="waiting">Time-sensitive</Chip>}
                   </div>
-                  <p className="font-type text-[12px] text-ink/65">{timeAgo(s.createdAt)}</p>
+                  <p className="font-type text-[12px] text-ink/65" suppressHydrationWarning>{timeAgo(s.createdAt)}</p>
                 </div>
                 <p className="mt-2 font-serif text-[15px] leading-relaxed text-ink/80">{s.summary ?? "Still with the Keeper."}</p>
                 <p className="mt-3 font-type text-[12px] text-ink/50 group-hover:text-ink">Open the case file →</p>

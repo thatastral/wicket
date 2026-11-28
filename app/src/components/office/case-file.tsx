@@ -119,7 +119,7 @@ export function CaseFileView({ id }: { id: string }) {
         <span aria-hidden className="absolute -top-5 left-8 h-6 w-44 rounded-t-[4px] bg-[#d9c79a]" />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-flourish text-[15px] leading-tight text-ink/70 italic">
+            <p className="font-flourish text-[15px] leading-tight text-ink/70 italic" suppressHydrationWarning>
               Case file · {timeAgo(kase.createdAt)} · {kase.inputMode === "voice" ? "spoken" : "written"}
             </p>
             <h1 className="mt-1 font-display text-[44px] leading-[0.9] font-extrabold uppercase">{kase.visitor.name}</h1>
@@ -194,7 +194,7 @@ export function CaseFileView({ id }: { id: string }) {
             <ol className="mt-3 space-y-3">
               {kase.thread.map((m) => (
                 <li key={m.id} className={`max-w-[85%] rounded-[2px] px-4 py-3 ${m.author === "recipient" ? "ml-auto bg-ink text-paper" : "bg-[#e2d6b8]"}`}>
-                  <p className="font-type text-[11px] tracking-[0.14em] uppercase opacity-60">
+                  <p className="font-type text-[11px] tracking-[0.14em] uppercase opacity-60" suppressHydrationWarning>
                     {m.author === "recipient" ? "You" : m.author === "visitor" ? kase.visitor.name : "The Keeper"} · {timeAgo(m.at)}
                     {m.channel === "email" ? " · by email" : ""}
                   </p>

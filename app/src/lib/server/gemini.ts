@@ -94,6 +94,7 @@ export async function speakWithGemini(text: string) {
   const data = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData?.data;
   if (!data) throw new Error("Gemini returned no audio");
   const pcm = Buffer.from(data, "base64");
+  if (pcm.subarray(0, 4).toString("ascii") === "RIFF") return pcm; // already a WAV
   const header = Buffer.alloc(44);
   header.write("RIFF", 0);
   header.writeUInt32LE(36 + pcm.length, 4);
