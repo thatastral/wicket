@@ -291,7 +291,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                 </div>
                 <FormError error={error} />
                 <div className="mt-6 flex items-center justify-between gap-4">
-                  <p className="max-w-[240px] font-serif text-[13px] leading-snug text-ink/70 italic">
+                  <p className="max-w-[240px] font-serif text-[13px] leading-snug text-ink/70 ">
                     Next, you&apos;ll say your case out loud. A minute is plenty.
                   </p>
                   <PaperButton type="submit">Take a seat</PaperButton>
@@ -331,7 +331,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                 />
               )}
               {recipient.mustInclude && recipient.mustInclude.length > 0 && !writing && rec.state === "idle" && (
-                <p className="mt-1 font-serif text-[13px] text-ink/70 italic">
+                <p className="mt-1 font-serif text-[13px] text-ink/70 ">
                   {recipient.name} asks that you mention: {recipient.mustInclude.join("; ")}.
                 </p>
               )}
@@ -362,14 +362,14 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
               <div className="mt-4 flex items-center gap-3 border-t border-ink/15 pt-3 font-type text-[12px] tracking-[0.1em] text-ink/70 uppercase">
                 <Dots /> {stage === "reading" ? "The Keeper is reading against the house rules" : "The Keeper is weighing your answer"}
               </div>
-              <p className="mt-2 font-serif text-[13px] text-ink/65 italic">You can close this page. Your case is already on file.</p>
+              <p className="mt-2 font-serif text-[13px] text-ink/65 ">You can close this page. Your case is already on file.</p>
             </Paper>
           )}
 
           {stage === "challenge" && kase?.challengeQuestion && (
             <Paper id="challenge" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16" tilt={-0.3}>
-              <p className="font-flourish text-[16px] leading-tight text-oxblood italic">One question from the Keeper</p>
-              <h2 className="mt-2 font-flourish text-[clamp(20px,1.7vw,25px)] leading-snug text-ink italic">“{kase.challengeQuestion}”</h2>
+              <p className="font-flourish text-[16px] leading-tight text-oxblood ">One question from the Keeper</p>
+              <h2 className="mt-2 font-flourish text-[clamp(20px,1.7vw,25px)] leading-snug text-ink ">“{kase.challengeQuestion}”</h2>
               <div className="mt-3">
                 {writing ? (
                   <PaperArea autoFocus rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your answer…" maxLength={3000} aria-label="Your answer, written" />
@@ -434,7 +434,7 @@ function Verdict({ kase, recipient, visitorEmail }: { kase: VisitorCase; recipie
           <>This one didn&apos;t meet {recipient.name}&apos;s rules. It&apos;s kept on file, not thrown away.</>
         )}
       </p>
-      <p className="mt-3 font-serif text-[13px] text-ink/65 italic">
+      <p className="mt-3 font-serif text-[13px] text-ink/65 ">
         {surfaced ? "A reading is promised. A reply isn't." : "Specific asks with a clear reason for choosing this person do best."}
       </p>
       <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4">
@@ -458,7 +458,7 @@ function FormError({ error }: { error: string | null }) {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
-          className="mt-3 font-serif text-[14px] text-oxblood italic"
+          className="mt-3 font-serif text-[14px] text-oxblood "
         >
           {error}
         </motion.p>

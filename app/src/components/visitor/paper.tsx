@@ -51,7 +51,7 @@ export function Paper({
 export function PaperHeading({ kicker, children }: { kicker?: string; children: ReactNode }) {
   return (
     <header className="mb-4">
-      {kicker && <p className="font-flourish text-[16px] leading-tight text-ink/70 italic">{kicker}</p>}
+      {kicker && <p className="font-flourish text-[16px] leading-tight text-ink/70 ">{kicker}</p>}
       <h2 className="mt-1 font-display text-[30px] leading-[0.95] font-extrabold tracking-[0.01em] uppercase">{children}</h2>
     </header>
   );
@@ -89,7 +89,7 @@ export const PaperField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLI
           className="mt-1 block w-full border-0 border-b border-ink/40 bg-transparent px-0 py-1.5 font-type text-[18px] text-ink placeholder:text-ink/45 focus:border-ink focus:ring-0 focus:outline-none"
           {...rest}
         />
-        {hint && <span className="mt-1 block font-serif text-[13px] text-ink/65 italic">{hint}</span>}
+        {hint && <span className="mt-1 block font-serif text-[13px] text-ink/65 ">{hint}</span>}
       </label>
     );
   },

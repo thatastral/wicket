@@ -13,7 +13,7 @@ export function RulesEditor({ value, onChange }: { value: Criteria; onChange: (c
       <RuleCard title="Turn these away" hint="What you don't" items={value.avoids} onChange={(v) => set("avoids", v)} accent="#8e2219" />
       <RuleCard title="Every visitor must mention" hint="Shown to visitors before they speak" items={value.mustInclude} onChange={(v) => set("mustInclude", v)} accent="#a5803e" max={6} />
       <div className="rounded-[2px] bg-paper p-5 text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,.9)]">
-        <p className="font-flourish text-[15px] leading-tight text-ink/70 italic">The Keeper&apos;s manner</p>
+        <p className="font-flourish text-[15px] leading-tight text-ink/70 ">The Keeper&apos;s manner</p>
         <label className="mt-3 block">
           <span className="font-display text-[18px] font-extrabold tracking-[0.03em] uppercase">His one question</span>
           <textarea
@@ -67,7 +67,7 @@ function RuleCard({
   return (
     <div className="relative rounded-[2px] bg-paper p-5 pl-6 text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,.9)]">
       <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: accent }} />
-      <p className="font-flourish text-[15px] leading-tight text-ink/70 italic">{hint}</p>
+      <p className="font-flourish text-[15px] leading-tight text-ink/70 ">{hint}</p>
       <h3 className="font-display text-[22px] font-extrabold tracking-[0.02em] uppercase">{title}</h3>
       <ul className="mt-2 divide-y divide-ink/10">
         <AnimatePresence initial={false}>

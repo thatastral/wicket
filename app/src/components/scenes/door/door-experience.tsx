@@ -123,7 +123,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
             exit={{ opacity: 0, transition: { duration: 0.35 } }}
             transition={{ duration: 0.7, ease: settle }}
           >
-            <span className="font-flourish text-[clamp(20px,2vw,28px)] italic text-paper/80">The door of</span>
+            <span className="font-flourish text-[clamp(20px,2vw,28px)]  text-paper/80">The door of</span>
             <h1 className="font-display text-[clamp(64px,10vw,156px)] leading-[0.85] font-extrabold tracking-[0.01em] uppercase [text-shadow:0_0_40px_rgba(0,0,0,.6)]">
               {recipient.name}
             </h1>
@@ -148,7 +148,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
               {recipient.title ? (
                 <p className="mt-2 font-type text-[13px] tracking-[0.08em] text-smoke">{recipient.title}</p>
               ) : null}
-              <p className="mt-4 max-w-sm font-serif text-[16px] leading-relaxed text-paper/75 italic">
+              <p className="mt-4 max-w-sm font-serif text-[16px] leading-relaxed text-paper/75 ">
                 Busy people keep a small door. Knock, make your case aloud, and the Keeper decides if it goes in.
               </p>
             </div>

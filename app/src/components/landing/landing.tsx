@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { FilmGrain, ProjectorVeil } from "@/components/cinema/film";
-import { WicketMark, WicketWordmark } from "@/components/brand/wicket-mark";
+import { WicketWordmark } from "@/components/brand/wicket-mark";
 import { Paper } from "@/components/visitor/paper";
 
 const DoorScene = dynamic(() => import("@/components/scenes/door/door-scene").then((m) => m.DoorScene), { ssr: false });
@@ -38,7 +39,7 @@ export function Landing() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: settle, delay: 0.3 }}
-            className="font-flourish text-[clamp(18px,1.6vw,24px)] text-paper/75 italic"
+            className="font-flourish text-[clamp(18px,1.6vw,24px)] text-paper/75 "
           >
             A peculiar little way to get someone&apos;s attention.
           </motion.p>
@@ -72,7 +73,7 @@ export function Landing() {
 
       {/* How it works: three reels */}
       <section className="relative mx-auto max-w-[1200px] px-[4.5vw] py-28">
-        <p className="font-flourish text-[18px] text-paper/75 italic">How the door works</p>
+        <p className="font-flourish text-[18px] text-paper/75 ">How the door works</p>
         <h2 className="mt-3 max-w-[18ch] font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Get through the wicket.</h2>
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {[
@@ -100,7 +101,7 @@ export function Landing() {
               transition={{ duration: 0.6, ease: settle, delay: i * 0.08 }}
             >
               <Paper className="h-full px-7 pt-6 pb-7" tilt={[-0.8, 0.5, -0.3][i]}>
-                <p className="font-flourish text-[44px] leading-none text-oxblood italic">{s.n}</p>
+                <p className="font-flourish text-[44px] leading-none text-oxblood ">{s.n}</p>
                 <h3 className="mt-3 font-display text-[30px] leading-none font-extrabold uppercase">{s.t}</h3>
                 <p className="mt-3 font-serif text-[16px] leading-relaxed text-ink/80">{s.b}</p>
               </Paper>
@@ -114,7 +115,7 @@ export function Landing() {
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_40%_70%_at_75%_50%,rgba(143,211,180,.16),transparent_70%)]" />
         <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-[4.5vw] py-28 md:grid-cols-[1.1fr_.9fr]">
           <div>
-            <p className="font-flourish text-[18px] text-paper/75 italic">Meet the Keeper</p>
+            <p className="font-flourish text-[18px] text-paper/75 ">Meet the Keeper</p>
             <h2 className="mt-3 font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Fussy. Theatrical. Fair.</h2>
             <p className="mt-6 max-w-xl font-serif text-[18px] leading-relaxed text-paper/75">
               The Keeper is an agent living on a Fly.io Sprite. He hears you through AssemblyAI, thinks with Gemini, keeps his ledger in Supabase, speaks with an ElevenLabs voice and writes letters through AgentMail. None of those keys live on his Sprite: every call goes through Sprites connectors.
@@ -123,13 +124,18 @@ export function Landing() {
               He judges by the owner&apos;s rules, not his own. He never opens your links. And he never promises a reply, only a reading.
             </p>
           </div>
-          <blockquote className="relative">
-            <WicketMark className="mb-6 h-16 w-auto text-paper/90" />
-            <p className="font-flourish text-[clamp(26px,2.6vw,38px)] leading-snug text-paper italic">
-              “State your business, slowly, and in order of importance.”
-            </p>
-            <footer className="mt-4 font-type text-[13px] tracking-[0.2em] text-paper/65 uppercase">The Keeper</footer>
-          </blockquote>
+          <figure className="relative">
+            <Image
+              src="/assets/keeper.png"
+              alt="The Keeper: a silhouette in a bowler hat at his desk, spectacles glinting under the lamp"
+              width={960}
+              height={640}
+              className="h-auto w-full"
+            />
+            <figcaption className="-mt-6 text-center font-type text-[12px] tracking-[0.22em] text-paper/55 uppercase">
+              State your business, slowly. · The Keeper
+            </figcaption>
+          </figure>
         </div>
       </section>
 

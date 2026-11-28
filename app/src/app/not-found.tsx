@@ -8,7 +8,7 @@ export default function NotFound() {
         <WicketMark className="mx-auto h-20 w-auto text-paper/80" glow={false} />
         <p className="mt-8 font-type text-[12px] tracking-[0.3em] text-paper/45 uppercase">No such door</p>
         <h1 className="mt-3 font-display text-[56px] leading-[0.9] font-extrabold uppercase">Wrong alley</h1>
-        <p className="mt-4 font-serif text-[17px] leading-relaxed text-paper/70 italic">
+        <p className="mt-4 font-serif text-[17px] leading-relaxed text-paper/70 ">
           There&apos;s no door by that name, or its owner has closed it for now. Check the link you were given.
         </p>
         <div className="mt-8 flex justify-center gap-6">
