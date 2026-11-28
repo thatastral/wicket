@@ -13,6 +13,7 @@ export async function enqueue(kind: JobKind, payload: Record<string, unknown>, d
   const job = await db.insert<Job>("jobs", {
     kind,
     payload,
+    max_attempts: 8,
     run_after: new Date(Date.now() + delayMs).toISOString(),
   });
   // Nudge the in-process worker so the visitor doesn't wait for the next tick.
@@ -28,7 +29,8 @@ export function isRetryable(err: unknown) {
   return true;
 }
 
-export const backoffMs = (attempts: number) => Math.min(5_000 * 2 ** (attempts - 1), 5 * 60_000);
+/** 10s, 20s, 40s … capped at 5 min: eight attempts span about 15 minutes, enough to ride out an outage. */
+export const backoffMs = (attempts: number) => Math.min(10_000 * 2 ** (attempts - 1), 5 * 60_000);
 
 declare global {
   var __wicketWake: (() => void) | undefined;

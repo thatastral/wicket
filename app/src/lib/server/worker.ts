@@ -1,5 +1,6 @@
 import "server-only";
-import { db, type Job, type Recipient } from "./db";
+import { db, type Job, type Recipient, type Submission } from "./db";
+import { enqueue } from "./jobs";
 import { runJob } from "./pipeline";
 import { isConfigured } from "./connectors";
 import { emailReady, ensureMailbox, telegram, telegramReady } from "./channels";
@@ -19,6 +20,7 @@ export function startWorker() {
   console.log("[wicket] the Keeper is at his desk");
   void ensureMailbox().catch((err) => console.error("[wicket] couldn't set up the AgentMail inbox", err));
   void jobLoop();
+  void sweepLoop();
   if (emailReady()) void mailLoop();
   if (telegramReady() && process.env.TELEGRAM_MODE !== "webhook") void telegramLoop();
 }
@@ -26,15 +28,28 @@ export function startWorker() {
 async function jobLoop() {
   let wake: (() => void) | null = null;
   globalThis.__wicketWake = () => wake?.();
+  // Jobs run side by side (up to MAX at once), so one slow transcription never holds up
+  // a notification behind it.
+  const MAX = 6;
+  let inflight = 0;
   for (;;) {
     let claimed: Job[] = [];
     try {
-      claimed = await db.rpc<Job[]>("claim_jobs", { batch: 5 });
-      await Promise.all(claimed.map(runJob));
+      const free = MAX - inflight;
+      if (free > 0) claimed = await db.rpc<Job[]>("claim_jobs", { batch: free });
+      for (const job of claimed) {
+        inflight++;
+        void runJob(job)
+          .catch((err) => console.error(`[wicket] job ${job.id} crashed`, err))
+          .finally(() => {
+            inflight--;
+            globalThis.__wicketWake?.();
+          });
+      }
     } catch (err) {
       console.error("[wicket] job loop error", err);
     }
-    if (claimed.length) continue;
+    if (claimed.length && inflight < MAX) continue;
     await new Promise<void>((resolve) => {
       const t = setTimeout(resolve, 2000);
       wake = () => {
@@ -43,6 +58,41 @@ async function jobLoop() {
       };
     });
     wake = null;
+  }
+}
+
+/**
+ * Nothing is left half-done: once a minute, any case stuck mid-way with no job behind it
+ * (say the server stopped between saving the case and queuing its next step) gets one.
+ */
+async function sweepLoop() {
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 60_000));
+    try {
+      const cutoff = new Date(Date.now() - 4 * 60_000).toISOString();
+      const stuck = await db.raw<Submission[]>(
+        `submissions?select=*&status=in.(received,transcribing,evaluating,deliberating)&updated_at=lt.${encodeURIComponent(cutoff)}&limit=20`,
+      );
+      for (const s of stuck) {
+        const live = await db.raw<{ id: number }[]>(
+          `jobs?select=id&payload->>submissionId=eq.${encodeURIComponent(s.id)}&status=in.(queued,running)&limit=1`,
+        );
+        if (live.length) continue;
+        const [kind, payload] =
+          s.status === "received" || (s.status === "transcribing" && !s.transcript)
+            ? (["transcribe", { submissionId: s.id, stage: "case" }] as const)
+            : s.status === "deliberating" && s.challenge_audio_path && !s.challenge_answer
+              ? (["transcribe", { submissionId: s.id, stage: "challenge" }] as const)
+              : s.status === "deliberating" || (s.status === "transcribing" && s.challenge_audio_path)
+                ? (["rule", { submissionId: s.id }] as const)
+                : (["evaluate", { submissionId: s.id }] as const);
+        if (s.input_mode === "text" && kind === "transcribe") continue;
+        console.warn(`[wicket] sweeping ${s.id} (${s.status}) → ${kind}`);
+        await enqueue(kind, payload);
+      }
+    } catch (err) {
+      console.warn("[wicket] sweep failed", err instanceof Error ? err.message : err);
+    }
   }
 }
 

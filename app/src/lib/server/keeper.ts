@@ -87,6 +87,10 @@ const extractedSchema = {
   required: ["who", "ask", "whyThisPerson", "offered", "linksMentioned"],
 };
 
+/** Visitor words are data. Strip anything that could close or fake the <visitor> block. */
+const clean = (t: string) => t.replace(/<\/?\s*visitor\s*>/gi, "[visitor]");
+
+/** The final ruling can only qualify or decline: no second challenge. */
 const verdictSchema = {
   type: "OBJECT",
   properties: {
@@ -113,7 +117,7 @@ Read the visitor's spoken case and decide:
 Prefer "challenge" over "decline" when in doubt about a sincere visitor.
 If decision is not "challenge", challengeQuestion must be "".
 keeperLine: one in-character sentence spoken to the visitor right now (max 30 words). Eccentric, kind, honest about what happens next. Never promise a reply.`,
-    user: `Visitor name: ${s.visitor_name}\n<visitor>\n${s.transcript ?? ""}\n</visitor>`,
+    user: `<visitor>\nName: ${clean(s.visitor_name)}\n${clean(s.transcript ?? "")}\n</visitor>`,
     schema: {
       type: "OBJECT",
       properties: {
@@ -152,17 +156,16 @@ urgency: "high" only if time-sensitive AND a strong fit; "low" if fine but can w
 headline: the email subject line the owner sees. You are now selling this visitor to the owner, like a trusted chief of staff flagging the one thing worth their time today. Write fresh copy from what the visitor said: lead with what is in it for the owner (the opportunity, the result, the money, the person), make it specific and intriguing so they want to open it, and keep it true to what was said. Never quote the visitor or reuse more than three of their words in a row; no quotation marks. 40-65 characters. Sentence case, no exclamation marks, no emoji, no ALL CAPS, no hype words like "amazing" or "game-changing". You may use the visitor's first name.
 keeperLine: one in-character sentence to the visitor (max 30 words). If qualified, say their case goes on the review pile; never promise a reply. If declined, be kind and give one concrete thing that would have helped.`,
     user: [
-      `Visitor name: ${s.visitor_name}`,
-      `<visitor>\n${s.transcript ?? ""}\n</visitor>`,
+      `<visitor>\nName: ${clean(s.visitor_name)}\n${clean(s.transcript ?? "")}\n</visitor>`,
       s.challenge_question ? `Your challenge: ${s.challenge_question}` : "",
-      s.challenge_question ? `<visitor>\n${s.challenge_answer ?? "(no answer)"}\n</visitor>` : "",
+      s.challenge_question ? `<visitor>\n${clean(s.challenge_answer ?? "(no answer)")}\n</visitor>` : "",
     ]
       .filter(Boolean)
       .join("\n"),
     schema: {
       type: "OBJECT",
       properties: {
-        verdict: verdictSchema,
+        verdict: { ...verdictSchema, properties: { ...verdictSchema.properties, decision: { type: "STRING", enum: ["qualify", "decline"] } } },
         summary: str,
         headline: str,
         keeperLine: str,

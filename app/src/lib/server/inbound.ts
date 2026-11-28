@@ -30,6 +30,10 @@ export async function receiveVisitorEmail(m: InboundMessage & { labels?: string[
   return "saved";
 }
 
+/** A PostgREST in.() list: each value quoted, escaped and URL-encoded, so no id can break the query. */
+const inList = (values: string[]) =>
+  values.map((v) => encodeURIComponent(`"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`)).join(",");
+
 type Listed = { message_id: string; thread_id: string; labels?: string[]; from?: string };
 
 /**
@@ -39,19 +43,19 @@ type Listed = { message_id: string; thread_id: string; labels?: string[]; from?:
 export async function pollInbox() {
   const { messages = [] } = await connectorJson<{ messages?: Listed[] }>(
     "agentmail",
-    `/v0/inboxes/${encodeURIComponent(inbox())}/messages?limit=30&labels=received`,
+    `/v0/inboxes/${encodeURIComponent(inbox())}/messages?limit=100&labels=received`,
   );
   const received = messages.filter((m) => m.labels?.includes("received") && m.thread_id);
   if (!received.length) return 0;
   const threads = [...new Set(received.map((m) => m.thread_id))];
   const cases = await db.raw<{ email_thread_id: string }[]>(
-    `submissions?select=email_thread_id&email_thread_id=in.(${threads.map((t) => `"${t}"`).join(",")})`,
+    `submissions?select=email_thread_id&email_thread_id=in.(${inList(threads)})`,
   );
   const known = new Set(cases.map((c) => c.email_thread_id));
   const ids = received.filter((m) => known.has(m.thread_id)).map((m) => m.message_id);
   if (!ids.length) return 0;
   const seen = await db.raw<{ external_id: string }[]>(
-    `messages?select=external_id&external_id=in.(${ids.map((i) => `"${i}"`).join(",")})`,
+    `messages?select=external_id&external_id=in.(${inList(ids)})`,
   );
   const done = new Set(seen.map((r) => r.external_id));
   // The connector doesn't serve single messages, but a thread comes back with every body.

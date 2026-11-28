@@ -119,10 +119,18 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           stillSaid = true;
           say("stillReading");
         }
-      } catch {
-        // network blips: keep polling quietly
+      } catch (err) {
+        // A slip that no longer matches (or a case that's gone) won't fix itself: stop and say so.
+        if (err instanceof GateError && (err.status === 403 || err.status === 404)) {
+          setError(err.message);
+          return;
+        }
+        // Otherwise a network blip: keep polling quietly.
       }
-      if (alive) setTimeout(tick, 900);
+      // After a long wait, poll gently and tell the visitor their case is safe.
+      const waited = performance.now() - readingSince.current;
+      if (waited > 6 * 60_000) setError("The Keeper is taking longer than usual. Your case is filed; if it passes, you'll hear by email.");
+      if (alive) setTimeout(tick, waited > 6 * 60_000 ? 5000 : 900);
     };
     const t = setTimeout(tick, 600);
     return () => {

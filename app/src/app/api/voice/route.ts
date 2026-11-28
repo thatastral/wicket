@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
     let text: string | null = null;
     if ("line" in parsed.data) {
-      text = KEEPER_LINES[parsed.data.line as KeeperLineKey] ?? null;
+      text = Object.hasOwn(KEEPER_LINES, parsed.data.line) ? KEEPER_LINES[parsed.data.line as KeeperLineKey] : null;
     } else {
       const s = await requireVisitor(parsed.data.submissionId, parsed.data.token);
       text = parsed.data.kind === "challenge" ? s.challenge_question : s.keeper_line;

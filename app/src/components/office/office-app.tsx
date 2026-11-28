@@ -601,7 +601,8 @@ function DoorCard({ owner }: { owner: Owner }) {
         <button
           type="button"
           onClick={async () => {
-            await navigator.clipboard.writeText(url);
+            const ok = await navigator.clipboard.writeText(url).then(() => true, () => false);
+            if (!ok) return; // the link stays visible beside the button to copy by hand
             setCopied(true);
             setTimeout(() => setCopied(false), 1600);
           }}
@@ -620,7 +621,7 @@ function DoorCard({ owner }: { owner: Owner }) {
 
 function RulesPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Owner) => void; sample: boolean }) {
   const [c, setC] = useState<Criteria>(owner.criteria ?? EMPTY_RULES);
-  const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
+  const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
   return (
     <div>
       <div className="mb-5">
@@ -630,13 +631,18 @@ function RulesPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Own
       <RulesEditor value={c} onChange={(v) => (setC(v), setSaved("idle"))} />
       <div className="mt-6 flex items-center justify-end gap-4">
         {saved === "saved" && <span className="font-type text-[13px] text-paper/60">Saved. The Keeper uses these from the next knock.</span>}
+        {saved === "error" && <span role="alert" className="font-type text-[13px] text-[#f0a08f]">Couldn&apos;t save. Check your connection and try again.</span>}
         <PaperButton
           tone="lamp"
           disabled={saved === "saving" || c.wants.length === 0}
           onClick={async () => {
             setSaved("saving");
-            if (!sample) onOwner(await office.saveCriteria(c, true));
-            setSaved("saved");
+            try {
+              if (!sample) onOwner(await office.saveCriteria(c, true));
+              setSaved("saved");
+            } catch {
+              setSaved("error");
+            }
           }}
         >
           {saved === "saving" ? "Saving…" : "Save rules"}
@@ -661,6 +667,7 @@ function ChannelsPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: 
 }
 
 function DoorPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Owner) => void; sample: boolean }) {
+  const [err, setErr] = useState<string | null>(null);
   return (
     <div>
       <div className="mb-5">
@@ -677,12 +684,18 @@ function DoorPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Owne
             tone="ghost"
             onClick={async () => {
               if (sample) return;
-              onOwner((await office.publish(false)).recipient);
+              setErr(null);
+              try {
+                onOwner((await office.publish(false)).recipient);
+              } catch {
+                setErr("Couldn't close the door. Try again in a moment.");
+              }
             }}
           >
             Close the door for now
           </PaperButton>
         </div>
+        {err && <p role="alert" className="mt-2 text-right font-serif text-[13px] text-oxblood italic">{err}</p>}
       </Paper>
     </div>
   );
