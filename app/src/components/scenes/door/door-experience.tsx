@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useProgress } from "@react-three/drei";
@@ -134,7 +135,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
       <AnimatePresence>
         {(phase === "idle" || phase === "knocking") && !title && (
           <motion.div
-            className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start justify-between gap-6 px-[4.5vw] pb-[max(calc((100vh-100vw/2.39)/2+28px),28px)] sm:flex-row sm:items-end"
+            className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start justify-between gap-6 px-[4.5vw] pb-[calc(var(--bar)+28px)] sm:flex-row sm:items-end"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.25 } }}
@@ -161,7 +162,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
         {phase === "open" && (
           <motion.p
             key="sub"
-            className="fixed inset-x-0 bottom-[max(calc((100vh-100vw/2.39)/2+36px),36px)] z-40 px-6 text-center font-type text-[clamp(15px,1.3vw,19px)] text-[#f4e9c8] [text-shadow:0_1px_2px_#000]"
+            className="fixed inset-x-0 bottom-[calc(var(--bar)+36px)] z-40 px-6 text-center font-type text-[clamp(15px,1.3vw,19px)] text-[#f4e9c8] [text-shadow:0_1px_2px_#000]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -172,10 +173,14 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
         )}
       </AnimatePresence>
 
-      <div className="pointer-events-none fixed top-[max(calc((100vh-100vw/2.39)/2+22px),22px)] left-[4.5vw] z-40 text-paper/60">
+      <Link
+        href="/"
+        aria-label="Wicket home"
+        className="fixed top-[calc(var(--bar)+22px)] left-[4.5vw] z-40 text-paper/60 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lamp"
+      >
         <WicketWordmark className="text-[22px]" />
-      </div>
-      <div className="fixed top-[max(calc((100vh-100vw/2.39)/2+22px),22px)] right-[4.5vw] z-40">
+      </Link>
+      <div className="fixed top-[calc(var(--bar)+22px)] right-[4.5vw] z-40">
         <SoundToggle />
       </div>
     </main>
@@ -206,7 +211,7 @@ function KnockButton({ onKnock, knocking }: { onKnock: () => void; knocking: boo
           </span>
         </span>
       </button>
-      <p className="font-type text-[12px] tracking-[0.12em] text-paper/70">
+      <p className="hidden font-type text-[12px] tracking-[0.12em] text-paper/70 sm:block">
         or press <kbd className="rounded-[2px] border border-paper/30 px-1.5 py-0.5 text-paper/80">K</kbd>
       </p>
     </div>

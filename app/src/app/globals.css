@@ -4,6 +4,16 @@
  * Wicket — a 1940s noir short.
  * Black does most of the work. One warm key (sodium lamplight), one accent (neon oxblood).
  */
+/* Letterbox bar height: 2.39:1 on wide screens, none on portrait phones (the scene needs every pixel). */
+:root {
+  --bar: max(0px, calc((100dvh - 100vw / 2.39) / 2));
+}
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --bar: 0px;
+  }
+}
+
 @theme {
   /* Titles, labels, buttons: industrial condensed, drawn for Chicago signage. */
   --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;

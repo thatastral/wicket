@@ -43,7 +43,7 @@ export function FilmGrain({ opacity = 0.11 }: { opacity?: number }) {
 /** 2.39:1 letterbox. Bars ease in like a curtain on first mount. */
 export function Letterbox({ open }: { open: boolean }) {
   const bar = "pointer-events-none fixed inset-x-0 z-30 bg-black transition-[height] duration-[1400ms] ease-[cubic-bezier(.7,0,.2,1)]";
-  const h = open ? "max(0px, calc((100vh - 100vw / 2.39) / 2))" : "50vh";
+  const h = open ? "var(--bar)" : "50vh";
   return (
     <>
       <div aria-hidden className={`${bar} top-0`} style={{ height: h }} />
