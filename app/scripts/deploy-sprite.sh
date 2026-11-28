@@ -15,7 +15,7 @@ echo "→ packing app"
 TMP="$(mktemp -d)"
 # CODE_ONLY=1 skips public/assets (the 3D models and textures), which rarely change.
 EXTRA=(); [ "${CODE_ONLY:-0}" = 1 ] && EXTRA=(--exclude=./public/assets)
-COPYFILE_DISABLE=1 tar --exclude=node_modules --exclude=.next --exclude=.data --exclude='.env*' "${EXTRA[@]}" -czf "$TMP/wicket.tgz" .
+COPYFILE_DISABLE=1 tar --exclude=node_modules --exclude=.next --exclude=.data --exclude='.env*' ${EXTRA[@]+"${EXTRA[@]}"} -czf "$TMP/wicket.tgz" .
 ls -lh "$TMP/wicket.tgz" | awk '{print "  package:", $5}'
 
 echo "→ uploading to sprite $SPRITE"
