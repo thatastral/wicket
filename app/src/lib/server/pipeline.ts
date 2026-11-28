@@ -84,7 +84,7 @@ async function rule(job: Job) {
   const surfaced = ruling.verdict.decision === "qualify";
   await setSub(s.id, {
     status: surfaced ? "surfaced" : "declined",
-    verdict: { ...ruling.verdict, headline: ruling.headline?.slice(0, 90), quote: ruling.quote?.slice(0, 160) },
+    verdict: { ...ruling.verdict, headline: ruling.headline?.replace(/["“”]/g, "").slice(0, 90) },
     summary: ruling.summary,
     keeper_line: ruling.keeperLine,
     urgency: ruling.urgency,
