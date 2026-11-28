@@ -16,22 +16,15 @@ TMP="$(mktemp -d)"
 COPYFILE_DISABLE=1 tar --exclude=node_modules --exclude=.next --exclude=.data --exclude='.env*' -czf "$TMP/wicket.tgz" .
 
 echo "→ uploading to sprite $SPRITE"
-run "mkdir -p $APP_DIR"
-"$SP" file push -s "$SPRITE" "$TMP/wicket.tgz" /home/sprite/wicket.tgz
-"$SP" file push -s "$SPRITE" .env.sprite "$APP_DIR/.env.production"
+# Streamed over exec: the file API times out on the ~50MB of 3D assets.
+"$SP" exec -s "$SPRITE" --stdin -- bash -c "mkdir -p $APP_DIR && tar -xzf - -C $APP_DIR" < "$TMP/wicket.tgz"
+"$SP" exec -s "$SPRITE" --stdin -- bash -c "umask 077 && cat > $APP_DIR/.env.production" < .env.sprite
 
 echo "→ installing and building on the sprite"
-run "cd $APP_DIR && tar -xzf /home/sprite/wicket.tgz && corepack enable >/dev/null 2>&1 || true; cd $APP_DIR && npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build"
+run "cd $APP_DIR && npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build"
 
 echo "→ (re)starting the service on port 8080"
-run "cat > $APP_DIR/start.sh <<'SH'
-#!/usr/bin/env bash
-cd /home/sprite/wicket
-set -a; . ./.env.production; set +a
-exec npx -y pnpm@10 start -p 8080
-SH
-chmod +x $APP_DIR/start.sh
-if sprite-env services get wicket >/dev/null 2>&1; then sprite-env services restart wicket; else sprite-env services create wicket --cmd $APP_DIR/start.sh --http-port 8080 --duration 15s; fi"
+run "if sprite-env services get wicket >/dev/null 2>&1; then sprite-env services restart wicket; else sprite-env services create wicket --cmd $APP_DIR/scripts/start-sprite.sh --http-port 8080 --duration 15s; fi"
 
 "$SP" config update -s "$SPRITE" --url-auth public >/dev/null 2>&1 || true
 "$SP" info -s "$SPRITE" | grep -i url || true

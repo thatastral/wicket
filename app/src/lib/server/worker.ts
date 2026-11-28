@@ -2,7 +2,8 @@ import "server-only";
 import { db, type Job, type Recipient } from "./db";
 import { runJob } from "./pipeline";
 import { isConfigured } from "./connectors";
-import { ensureMailbox, telegram, telegramReady } from "./channels";
+import { emailReady, ensureMailbox, telegram, telegramReady } from "./channels";
+import { pollInbox } from "./inbound";
 
 /**
  * The Keeper's heartbeat. Runs inside the Next.js server process on the Sprite:
@@ -18,6 +19,7 @@ export function startWorker() {
   console.log("[wicket] the Keeper is at his desk");
   void ensureMailbox().catch((err) => console.error("[wicket] couldn't set up the AgentMail inbox", err));
   void jobLoop();
+  if (emailReady()) void mailLoop();
   if (telegramReady() && process.env.TELEGRAM_MODE !== "webhook") void telegramLoop();
 }
 
@@ -41,6 +43,19 @@ async function jobLoop() {
       };
     });
     wake = null;
+  }
+}
+
+/** Visitor email replies: checked every 20 seconds. */
+async function mailLoop() {
+  for (;;) {
+    try {
+      const n = await pollInbox();
+      if (n) console.log(`[wicket] ${n} visitor email repl${n === 1 ? "y" : "ies"} filed`);
+    } catch (err) {
+      console.warn("[wicket] inbox check failed", err instanceof Error ? err.message : err);
+    }
+    await new Promise((r) => setTimeout(r, 20_000));
   }
 }
 

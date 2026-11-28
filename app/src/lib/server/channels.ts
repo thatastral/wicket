@@ -1,5 +1,5 @@
 import "server-only";
-import { ConnectorError, connectorJson, isConfigured } from "./connectors";
+import { ConnectorError, connectorJson, connectorMode, isConfigured } from "./connectors";
 import { db } from "./db";
 import { appUrl } from "./security";
 
@@ -78,6 +78,8 @@ export async function ensureMailbox() {
 
   const url = `${appUrl()}/api/webhooks/agentmail`;
   if (!url.startsWith("https://")) return; // AgentMail can't reach localhost
+  // Through the Sprites connector webhooks aren't available; the worker polls the inbox instead.
+  if (connectorMode("agentmail") === "gateway") return;
   type Hook = { webhook_id: string; url: string; secret?: string; inbox_ids?: string[] | null };
   const { webhooks = [] } = await connectorJson<{ webhooks?: Hook[] }>("agentmail", "/v0/webhooks");
   let hook = webhooks.find((h) => h.url === url);

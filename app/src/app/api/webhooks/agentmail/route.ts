@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { db, type Message, type Submission } from "@/lib/server/db";
-import { enqueue } from "@/lib/server/jobs";
+import { receiveVisitorEmail } from "@/lib/server/inbound";
 import { agentmailWebhookSecret, type InboundMessage } from "@/lib/server/channels";
 
 /** Verify AgentMail's Svix-style signature (secret from env or saved when the webhook was created). */
@@ -21,33 +20,13 @@ function verify(req: Request, raw: string, secret: string | null) {
   });
 }
 
-const addr = (from?: string) => (from?.match(/<([^>]+)>/)?.[1] ?? from ?? "").trim().toLowerCase();
-
-/** Visitor replies by email land here and are routed back to the same submission thread. */
+/** Visitor replies by email land here (when AgentMail can reach us directly). */
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!verify(req, raw, await agentmailWebhookSecret())) return Response.json({ error: "bad signature" }, { status: 401 });
   const event = JSON.parse(raw || "{}") as { event_type?: string; type?: string; message?: InboundMessage };
   const type = event.event_type ?? event.type;
-  const m = event.message;
-  if (type !== "message.received" || !m?.thread_id) return Response.json({ ok: true, ignored: true });
-
-  const s = (await db.one<Submission>("submissions", { email_thread_id: m.thread_id }));
-  if (!s) return Response.json({ ok: true, ignored: "unknown thread" });
-  if (addr(m.from) !== s.visitor_email.toLowerCase()) return Response.json({ ok: true, ignored: "not the visitor" });
-
-  const body = (m.extracted_text || m.text || "").trim().slice(0, 10000);
-  if (!body) return Response.json({ ok: true, ignored: "empty" });
-
-  // external_id is unique, so webhook retries can't duplicate a message.
-  const saved = await db.insertIgnore<Message>(
-    "messages",
-    { submission_id: s.id, author: "visitor", channel: "email", body, external_id: m.message_id },
-    "external_id",
-  );
-  if (saved) {
-    await db.update("submissions", { id: s.id }, { last_email_message_id: m.message_id, recipient_status: "new" });
-    await enqueue("relay_visitor_reply", { submissionId: s.id, messageId: saved.id });
-  }
-  return Response.json({ ok: true });
+  if (type !== "message.received" || !event.message) return Response.json({ ok: true, ignored: true });
+  const result = await receiveVisitorEmail(event.message);
+  return Response.json({ ok: true, result });
 }
