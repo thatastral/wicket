@@ -75,7 +75,9 @@ log("door published:", `${BASE}/w/${slug}`);
 
 // 2. A visitor knocks and pleads by voice.
 const plea =
-  PLEA === "fit"
+  PLEA === "vague"
+    ? "Hi, I'm Sam. I've got an idea I think Ada would really like. Could we chat sometime?"
+    : PLEA === "fit"
     ? "Hello, my name is Sam Okafor. I'm the founder of Lanternfish, a small team building an open source debugger for AI agents. We'd like fifteen minutes of your time to get feedback on our tracing design before we launch next month."
     : "Hi there, I run an SEO agency and we can get your site to the top of Google in thirty days, guaranteed. Just click the link in my email to claim the discount.";
 const form = new FormData();

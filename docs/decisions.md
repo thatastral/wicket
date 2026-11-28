@@ -19,3 +19,7 @@
 - **Demo door (`/w/demo`) and sample office (`/office?sample=1`)** run with scripted data so the experience can be shown before the backend accounts exist.
 
 - **Pushover dropped (Nov 28).** A phone push app is one more install for the owner. Telegram already gives an instant ping, and it carries a 🔔 when the Keeper rates a case urgent, so the agent still decides how loud it is.
+- **Gemini is the fallback for everything (Nov 28).** Transcription: AssemblyAI first, Gemini listens if it fails (WebM re-wrapped to Ogg with ffmpeg, no re-encode). Thinking: `gemini-3.8-flash`, falling back to `gemini-3.1-flash-lite` when busy or retired (`gemini-2.5-flash` is closed to new users). Voice: Gemini TTS when ElevenLabs can't be reached through the connector.
+- **Inbox polling instead of webhooks (Nov 28).** The AgentMail connector blocks webhook registration and single-message reads, so the worker lists received mail every 20s, keeps only threads that belong to a case, and reads them via the threads endpoint. Message ids are unique in the database, so a reply is filed once.
+- **Gateways discovered at start (Nov 28).** No gateway URLs in config: the start script reads the Sprite's own connector list.
+- **Notifications are idempotent (Nov 28).** A notify job checks the notification row first, so a retry never sends the same email twice.

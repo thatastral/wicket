@@ -1,6 +1,13 @@
 # Progress log
 Newest first. Mirror status changes to the Notion tracker.
 
+## 2026-11-28
+- Dropped Pushover (Telegram carries urgency). Gemini added as fallback for transcription, reasoning and voice.
+- Live on a Sprite: https://wicket-b63id.sprites.app. Connectors: Gemini, AssemblyAI, Supabase Database, AgentMail, ElevenLabs (Name Prefix `wicket`). Supabase project `wicket` (Argus paused to free a slot). Inbox wicketkeeper@agentmail.to. Bot @WicketKeeperBot.
+- End-to-end tested live with spoken (WebM/Opus) recordings: strong plea → transcribed → stamped (score 95) → owner + visitor emails → owner reply in thread → visitor email reply polled, filed and relayed to owner. Vague plea → Keeper's challenge question → spoken answer → stamped (82).
+- Fixed on the way: notifications table lacked `updated_at` (emails sent, status not saved); AgentMail connector blocks webhooks and single-message reads (now polls threads); large uploads time out (now streamed).
+- Not yet tested live: Telegram ping (needs the owner to press Start in the bot from the office), declined path, phone browsers.
+
 ## 2026-11-27
 - Read rules: agent on a Sprite + ≥1 connector; deadline midnight PST Sun Nov 29. Target: The Weird Uncle Award ($1,000).
 - Backend built in `app/` (Next.js 16): Keeper agent (Gemini), AssemblyAI transcription, durable Postgres job queue with retries, email/Telegram escalation, AgentMail reply loop, protected review API. Builds clean.
