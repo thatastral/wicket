@@ -589,6 +589,45 @@ const noSubscribe = () => () => {};
 /** The site origin, read after hydration so server and client render the same first frame. */
 const useOrigin = () => useSyncExternalStore(noSubscribe, () => location.origin, () => "");
 
+/** The door's address with Copy (and Share where the phone offers it). Shown on every screen size. */
+function DoorLink({ owner }: { owner: Owner }) {
+  const url = `${useOrigin()}/w/${owner.slug}`;
+  const [copied, setCopied] = useState(false);
+  const canShare = useSyncExternalStore(noSubscribe, () => typeof navigator.share === "function", () => false);
+  return (
+    <div className="mt-5">
+      <p className="font-type text-[12px] tracking-[0.16em] text-ink/60 uppercase">Your door&apos;s link</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3 border-b border-ink/30 pb-2">
+        <a href={url} target="_blank" rel="noreferrer" className="min-w-0 basis-full font-type text-[16px] break-all text-ink underline decoration-ink/30 underline-offset-4 sm:basis-auto sm:flex-1 sm:truncate">
+          {url.replace(/^https?:\/\//, "")}
+        </a>
+        <button
+          type="button"
+          onClick={async () => {
+            const ok = await navigator.clipboard.writeText(url).then(() => true, () => false);
+            if (!ok) return;
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+          }}
+          className="shrink-0 rounded-[3px] bg-ink px-4 py-2 font-display text-[16px] font-extrabold tracking-[0.05em] text-paper uppercase hover:bg-ink/85"
+          aria-live="polite"
+        >
+          {copied ? "Copied" : "Copy link"}
+        </button>
+        {canShare && (
+          <button
+            type="button"
+            onClick={() => navigator.share({ title: `The door of ${owner.displayName}`, url }).catch(() => {})}
+            className="shrink-0 rounded-[3px] border border-ink/40 px-4 py-2 font-display text-[16px] font-extrabold tracking-[0.05em] text-ink uppercase hover:border-ink"
+          >
+            Share
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function DoorCard({ owner }: { owner: Owner }) {
   const url = `${useOrigin()}/w/${owner.slug}`;
   const [copied, setCopied] = useState(false);
@@ -676,6 +715,7 @@ function DoorPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Owne
       </div>
       <Paper className="px-8 py-7" tilt={0}>
         <Nameplate owner={owner} />
+        <DoorLink owner={owner} />
         <p className="mt-5 max-w-lg font-serif text-[15px] leading-relaxed text-ink/75">
           Share the link anywhere people try to reach you. Close the door to stop new knocks; nothing already filed is lost.
         </p>
