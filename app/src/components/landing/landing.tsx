@@ -113,7 +113,7 @@ export function Landing() {
       {/* The Keeper */}
       <section className="relative overflow-hidden border-y border-paper/10 bg-[#070a08]">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_40%_70%_at_75%_50%,rgba(143,211,180,.16),transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-[4.5vw] py-28 md:grid-cols-[1.1fr_.9fr]">
+        <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-[4.5vw] py-28 md:grid-cols-[1fr_1.15fr]">
           <div>
             <p className="font-flourish text-[18px] text-paper/75 ">Meet the Keeper</p>
             <h2 className="mt-3 font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Fussy. Theatrical. Fair.</h2>
@@ -130,7 +130,7 @@ export function Landing() {
               alt="The Keeper: a silhouette in a bowler hat at his desk, spectacles glinting under the lamp"
               width={960}
               height={640}
-              className="h-auto w-full"
+              className="h-auto w-full md:scale-[1.15] md:origin-left"
             />
             <figcaption className="-mt-6 text-center font-type text-[12px] tracking-[0.22em] text-paper/55 uppercase">
               State your business, slowly. · The Keeper
@@ -141,7 +141,7 @@ export function Landing() {
 
       <footer className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-[4.5vw] py-12">
         <WicketWordmark className="text-[22px] text-paper/70" />
-        <p className="font-type text-[12px] tracking-[0.12em] text-paper/65">Built for Fly.io Hacksgiving 2026 · Models &amp; textures: Poly Haven (CC0)</p>
+        <p className="font-type text-[12px] tracking-[0.12em] text-paper/65">Built for Fly.io Hacksgiving 2026</p>
       </footer>
       <FilmGrain opacity={0.06} />
     </main>

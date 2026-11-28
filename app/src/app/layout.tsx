@@ -6,9 +6,27 @@ import "@fontsource/libre-caslon-text/700";
 import "@fontsource/cutive-mono/400";
 import "./globals.css";
 
+const SITE = process.env.APP_URL || "https://wicket-b63id.sprites.app";
+const DESCRIPTION = "Visitors knock and make their case out loud. The Keeper asks one question, then decides who reaches you.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Wicket",
-  description: "Don't get lost in the inbox. Get through the wicket.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "video.other",
+    siteName: "Wicket",
+    title: "Wicket: only what matters gets through",
+    description: DESCRIPTION,
+    images: [{ url: "/og/wicket-og.png", width: 1200, height: 630, alt: "WICKET, with the Keeper at his desk" }],
+    videos: [{ url: "/og/wicket-og.mp4", width: 1280, height: 720, type: "video/mp4" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wicket: only what matters gets through",
+    description: DESCRIPTION,
+    images: ["/og/wicket-og.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

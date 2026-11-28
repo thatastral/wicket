@@ -91,3 +91,10 @@ body {
 .font-type {
   -webkit-text-stroke: 0.25px currentColor;
 }
+
+/* Kickers ("Meet the Keeper", "How the door works", …): small, upright, all caps. */
+.font-flourish {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+}
