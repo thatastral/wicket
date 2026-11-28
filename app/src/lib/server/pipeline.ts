@@ -109,6 +109,9 @@ async function notify(job: Job) {
     notificationId: string;
     channel: "email" | "visitor_email" | "telegram";
   };
+  // A retry must never send the same word twice.
+  const n = await db.one<{ status: string }>("notifications", { id: notificationId });
+  if (n?.status === "sent") return;
   const { s, r } = await load(submissionId);
   const link = await reviewLink(s.id);
   try {

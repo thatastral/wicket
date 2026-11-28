@@ -21,10 +21,15 @@ let cookie = "";
 const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s]`, ...a);
 
-async function call(path, init = {}) {
+async function call(path, init = {}, tries = 4) {
   const headers = new Headers(init.headers);
   if (cookie) headers.set("cookie", cookie);
   const res = await fetch(BASE + path, { ...init, headers, redirect: "manual" });
+  // The Sprite proxy occasionally answers 401/302 for a moment after a deploy: try again.
+  if ((res.status === 401 || res.status === 302) && tries > 1 && !(init.body instanceof FormData)) {
+    await new Promise((r) => setTimeout(r, 1500));
+    return call(path, init, tries - 1);
+  }
   const set = res.headers.get("set-cookie");
   if (set) cookie = set.split(";")[0];
   const body = await res.json().catch(() => ({}));

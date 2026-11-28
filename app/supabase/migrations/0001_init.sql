@@ -58,7 +58,8 @@ create table if not exists messages (
   channel text not null,  -- voice | text | email | review
   body text not null,
   external_id text unique,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 create index if not exists messages_submission_idx on messages (submission_id, created_at);
 
@@ -70,7 +71,8 @@ create table if not exists notifications (
   attempts int not null default 0,
   last_error text,
   sent_at timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 create index if not exists notifications_submission_idx on notifications (submission_id);
 
