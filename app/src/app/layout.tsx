@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource/big-shoulders-display/600";
 import "@fontsource/big-shoulders-display/800";
-import "@fontsource/bodoni-moda/400-italic";
-import "@fontsource/bodoni-moda/500-italic";
 import "@fontsource/libre-caslon-text/400";
 import "@fontsource/libre-caslon-text/400-italic";
 import "@fontsource/libre-caslon-text/700";

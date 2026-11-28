@@ -7,8 +7,8 @@
 @theme {
   /* Titles, labels, buttons: industrial condensed, drawn for Chicago signage. */
   --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  /* Flourishes: the high-contrast italic of 1940s credit cards. */
-  --font-flourish: "Bodoni Moda", "Didot", serif;
+  /* Flourishes: a sturdy bookish italic, easy to read on dark paper at small sizes. */
+  --font-flourish: "Libre Caslon Text", Georgia, serif;
   /* Case files, forms, transcripts: a real typewriter cut. */
   --font-type: "Cutive Mono", "Courier New", monospace;
   /* Reading text: a period book face. */
