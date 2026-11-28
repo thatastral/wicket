@@ -1,3 +1,4 @@
+import { unpinCase } from "@/lib/server/pipeline";
 import { z } from "zod";
 import { db, type Message, type Submission } from "@/lib/server/db";
 import { requireReviewer } from "@/lib/server/auth";
@@ -49,6 +50,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/review/[id]">) 
       await enqueue("email_visitor", { submissionId: s.id, messageId: m.id });
     }
     const [updated] = await db.update<Submission>("submissions", { id: s.id }, { recipient_status: status });
+    if (status !== "deferred") void unpinCase(s.id);
     return Response.json({ submission: await view(updated) });
   } catch (err) {
     return errorResponse(err);

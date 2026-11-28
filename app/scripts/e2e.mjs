@@ -58,21 +58,24 @@ async function poll(id, token, until) {
 const health = await call("/api/health");
 log("health", JSON.stringify(health));
 
-// 1. The owner opens an office and sets the door's rules.
-const slug = `e2e-${Date.now().toString(36)}`;
-const { recipient } = await call("/api/recipients", json("POST", { displayName: "Ada Test", slug, email: OWNER_EMAIL, title: "Founder, Test Co." }));
-log("office opened:", recipient.slug);
-const { criteria } = await call(
-  "/api/me/criteria/draft",
-  json("POST", {
-    text: "I want to hear from founders building developer tools or AI agents, and from people offering paid speaking slots. Turn away crypto token promotions, SEO agencies and anything that asks me to click a link before explaining itself. Everyone must say who they are and what they want from me.",
-  }),
-);
-log("rules drafted:", JSON.stringify(criteria));
-await call("/api/me/criteria", json("PUT", { criteria, approved: true }));
-await call("/api/me/publish", json("POST", { published: true }));
-log("door published:", `${BASE}/w/${slug}`);
+// 1. The owner opens an office and sets the door's rules (or reuse a door with SLUG=…).
+const REUSE = process.env.SLUG;
+const slug = REUSE ?? `e2e-${Date.now().toString(36)}`;
+if (!REUSE) {
+  const { recipient } = await call("/api/recipients", json("POST", { displayName: "Ada Test", slug, email: OWNER_EMAIL, title: "Founder, Test Co." }));
+  log("office opened:", recipient.slug);
+  const { criteria } = await call(
+    "/api/me/criteria/draft",
+    json("POST", {
+      text: "I want to hear from founders building developer tools or AI agents, and from people offering paid speaking slots. Turn away crypto token promotions, SEO agencies and anything that asks me to click a link before explaining itself. Everyone must say who they are and what they want from me.",
+    }),
+  );
+  log("rules drafted:", JSON.stringify(criteria));
+  await call("/api/me/criteria", json("PUT", { criteria, approved: true }));
+  await call("/api/me/publish", json("POST", { published: true }));
+  log("door published:", `${BASE}/w/${slug}`);
 
+}
 // 2. A visitor knocks and pleads by voice.
 const plea =
   PLEA === "vague"
@@ -108,6 +111,10 @@ if (s.status === "challenge") {
 log("verdict:", s.status, "| keeper:", s.keeperLine);
 
 // 4. The owner opens the case file and the notifications that went out.
+if (REUSE) {
+  log("reused door: owner steps skipped (no office cookie). Check Telegram and the owner's inbox.");
+  process.exit(0);
+}
 await new Promise((r) => setTimeout(r, 8000));
 const review = await call(`/api/review/${id}`);
 const c = review.submission;

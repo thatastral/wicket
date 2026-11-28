@@ -75,7 +75,7 @@ export async function handleTelegramUpdate(u: Update) {
     await db.update("recipients", { id: r.id }, { telegram_chat_id: chatId });
     await telegram("sendMessage", {
       chat_id: chatId,
-      text: `Splendid. This chat is now on file for ${r.display_name}'s wicket. When a case gets stamped, I'll send word here.`,
+      text: `Splendid. This chat is now on file for ${r.display_name}'s wicket. When a case gets stamped, I'll send word here and pin it until you've answered.\n\nSo you never miss one: long-press this chat in your chat list and choose Pin, and keep notifications on for it.`,
     });
     return;
   }

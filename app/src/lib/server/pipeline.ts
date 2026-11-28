@@ -125,15 +125,21 @@ async function notify(job: Job) {
       await setSub(s.id, { email_thread_id: sent.thread_id, last_email_message_id: sent.message_id });
     } else if (channel === "telegram") {
       if (!r.telegram_chat_id) throw new PermanentError("telegram not connected");
-      const flag = s.urgency === "high" ? "🔔 " : "";
-      await telegram("sendMessage", {
+      const flag = s.urgency === "high" ? "🔔 Time-sensitive\n" : "";
+      const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+      const sent = await telegram<{ message_id: number }>("sendMessage", {
         chat_id: r.telegram_chat_id,
-        text: `${flag}${s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`}\n\n${s.summary ?? ""}`,
+        parse_mode: "HTML",
+        text: `${flag}<b>${esc(s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`)}</b>\n\n${esc(s.summary ?? "")}\n\n<i>From ${esc(s.visitor_name)} · passed the Keeper</i>`,
         link_preview_options: { is_disabled: true },
         reply_markup: link.startsWith("https://")
           ? { inline_keyboard: [[{ text: "Open the case", url: link }]] }
           : undefined,
       });
+      // Pin it so it sits at the top of the chat until the owner answers. Best effort.
+      await telegram("pinChatMessage", { chat_id: r.telegram_chat_id, message_id: sent.message_id, disable_notification: true })
+        .then(() => db.insertIgnore("kv", { key: `tgpin:${s.id}`, value: { chat: r.telegram_chat_id, message: sent.message_id } }, "key"))
+        .catch((e) => console.warn("[wicket] telegram pin failed", e instanceof Error ? e.message : e));
     }
     await db.update("notifications", { id: notificationId }, { status: "sent", sent_at: new Date().toISOString(), attempts: job.attempts });
   } catch (err) {
@@ -234,4 +240,11 @@ export async function runJob(job: Job) {
       await onGiveUp(job, err).catch((e) => console.error("[wicket] onGiveUp failed", e));
     }
   }
+}
+
+/** Once the owner has dealt with a case, take its Telegram message off the pinned bar. */
+export async function unpinCase(submissionId: string) {
+  const row = await db.one<{ value: { chat: string; message: number } }>("kv", { key: `tgpin:${submissionId}` }).catch(() => null);
+  if (!row || !telegramReady()) return;
+  await telegram("unpinChatMessage", { chat_id: row.value.chat, message_id: row.value.message }).catch(() => {});
 }
