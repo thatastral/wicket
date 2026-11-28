@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>Wicket</title>
+  <entry>
+    <category term='filter'></category>
+    <title>Wicket Keeper</title>
+    <content></content>
+    <apps:property name='from' value='wicketkeeper@agentmail.to'/>
+    <apps:property name='label' value='Wicket'/>
+    <apps:property name='shouldStar' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='smartLabelToApply' value='^smartlabel_personal'/>
+  </entry>
+</feed>

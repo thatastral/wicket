@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Chip, DeskNav, DeskShell, timeAgo } from "./desk-shell";
@@ -347,7 +347,22 @@ function ChannelRows({ owner, sample }: { owner: Owner; onOwner?: (o: Owner) => 
   return (
     <ul className="divide-y divide-ink/15">
       <Row title="Email" detail={ch.email.address} status={ch.email.ready ? <Chip tone="live">Connected</Chip> : <Chip tone="off">Not set up on the server</Chip>}>
-        <p className="font-serif text-[13px] text-ink/70 italic">Every stamped case, with a summary and a link to the case file.</p>
+        <p className="font-serif text-[13px] text-ink/70 italic">Every stamped case, from Wicket Keeper, with a short summary and a button to the case.</p>
+        <details className="mt-3 group">
+          <summary className="cursor-pointer font-type text-[13px] text-ink/80 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+            Make it stand out in Gmail
+          </summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 font-serif text-[13px] leading-relaxed text-ink/75">
+            <li>
+              <a href="/wicket-gmail-filter.xml" download className="text-ink underline underline-offset-2">Download the Wicket filter</a>.
+            </li>
+            <li>In Gmail: Settings → See all settings → Filters and Blocked Addresses → Import filters.</li>
+            <li>Choose the file, then Create filters.</li>
+          </ol>
+          <p className="mt-2 font-serif text-[13px] text-ink/65 italic">
+            Wicket mail is then starred, marked important (so your phone buzzes even on high-priority-only), kept out of spam and pinned to Primary.
+          </p>
+        </details>
       </Row>
       <Row
         title="Telegram"
@@ -570,8 +585,12 @@ function Tray({ sample }: { sample: boolean }) {
   );
 }
 
+const noSubscribe = () => () => {};
+/** The site origin, read after hydration so server and client render the same first frame. */
+const useOrigin = () => useSyncExternalStore(noSubscribe, () => location.origin, () => "");
+
 function DoorCard({ owner }: { owner: Owner }) {
-  const url = typeof window !== "undefined" ? `${location.origin}/w/${owner.slug}` : `/w/${owner.slug}`;
+  const url = `${useOrigin()}/w/${owner.slug}`;
   const [copied, setCopied] = useState(false);
   return (
     <div className="sticky top-6 rounded-[2px] bg-black/45 p-5 backdrop-blur-[2px]">
