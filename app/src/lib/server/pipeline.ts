@@ -10,7 +10,8 @@ import {
   telegram,
   telegramReady,
 } from "./channels";
-import { notificationEmail, replyEmailBody, visitorConfirmationEmail } from "./templates";
+import { notificationEmail, relayEmail, replyEmailBody, visitorConfirmationEmail } from "./templates";
+import { contactShared } from "./views";
 import { appUrl } from "./security";
 
 // Helpers ----------------------------------------------------------------------
@@ -83,7 +84,7 @@ async function rule(job: Job) {
   const surfaced = ruling.verdict.decision === "qualify";
   await setSub(s.id, {
     status: surfaced ? "surfaced" : "declined",
-    verdict: ruling.verdict,
+    verdict: { ...ruling.verdict, headline: ruling.headline?.slice(0, 90), quote: ruling.quote?.slice(0, 160) },
     summary: ruling.summary,
     keeper_line: ruling.keeperLine,
     urgency: ruling.urgency,
@@ -117,7 +118,7 @@ async function notify(job: Job) {
   try {
     if (channel === "email") {
       const mail = notificationEmail(r, s, link);
-      await sendEmail({ to: r.email, ...mail, labels: ["wicket", "notification"] });
+      await sendEmail({ to: r.email, ...mail, labels: ["wicket", "notification"], priority: s.urgency !== "low" });
     } else if (channel === "visitor_email") {
       const mail = visitorConfirmationEmail(r, s);
       const sent = await sendEmail({ to: s.visitor_email, ...mail, labels: ["wicket", "visitor"] });
@@ -127,10 +128,10 @@ async function notify(job: Job) {
       const flag = s.urgency === "high" ? "🔔 " : "";
       await telegram("sendMessage", {
         chat_id: r.telegram_chat_id,
-        text: `${flag}The Keeper stamped a case for you.\n\nFrom: ${s.visitor_name}\n\n${s.summary ?? ""}`,
+        text: `${flag}${s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`}\n\n${s.summary ?? ""}`,
         link_preview_options: { is_disabled: true },
         reply_markup: link.startsWith("https://")
-          ? { inline_keyboard: [[{ text: "Open the case file", url: link }]] }
+          ? { inline_keyboard: [[{ text: "Open the case", url: link }]] }
           : undefined,
       });
     }
@@ -164,21 +165,18 @@ async function relayVisitorReply(job: Job) {
   const msg = await db.one<Message>("messages", { id: messageId });
   if (!msg) throw new PermanentError("message not found");
   const link = await reviewLink(s.id);
-  const text = `${s.visitor_name} wrote back:\n\n${msg.body.slice(0, 1500)}`;
+  const thread = await db.select<Message>("messages", { submission_id: s.id });
+  const shared = contactShared(thread);
   if (telegramReady() && r.telegram_chat_id) {
     await telegram("sendMessage", {
       chat_id: r.telegram_chat_id,
-      text,
-      reply_markup: link.startsWith("https://") ? { inline_keyboard: [[{ text: "Open the case file", url: link }]] } : undefined,
+      text: `${s.visitor_name} replied:\n\n${msg.body.slice(0, 1500)}`,
+      reply_markup: link.startsWith("https://") ? { inline_keyboard: [[{ text: "Open the case", url: link }]] } : undefined,
     });
   }
   if (emailReady()) {
-    await sendEmail({
-      to: r.email,
-      subject: `Re: ${s.visitor_name}'s case`,
-      text: `${text}\n\nOpen the case file: ${link}`,
-      labels: ["wicket", "relay"],
-    });
+    const mail = relayEmail(r, s, msg.body, link, shared);
+    await sendEmail({ to: r.email, ...mail, labels: ["wicket", "relay"], priority: true });
   }
 }
 

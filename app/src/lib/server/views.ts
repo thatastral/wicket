@@ -1,4 +1,5 @@
 import "server-only";
+import { maskEmail } from "./templates";
 import type { Message, Recipient, Submission } from "./db";
 
 /** What the public sees of a recipient. */
@@ -48,9 +49,17 @@ export const visitorSubmission = (s: Submission) => ({
   final: ["surfaced", "declined", "failed"].includes(s.status),
 });
 
+/** Addresses stay private until both sides have spoken: the owner replied and the visitor answered by email. */
+export const contactShared = (messages: Pick<Message, "author" | "channel">[]) =>
+  messages.some((m) => m.author === "recipient") && messages.some((m) => m.author === "visitor" && m.channel === "email");
+
 export const reviewSubmission = (s: Submission, messages: Message[], notifications: unknown[]) => ({
   id: s.id,
-  visitor: { name: s.visitor_name, email: s.visitor_email },
+  visitor: {
+    name: s.visitor_name,
+    email: contactShared(messages) ? s.visitor_email : maskEmail(s.visitor_email),
+    shared: contactShared(messages),
+  },
   status: s.status,
   recipientStatus: s.recipient_status,
   inputMode: s.input_mode,

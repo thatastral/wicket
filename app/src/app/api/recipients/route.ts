@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db, type Recipient } from "@/lib/server/db";
 import { setOwnerCookie } from "@/lib/server/auth";
 import { appUrl, errorResponse, hashToken, HttpError, newToken } from "@/lib/server/security";
+import { officeKeyEmail } from "@/lib/server/templates";
 import { emailReady, sendEmail } from "@/lib/server/channels";
 import { ownerRecipient } from "@/lib/server/views";
 
@@ -34,12 +35,7 @@ export async function POST(req: Request) {
     const officeLink = `${appUrl()}/api/session?r=${r.id}&k=${token}`;
     if (emailReady()) {
       // Best effort: the cookie already works on this device.
-      await sendEmail({
-        to: email,
-        subject: "The key to your Wicket office",
-        text: `Welcome, ${displayName}.\n\nThis link opens your office on any device. Keep it to yourself:\n${officeLink}\n\nYour door: ${appUrl()}/w/${slug}`,
-        labels: ["wicket", "office-key"],
-      }).catch((e) => console.warn("[wicket] office key email failed", e));
+      await sendEmail({ to: email, ...officeKeyEmail(displayName, officeLink), labels: ["wicket", "office-key"] }).catch((e) => console.warn("[wicket] office key email failed", e));
     }
     return Response.json({ recipient: ownerRecipient(r), officeLink }, { status: 201 });
   } catch (err) {

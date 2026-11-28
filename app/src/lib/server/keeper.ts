@@ -131,6 +131,8 @@ keeperLine: one in-character sentence spoken to the visitor right now (max 30 wo
 
 export type FinalRuling = {
   verdict: Verdict;
+  headline: string;
+  quote: string;
   summary: string;
   keeperLine: string;
   urgency: "low" | "normal" | "high";
@@ -148,6 +150,8 @@ Make the final ruling on this case. Decision must be "qualify" or "decline" (no 
 ${s.challenge_question ? "Weigh the answer to your challenge heavily: a vague or evasive answer to a fair question is a reason to decline." : ""}
 summary: for the owner, 2-3 plain sentences (no persona, no flourish): who, what they want, why it might matter. Max 60 words.
 urgency: "high" only if time-sensitive AND a strong fit; "low" if fine but can wait; else "normal". This decides how loudly the owner's phone is buzzed.
+quote: the single most compelling phrase the visitor actually said, copied word for word from their own words (4-14 words). No quotation marks. Never invent or improve it.
+headline: the email subject the owner sees. Built around the visitor's strongest concrete point (what they offer, a number, a name, a deadline), in plain words, max 60 characters. Start with the visitor's first name and a colon. No persona, no clickbait, no exclamation marks, no ALL CAPS, no emoji. Example: "Sam: an open-source debugger for AI agents, 15 min ask".
 keeperLine: one in-character sentence to the visitor (max 30 words). If qualified, say their case goes on the review pile; never promise a reply. If declined, be kind and give one concrete thing that would have helped.`,
     user: [
       `Visitor name: ${s.visitor_name}`,
@@ -162,10 +166,12 @@ keeperLine: one in-character sentence to the visitor (max 30 words). If qualifie
       properties: {
         verdict: verdictSchema,
         summary: str,
+        quote: str,
+        headline: str,
         keeperLine: str,
         urgency: { type: "STRING", enum: ["low", "normal", "high"] },
       },
-      required: ["verdict", "summary", "keeperLine", "urgency"],
+      required: ["verdict", "summary", "quote", "headline", "keeperLine", "urgency"],
     },
   });
 }

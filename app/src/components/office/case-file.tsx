@@ -123,7 +123,7 @@ export function CaseFileView({ id }: { id: string }) {
               Case file · {timeAgo(kase.createdAt)} · {kase.inputMode === "voice" ? "spoken" : "written"}
             </p>
             <h1 className="mt-1 font-display text-[44px] leading-[0.9] font-extrabold uppercase">{kase.visitor.name}</h1>
-            <p className="mt-1 font-type text-[14px] text-ink/70">{kase.visitor.email}</p>
+            <p className="mt-1 font-type text-[14px] text-ink/70" title={kase.visitor.shared === false ? "Shown in full once you've both replied" : undefined}>{kase.visitor.email}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Chip tone={kase.recipientStatus}>{kase.recipientStatus === "new" ? "New" : kase.recipientStatus}</Chip>
               {kase.urgency === "high" && <Chip tone="waiting">Time-sensitive</Chip>}
@@ -207,7 +207,7 @@ export function CaseFileView({ id }: { id: string }) {
 
         <section className="mt-8 border-t border-ink/15 pt-5">
           <h2 className="font-display text-[22px] font-extrabold uppercase">Your reply</h2>
-          <p className="font-serif text-[13px] text-ink/70 italic">Sent to {kase.visitor.email} by email. Their reply comes back here.</p>
+          <p className="font-serif text-[13px] text-ink/70 italic">{kase.visitor.shared === false ? "Wicket delivers it by email and keeps both addresses private until you've both replied." : `Sent to ${kase.visitor.email} by email. Their reply comes back here.`}</p>
           <div className="mt-3 rounded-[2px] border border-ink/20 bg-[#f4ecda] px-4 py-2">
             <PaperArea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={`Write to ${kase.visitor.name.split(" ")[0]}…`} aria-label="Your reply" />
           </div>

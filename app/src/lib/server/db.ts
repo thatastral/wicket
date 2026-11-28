@@ -110,6 +110,10 @@ export type Verdict = {
   score: number;
   reasons: string[];
   missing: string[];
+  /** Owner email subject, written from the visitor's own words. */
+  headline?: string;
+  /** A short verbatim line from the visitor, shown in the owner's email. */
+  quote?: string;
 };
 
 export type Submission = {

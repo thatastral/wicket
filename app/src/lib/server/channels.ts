@@ -17,18 +17,29 @@ export function emailReady() {
 
 type SentMessage = { message_id: string; thread_id: string };
 
+/** Flags the owner's mail as important: Outlook shows a red "!", Apple Mail "!!", others sort it up. */
+const PRIORITY = { "X-Priority": "1", "X-MSMail-Priority": "High", Importance: "high", Priority: "urgent" };
+
 export async function sendEmail(input: {
   to: string;
   subject: string;
   text: string;
   html?: string;
   labels?: string[];
+  priority?: boolean;
 }) {
-  return connectorJson<SentMessage>(
-    "agentmail",
-    `/v0/inboxes/${encodeURIComponent(inbox())}/messages/send`,
-    { method: "POST", json: { to: [input.to], subject: input.subject, text: input.text, html: input.html, labels: input.labels } },
-  );
+  const path = `/v0/inboxes/${encodeURIComponent(inbox())}/messages/send`;
+  const json = { to: [input.to], subject: input.subject, text: input.text, html: input.html, labels: input.labels };
+  if (!input.priority) return connectorJson<SentMessage>("agentmail", path, { method: "POST", json });
+  try {
+    return await connectorJson<SentMessage>("agentmail", path, { method: "POST", json: { ...json, headers: PRIORITY } });
+  } catch (err) {
+    // If custom headers are ever refused, the email still goes out.
+    if (err instanceof ConnectorError && err.status >= 400 && err.status < 500) {
+      return connectorJson<SentMessage>("agentmail", path, { method: "POST", json });
+    }
+    throw err;
+  }
 }
 
 export async function replyEmail(input: { messageId: string; text: string; html?: string; to?: string }) {
@@ -71,7 +82,7 @@ export async function ensureMailbox() {
     const [username, domain] = id.split("@");
     await connectorJson("agentmail", "/v0/inboxes", {
       method: "POST",
-      json: { username, ...(domain && domain !== "agentmail.to" ? { domain } : {}), display_name: "The Keeper at Wicket" },
+      json: { username, ...(domain && domain !== "agentmail.to" ? { domain } : {}), display_name: "Wicket Keeper" },
     });
     console.log(`[wicket] opened the Keeper's inbox ${id}`);
   }

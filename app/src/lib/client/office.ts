@@ -41,7 +41,7 @@ export type CaseListItem = {
 
 export type CaseFile = {
   id: string;
-  visitor: { name: string; email: string };
+  visitor: { name: string; email: string; shared?: boolean };
   status: string;
   recipientStatus: CaseListItem["recipientStatus"];
   inputMode: "voice" | "text";
