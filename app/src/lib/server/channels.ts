@@ -83,34 +83,3 @@ export async function telegramBotUsername() {
   }
   return botUsername;
 }
-
-// Pushover (Sprites connector) -------------------------------------------------------
-
-export function pushoverReady(userKey?: string | null) {
-  return isConfigured("pushover") && !!(userKey || process.env.PUSHOVER_USER_KEY);
-}
-
-export async function pushover(input: {
-  userKey?: string | null;
-  title: string;
-  message: string;
-  url?: string;
-  urlTitle?: string;
-  priority?: -1 | 0 | 1;
-}) {
-  const form = new URLSearchParams();
-  // On a Sprite the connector injects the app token; locally we send it ourselves.
-  if (process.env.PUSHOVER_APP_TOKEN) form.set("token", process.env.PUSHOVER_APP_TOKEN);
-  form.set("user", input.userKey || process.env.PUSHOVER_USER_KEY || "");
-  form.set("title", input.title.slice(0, 250));
-  form.set("message", input.message.slice(0, 1024));
-  if (input.url) form.set("url", input.url);
-  if (input.urlTitle) form.set("url_title", input.urlTitle);
-  form.set("priority", String(input.priority ?? 0));
-  form.set("sound", input.priority === 1 ? "bugle" : "pushover");
-  return connectorJson<{ status: number; request: string }>("pushover", "/1/messages.json", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: form.toString(),
-  });
-}

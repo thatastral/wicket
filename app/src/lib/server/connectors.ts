@@ -9,7 +9,7 @@ import "server-only";
  *
  * Off a Sprite (local dev), we fall back to the provider's base URL plus a key from env.
  */
-type Provider = "gemini" | "assemblyai" | "pushover" | "supabase" | "agentmail" | "elevenlabs";
+type Provider = "gemini" | "assemblyai" | "supabase" | "agentmail" | "elevenlabs";
 
 type ProviderConfig = {
   gatewayEnv: string;
@@ -29,11 +29,6 @@ const providers: Record<Provider, ProviderConfig> = {
     baseUrl: () => "https://api.assemblyai.com",
     authHeaders: () =>
       process.env.ASSEMBLYAI_API_KEY ? { authorization: process.env.ASSEMBLYAI_API_KEY } : undefined,
-  },
-  pushover: {
-    gatewayEnv: "PUSHOVER_GATEWAY_URL",
-    baseUrl: () => "https://api.pushover.net",
-    authHeaders: () => (process.env.PUSHOVER_APP_TOKEN ? {} : undefined),
   },
   supabase: {
     gatewayEnv: "SUPABASE_GATEWAY_URL",

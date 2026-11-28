@@ -20,14 +20,12 @@ export type Owner = {
   criteriaTranscript: string | null;
   criteriaApproved: boolean;
   telegramConnected: boolean;
-  pushoverUserKeySet: boolean;
   published: boolean;
 };
 
 export type Channels = {
   email: { address: string; ready: boolean };
   telegram: { available: boolean; connected: boolean; link: string | null };
-  pushover: { available: boolean; connected: boolean; userKeySet: boolean };
 };
 
 export type CaseListItem = {
@@ -83,7 +81,7 @@ export const office = {
   me: () => call<{ recipient: Owner }>("/api/me").then((r) => r.recipient),
   create: (input: { displayName: string; slug: string; email: string; title?: string }) =>
     call<{ recipient: Owner; officeLink: string }>("/api/recipients", { method: "POST", json: input }),
-  update: (patch: Partial<{ displayName: string; title: string | null; email: string; pushoverUserKey: string | null }>) =>
+  update: (patch: Partial<{ displayName: string; title: string | null; email: string}>) =>
     call<{ recipient: Owner }>("/api/me", { method: "PATCH", json: patch }).then((r) => r.recipient),
   draftFromVoice: (audio: Blob) => {
     const f = new FormData();
@@ -147,7 +145,6 @@ export const SAMPLE_CASES: CaseFile[] = [
     notifications: [
       { channel: "email", status: "sent", attempts: 1, last_error: null, sent_at: hoursAgo(1.1) },
       { channel: "telegram", status: "sent", attempts: 1, last_error: null, sent_at: hoursAgo(1.1) },
-      { channel: "pushover", status: "sent", attempts: 1, last_error: null, sent_at: hoursAgo(1.1) },
     ],
   },
   {
@@ -207,6 +204,5 @@ export const SAMPLE_OWNER: Owner = {
   criteriaTranscript: null,
   criteriaApproved: true,
   telegramConnected: true,
-  pushoverUserKeySet: true,
   published: true,
 };

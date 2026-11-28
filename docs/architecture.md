@@ -9,7 +9,7 @@ One Next.js app runs as a service on a Fly.io Sprite. It serves the illustrated 
                      │ transcribe ─▶ AssemblyAI connector                                    │
                      │ evaluate   ─▶ Gemini connector  → qualify | challenge | decline       │
                      │ (challenge answered) rule ─▶ Gemini → verdict, summary, urgency        │
-                     │ notify     ─▶ AgentMail (email) · Telegram Bot API · Pushover connector│
+                     │ notify     ─▶ AgentMail (email) · Telegram Bot API│
                      └───────────────────────────────────────────────────────────────────────┘
  Owner review page ──respond──▶ email_visitor job ─▶ AgentMail reply in thread
  Visitor replies by email ─▶ AgentMail webhook ─▶ same submission thread ─▶ relay to owner (Telegram + email)
@@ -20,7 +20,6 @@ One Next.js app runs as a service on a Fly.io Sprite. It serves the illustrated 
 |---|---|---|
 | Google Gemini | Criteria drafting, first reading, challenge question, final ruling, push urgency | `src/lib/server/gemini.ts`, `keeper.ts` |
 | AssemblyAI | Speech to text for owner dictation, visitor case, challenge answer | `transcribe.ts` |
-| Pushover | Agent-driven phone push; the Keeper's `urgency` sets priority | `channels.ts` |
 | Supabase Database | All state and the durable job queue via PostgREST | `db.ts` |
 | AgentMail | Owner notification email, visitor confirmation, reply loop | `channels.ts`, `api/webhooks/agentmail` |
 
@@ -42,10 +41,10 @@ One Next.js app runs as a service on a Fly.io Sprite. It serves the illustrated 
 |---|---|---|
 | POST | `/api/recipients` | create office (sets owner cookie, emails office key) |
 | GET | `/api/session?r&k` | office key link → cookie |
-| GET/PATCH | `/api/me` | owner profile, Pushover key |
+| GET/PATCH | `/api/me` | owner profile |
 | POST | `/api/me/criteria/draft` | owner speaks (audio) or types rules → Keeper drafts criteria |
 | PUT | `/api/me/criteria` | save / approve criteria |
-| GET | `/api/me/channels` | email / Telegram deep link / Pushover status |
+| GET | `/api/me/channels` | email / Telegram deep link status |
 | POST | `/api/me/publish` | open the door |
 | GET | `/api/me/submissions?view=pile\|turned-away\|in-progress\|all` | inbox tray |
 | GET | `/api/gate/:slug` | nameplate |

@@ -23,7 +23,6 @@ export async function GET() {
     connectors: {
       gemini: connectorMode("gemini"),
       assemblyai: connectorMode("assemblyai"),
-      pushover: connectorMode("pushover"),
       supabase: connectorMode("supabase"),
       agentmail: connectorMode("agentmail"),
       elevenlabs: connectorMode("elevenlabs"),

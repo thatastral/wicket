@@ -2,7 +2,7 @@
 
 - **2026-11-27 Target the Weird Uncle Award.** The agent is a character (the Keeper), not a chatbot. Grand Prize still in reach because the flow is complete end to end.
 - **One process on the Sprite.** Next.js serves UI + API, and the worker loop runs in `instrumentation.ts`. Simplest thing that survives restarts (a Sprite service auto-restarts on boot).
-- **Everything through connectors where one exists.** Gemini, AssemblyAI, Pushover, Supabase Database, AgentMail. Telegram has no connector, so it uses the Bot API directly (per PRD).
+- **Everything through connectors where one exists.** Gemini, AssemblyAI, ElevenLabs, Supabase Database, AgentMail. Telegram has no connector, so it uses the Bot API directly (per PRD).
 - **PostgREST over fetch, not supabase-js,** so the same code works through the Supabase connector gateway and directly.
 - **AgentMail over Resend for email.** The Resend connector only forwards sending; AgentMail gives threads + inbound webhooks, which the reply loop needs.
 - **Durable Postgres job queue** (`claim_jobs` with `SKIP LOCKED`) instead of in-memory queues: persist before process, retry with backoff, never drop.
@@ -17,3 +17,5 @@
 - **Voice:** ElevenLabs for the Keeper only (via connector, cached per line on the Sprite). The voice endpoint only speaks allowlisted lines or a submission's own Keeper lines, so it can't be used as free TTS.
 - **Sound effects:** real recordings from Pixabay, trimmed and loudness-matched with ffmpeg. Ambience starts on the first gesture (autoplay rules).
 - **Demo door (`/w/demo`) and sample office (`/office?sample=1`)** run with scripted data so the experience can be shown before the backend accounts exist.
+
+- **Pushover dropped (Nov 28).** A phone push app is one more install for the owner. Telegram already gives an instant ping, and it carries a 🔔 when the Keeper rates a case urgent, so the agent still decides how loud it is.

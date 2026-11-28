@@ -16,7 +16,6 @@ const Patch = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
   title: z.string().trim().max(120).nullable().optional(),
   email: z.email().max(200).optional(),
-  pushoverUserKey: z.string().trim().regex(/^[A-Za-z0-9]{30}$/, "Pushover user keys are 30 letters and numbers.").nullable().optional(),
 });
 
 export async function PATCH(req: Request) {
@@ -29,7 +28,6 @@ export async function PATCH(req: Request) {
     if (p.displayName !== undefined) patch.display_name = p.displayName;
     if (p.title !== undefined) patch.title = p.title || null;
     if (p.email !== undefined) patch.email = p.email;
-    if (p.pushoverUserKey !== undefined) patch.pushover_user_key = p.pushoverUserKey || null;
     const [updated] = await db.update<Recipient>("recipients", { id: r.id }, patch);
     return Response.json({ recipient: ownerRecipient(updated) });
   } catch (err) {

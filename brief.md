@@ -14,4 +14,4 @@
 Wicket — a voice-first, peculiar old gatekeeper agent that lives on a Sprite. Visitors knock on a recipient's illustrated door, plead their case out loud, answer one odd challenge from the keeper, and qualified cases get stamped and escalated (email + Telegram + Pushover). Full PRD: `docs/PRD.md`.
 
 ## Connectors used (Sprites gateway)
-Google Gemini (reasoning) · AssemblyAI (transcription) · Pushover (agent push action) · Supabase Database (state) · AgentMail (email notification + reply loop). Telegram via Bot API directly.
+Google Gemini (reasoning) · AssemblyAI (transcription) · ElevenLabs (the Keeper's voice) · Supabase Database (state) · AgentMail (email notification + reply loop). Telegram via Bot API directly.

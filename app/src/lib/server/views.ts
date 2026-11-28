@@ -22,7 +22,6 @@ export const ownerRecipient = (r: Recipient) => ({
   criteriaTranscript: r.criteria_transcript,
   criteriaApproved: r.criteria_approved,
   telegramConnected: !!r.telegram_chat_id,
-  pushoverUserKeySet: !!r.pushover_user_key,
   published: r.published,
 });
 

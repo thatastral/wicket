@@ -89,7 +89,6 @@ export type Recipient = {
   criteria_approved: boolean;
   telegram_chat_id: string | null;
   telegram_link_code: string | null;
-  pushover_user_key: string | null;
   published: boolean;
   owner_token_hash: string;
   created_at: string;

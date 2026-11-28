@@ -117,7 +117,7 @@ export function Landing() {
             <p className="font-flourish text-[18px] text-paper/75 italic">Meet the Keeper</p>
             <h2 className="mt-3 font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Fussy. Theatrical. Fair.</h2>
             <p className="mt-6 max-w-xl font-serif text-[18px] leading-relaxed text-paper/75">
-              The Keeper is an agent living on a Fly.io Sprite. He hears you through AssemblyAI, thinks with Gemini, keeps his ledger in Supabase, writes letters through AgentMail and buzzes phones through Pushover. None of those keys live on his Sprite: every call goes through Sprites connectors.
+              The Keeper is an agent living on a Fly.io Sprite. He hears you through AssemblyAI, thinks with Gemini, keeps his ledger in Supabase, speaks with an ElevenLabs voice and writes letters through AgentMail. None of those keys live on his Sprite: every call goes through Sprites connectors.
             </p>
             <p className="mt-5 max-w-xl font-serif text-[18px] leading-relaxed text-paper/75">
               He judges by the owner&apos;s rules, not his own. He never opens your links. And he never promises a reply, only a reading.

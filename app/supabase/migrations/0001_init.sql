@@ -12,7 +12,6 @@ create table if not exists recipients (
   criteria_approved boolean not null default false,
   telegram_chat_id text,
   telegram_link_code text unique,
-  pushover_user_key text,
   published boolean not null default false,
   owner_token_hash text not null,
   created_at timestamptz not null default now(),
@@ -66,7 +65,7 @@ create index if not exists messages_submission_idx on messages (submission_id, c
 create table if not exists notifications (
   id uuid primary key default gen_random_uuid(),
   submission_id uuid not null references submissions(id) on delete cascade,
-  channel text not null, -- email | telegram | pushover | visitor_email
+  channel text not null, -- email | telegram | visitor_email
   status text not null default 'pending', -- pending | sent | failed | skipped
   attempts int not null default 0,
   last_error text,

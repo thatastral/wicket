@@ -313,7 +313,6 @@ function useChannels(sample: boolean, owner: Owner) {
   const sampleCh: Channels = {
     email: { address: owner.email, ready: true },
     telegram: { available: true, connected: owner.telegramConnected, link: "https://t.me/WicketKeeperBot?start=sample" },
-    pushover: { available: true, connected: owner.pushoverUserKeySet, userKeySet: owner.pushoverUserKeySet },
   };
   const [liveCh, setCh] = useState<Channels | null>(null);
   const ch = sample ? sampleCh : liveCh;
@@ -342,10 +341,8 @@ function useChannels(sample: boolean, owner: Owner) {
   return { ch, reload: load };
 }
 
-function ChannelRows({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Owner) => void; sample: boolean }) {
-  const { ch, reload } = useChannels(sample, owner);
-  const [key, setKey] = useState("");
-  const [err, setErr] = useState<string | null>(null);
+function ChannelRows({ owner, sample }: { owner: Owner; onOwner?: (o: Owner) => void; sample: boolean }) {
+  const { ch } = useChannels(sample, owner);
   if (!ch) return <p className="font-type text-[13px] text-ink/50">Checking the wires…</p>;
   return (
     <ul className="divide-y divide-ink/15">
@@ -364,33 +361,6 @@ function ChannelRows({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: Ow
             </a>
             <span className="font-serif text-[13px] text-ink/70 italic">Press Start in the bot. This page updates on its own.</span>
           </div>
-        )}
-      </Row>
-      <Row
-        title="Pushover"
-        detail="A buzz on your phone. The Keeper decides how loud."
-        status={ch.pushover.connected ? <Chip tone="live">Connected</Chip> : <Chip tone="off">Optional</Chip>}
-      >
-        {!owner.pushoverUserKeySet && (
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setErr(null);
-              try {
-                if (!sample) onOwner(await office.update({ pushoverUserKey: key.trim() }));
-                await reload();
-              } catch (x) {
-                setErr(x instanceof Error ? x.message : "That key didn't work.");
-              }
-            }}
-          >
-            <PaperField id="pushover" label="Your Pushover user key" value={key} onChange={(e) => setKey(e.target.value)} className="min-w-[260px] flex-1" />
-            <PaperButton type="submit" tone="ghost" disabled={key.trim().length < 30}>
-              Save key
-            </PaperButton>
-            {err && <p role="alert" className="w-full font-serif text-[13px] text-oxblood italic">{err}</p>}
-          </form>
         )}
       </Row>
     </ul>

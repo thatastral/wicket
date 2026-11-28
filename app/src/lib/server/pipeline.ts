@@ -5,8 +5,6 @@ import { firstReading, finalRuling } from "./keeper";
 import { TranscriptionError, transcribeFile } from "./transcribe";
 import {
   emailReady,
-  pushover,
-  pushoverReady,
   replyEmail,
   sendEmail,
   telegram,
@@ -99,7 +97,6 @@ export async function escalate(submissionId: string, r: Recipient, opts: { visit
   const channels: string[] = [];
   if (emailReady()) channels.push("email", ...(opts.visitor === false ? [] : ["visitor_email"]));
   if (telegramReady() && r.telegram_chat_id) channels.push("telegram");
-  if (pushoverReady(r.pushover_user_key)) channels.push("pushover");
   for (const channel of channels) {
     const n = await db.insert<{ id: string }>("notifications", { submission_id: submissionId, channel });
     await enqueue("notify", { submissionId, notificationId: n.id, channel });
@@ -110,7 +107,7 @@ async function notify(job: Job) {
   const { submissionId, notificationId, channel } = job.payload as {
     submissionId: string;
     notificationId: string;
-    channel: "email" | "visitor_email" | "telegram" | "pushover";
+    channel: "email" | "visitor_email" | "telegram";
   };
   const { s, r } = await load(submissionId);
   const link = await reviewLink(s.id);
@@ -132,16 +129,6 @@ async function notify(job: Job) {
         reply_markup: link.startsWith("https://")
           ? { inline_keyboard: [[{ text: "Open the case file", url: link }]] }
           : undefined,
-      });
-    } else if (channel === "pushover") {
-      // The agent decides how loudly to buzz: urgency comes from the Keeper's ruling.
-      await pushover({
-        userKey: r.pushover_user_key,
-        title: `Wicket: ${s.visitor_name}`,
-        message: s.summary ?? "A case was surfaced for your review.",
-        url: link,
-        urlTitle: "Open the case file",
-        priority: s.urgency === "high" ? 1 : s.urgency === "low" ? -1 : 0,
       });
     }
     await db.update("notifications", { id: notificationId }, { status: "sent", sent_at: new Date().toISOString(), attempts: job.attempts });
