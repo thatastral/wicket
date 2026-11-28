@@ -12,8 +12,6 @@ const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif`;
-/** Wicket's display face. Apple Mail and most phone apps load it; Gmail falls back to a bold narrow sans. */
-const DISPLAY = `'Big Shoulders Display','Arial Narrow','Helvetica Neue',Arial,sans-serif`;
 const INK = "#111111";
 const MUTED = "#6b6b6b";
 const RULE = "#ececec";
@@ -26,12 +24,12 @@ const preheader = (t: string) =>
 /** White page, black type, the WICKET wordmark on top. The lit door in the logo is the only colour. */
 function shell(opts: { preview: string; body: string; footer: string }) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
-<style>@font-face{font-family:'Big Shoulders Display';font-weight:800;src:url(${img("big-shoulders-800", "woff2")}) format('woff2')}</style></head>
+</head>
 <body style="margin:0;padding:0;background:#ffffff">
 ${preheader(opts.preview)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 20px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:${FONT};color:${INK}">
-<tr><td style="padding-bottom:32px"><img src="${img("logo")}" width="96" height="32" alt="WICKET" style="display:block;border:0;font-family:${DISPLAY};font-size:22px;font-weight:800;letter-spacing:.08em;color:${INK}"></td></tr>
+<tr><td style="padding-bottom:32px"><img src="${img("logo")}" width="96" height="32" alt="WICKET" style="display:block;border:0;font-family:${FONT};font-size:20px;font-weight:700;letter-spacing:.08em;color:${INK}"></td></tr>
 <tr><td>${opts.body}</td></tr>
 <tr><td style="padding-top:28px;border-top:1px solid ${RULE};font-size:12px;line-height:18px;color:${MUTED}">${opts.footer}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -47,8 +45,8 @@ const para = (t: string, size = 16) =>
 
 const kicker = (t: string) => `<p style="margin:0 0 6px;font-size:13px;line-height:18px;color:${MUTED}">${esc(t)}</p>`;
 
-const title = (t: string, size = 34) =>
-  `<h1 style="margin:0 0 20px;font-family:${DISPLAY};font-size:${size}px;line-height:${Math.round(size * 1.05)}px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:${INK}">${esc(t)}</h1>`;
+const title = (t: string, size = 26) =>
+  `<h1 style="margin:0 0 20px;font-family:${FONT};font-size:${size}px;line-height:${Math.round(size * 1.25)}px;font-weight:600;color:${INK}">${esc(t)}</h1>`;
 
 const label = (t: string) => `<p style="margin:24px 0 8px;font-size:13px;color:${MUTED}">${esc(t)}</p>`;
 
@@ -112,7 +110,7 @@ export function relayEmail(r: Recipient, s: Submission, body: string, link: stri
   const html = shell({
     preview: excerpt.slice(0, 120),
     body: `
-${kicker("New reply")}${title(s.visitor_name, 30)}
+${kicker("New reply")}${title(s.visitor_name, 24)}
 <p style="margin:0 0 16px;font-size:16px;line-height:25px;color:${INK};white-space:pre-wrap">${esc(excerpt)}</p>
 ${shared ? `<p style="margin:16px 0 0;font-size:14px;line-height:21px;color:${MUTED}">You've both replied, so their address is now on the case: <span style="color:${INK}">${esc(s.visitor_email)}</span></p>` : ""}
 ${button(link, "Open the case")}`,
@@ -138,7 +136,7 @@ export function visitorConfirmationEmail(r: Recipient, s: Submission) {
   const html = shell({
     preview: `Your case passed the Keeper and is now with ${r.display_name}.`,
     body: `
-${kicker("Your case passed the Keeper")}${title(`With ${r.display_name}`, 30)}
+${kicker("Your case passed the Keeper")}${title(`With ${r.display_name}`, 24)}
 ${para(`Hello ${firstName(s.visitor_name)}, the Keeper stamped your case and placed it on ${r.display_name}'s desk.`)}
 ${para("A reply isn't guaranteed. If one comes, it arrives in this thread, and you can answer by replying here.", 15)}
 ${s.summary ? `${label("As filed")}${para(s.summary, 15)}` : ""}`,
@@ -169,7 +167,7 @@ export function officeKeyEmail(name: string, officeLink: string) {
   const html = shell({
     preview: "The key to your office. Keep it to yourself.",
     body: `
-${kicker("Your door is open")}${title(`Welcome, ${firstName(name)}`, 30)}
+${kicker("Your door is open")}${title(`Welcome, ${firstName(name)}`, 24)}
 ${para("This opens your office on any device: your rules, your door, and every case the Keeper passes to you.")}
 ${button(officeLink, "Open your office")}
 <p style="margin:-12px 0 28px;font-size:13px;line-height:19px;color:${MUTED}">It works like a key. Don't forward this email.</p>`,
