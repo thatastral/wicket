@@ -54,14 +54,18 @@ export async function pollInbox() {
     `messages?select=external_id&external_id=in.(${ids.map((i) => `"${i}"`).join(",")})`,
   );
   const done = new Set(seen.map((r) => r.external_id));
+  // The connector doesn't serve single messages, but a thread comes back with every body.
+  const fresh = received.filter((m) => ids.includes(m.message_id) && !done.has(m.message_id));
   let saved = 0;
-  for (const id of ids) {
-    if (done.has(id)) continue;
-    const full = await connectorJson<InboundMessage>(
+  for (const threadId of new Set(fresh.map((m) => m.thread_id))) {
+    const { messages: full = [] } = await connectorJson<{ messages?: InboundMessage[] }>(
       "agentmail",
-      `/v0/inboxes/${encodeURIComponent(inbox())}/messages/${encodeURIComponent(id)}`,
+      `/v0/inboxes/${encodeURIComponent(inbox())}/threads/${encodeURIComponent(threadId)}`,
     );
-    if ((await receiveVisitorEmail(full)) === "saved") saved++;
+    for (const m of full) {
+      if (!fresh.some((f) => f.message_id === m.message_id)) continue;
+      if ((await receiveVisitorEmail({ ...m, thread_id: m.thread_id ?? threadId })) === "saved") saved++;
+    }
   }
   return saved;
 }
