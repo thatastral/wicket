@@ -15,7 +15,7 @@ export class TranscriptionError extends Error {
 }
 
 const MAX_UPLOAD = 8 * 1024 * 1024; // Sprites AssemblyAI connector limit
-const MAX_INLINE = 18 * 1024 * 1024; // Gemini inline request limit is 20MB
+const MAX_INLINE = 5.5 * 1024 * 1024; // base64 grows it by a third; the Sprites Gemini connector caps bodies at 8MB
 
 /**
  * Turn a recording into text. AssemblyAI hears it first; if AssemblyAI is missing,

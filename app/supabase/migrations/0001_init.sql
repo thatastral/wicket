@@ -121,3 +121,5 @@ alter table messages enable row level security;
 alter table notifications enable row level security;
 alter table jobs enable row level security;
 alter table kv enable row level security;
+-- The job claimer is for the server only.
+revoke execute on function claim_jobs(int) from public, anon, authenticated;
