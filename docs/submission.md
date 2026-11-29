@@ -65,3 +65,18 @@ The first, darker UI is kept on the `ui-v1-noir` branch (tag `v1-noir-ui`) to sh
 - **Your own door:** https://wicket-b63id.sprites.app/office. Name your door, speak your rules, connect Telegram, then share `/w/<your-name>`.
 - **Live case:** knock on your own door from another browser or phone, speak a short case, and answer the Keeper's question with a proof link. Within about a minute you get an email from "Wicket Keeper" (signed by the Keeper, Wicket's AI agent) and, if connected, a pinned Telegram message from him.
 - **Report** anything that breaks: the page, what you did, and what you saw.
+
+## X post (final draft, attach the film)
+
+> Your inbox has no doorman. So I built one.
+>
+> Meet the Keeper: an AI agent who stands between you and the noise. To reach you, people knock and plead their case out loud. He asks one hard question, then rules.
+>
+> → Worth your time: it lands in your inbox + a pinned Telegram ping
+> → Not today: they get his reasons and how to make a stronger case
+> → Your email stays private until you both reply
+>
+> Built on a @flydotio Sprite for #Hacksgiving.
+> Knock on a door: https://wicket-b63id.sprites.app/w/demo
+>
+> @Box @pinecone @ollama @apify [TypeSafe AI handle] [judges' personal handles]
