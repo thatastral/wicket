@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { VisitorStatus } from "@/lib/client/gate";
+import { Icon } from "@/components/game/icon";
 
 type Step = { label: string; until: number };
 
@@ -21,7 +22,7 @@ const SECOND: Step[] = [
 ];
 
 /**
- * A small pane of glass hovering in front of the Keeper: what he's doing, how far along, about how long.
+ * A HUD card hovering in front of the Keeper: what he's doing, how far along, about how long.
  */
 export function KeeperThinking({ status, stage, since }: { status: VisitorStatus; stage: string; since: number }) {
   const reduce = useReducedMotion();
@@ -48,38 +49,50 @@ export function KeeperThinking({ status, stage, since }: { status: VisitorStatus
     <motion.div
       role="status"
       aria-live="polite"
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-none fixed left-1/2 z-40 w-[min(340px,88vw)] -translate-x-1/2 rounded-[14px] border border-white/15 bg-white/[0.07] px-4 py-3 text-paper shadow-[0_8px_30px_rgba(0,0,0,.35)] backdrop-blur-md"
-      style={{ top: "calc(7vh + 3vh)" }}
+      transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
+      className="panel-game pointer-events-none fixed top-[max(76px,calc(env(safe-area-inset-top)+64px))] left-1/2 z-40 w-[min(380px,calc(100vw-32px))] -translate-x-1/2 px-4 pt-3.5 pb-3 sm:top-[104px]"
     >
-      <div className="flex items-center justify-between gap-3 font-type text-[12px] tracking-[0.14em] uppercase">
-        <span className="flex items-center gap-2 text-lamp">
-          <span className="size-1.5 animate-pulse rounded-full bg-lamp" aria-hidden />
-          The Keeper is thinking
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2.5">
+          <span className="relative grid size-8 shrink-0 place-items-center rounded-[10px] border-[2.5px] border-line bg-[linear-gradient(180deg,#3f9a68,#23613f)] text-[#d9ffe8]">
+            <Icon name="hourglass" className={`size-[18px] ${reduce ? "" : "animate-[spin_3s_steps(8)_infinite]"}`} />
+          </span>
+          <span className="font-game text-[18px] leading-none text-[#fffaf0]">The Keeper is thinking</span>
         </span>
-        <span className="text-paper/60 tabular-nums">{left > 0 ? `~${left}s left` : "Almost there"}</span>
+        <span className="font-ui text-[13px] font-semibold text-gold tabular-nums">{left > 0 ? `~${left}s left` : "Almost there"}</span>
       </div>
+      <p className="mt-2 font-ui text-[13px] leading-[18px] font-medium text-cream/60">The Keeper, Wicket&apos;s AI agent, is reading your case.</p>
       <ol className="mt-2.5 space-y-1">
         {steps.map((s, i) => (
           <li
             key={s.label}
-            className={`flex items-center gap-2 font-type text-[13px] leading-5 transition-colors duration-300 ${
-              i < idx ? "text-paper/45" : i === idx ? "text-paper" : "text-paper/30"
+            className={`flex items-center gap-2.5 font-ui text-[14px] leading-5 font-medium transition-colors duration-300 ${
+              i < idx ? "text-cream/55" : i === idx ? "text-[#fffaf0]" : "text-cream/30"
             }`}
           >
-            <span className="w-3 text-center" aria-hidden>
-              {i < idx ? "✓" : i === idx ? "›" : "·"}
+            <span className="grid w-4 shrink-0 place-items-center" aria-hidden>
+              {i < idx ? (
+                <Icon name="ui-check" className="size-4 text-jade" />
+              ) : i === idx ? (
+                <span className="size-2 rounded-full bg-gold shadow-[0_0_8px_rgba(255,210,90,.8)] motion-safe:animate-pulse" />
+              ) : (
+                <span className="size-1.5 rounded-full bg-cream/30" />
+              )}
             </span>
             {s.label}
+            {i < idx && <span className="sr-only">(done)</span>}
           </li>
         ))}
       </ol>
-      <div className="mt-2.5 h-[3px] overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full bg-lamp/80 transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+      <div className="mt-3 h-3.5 overflow-hidden rounded-full border-[2.5px] border-line bg-[#0f0c0a] shadow-[inset_0_2px_0_rgba(0,0,0,.6)]">
+        <div
+          className="h-full rounded-full bg-[linear-gradient(180deg,var(--color-jade-hi),var(--color-jade))] shadow-[inset_0_1px_0_rgba(255,255,255,.5)] transition-[width] duration-500 ease-out"
+          style={{ width: `${Math.max(4, pct)}%` }}
+        />
       </div>
-      <p className="mt-1.5 font-type text-[12px] text-paper/50 tabular-nums">{Math.floor(elapsed)}s so far</p>
+      <p className="mt-1.5 font-ui text-[12px] font-medium text-cream/45 tabular-nums">{Math.floor(elapsed)}s so far</p>
     </motion.div>
   );
 }
