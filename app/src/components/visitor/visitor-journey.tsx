@@ -361,11 +361,12 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                     name="email"
                     type="email"
                     inputMode="email"
-                    label="Where replies go"
+                    label="Your email"
                     autoComplete="email"
+                    placeholder="you@example.com"
                     required
                     defaultValue={visitor.email}
-                    hint="Only used to send you a reply."
+                    hint="The Keeper's ruling and any reply come here. Kept private until you both write."
                   />
                 </div>
                 <FormError error={error} />
