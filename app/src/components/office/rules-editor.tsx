@@ -81,16 +81,21 @@ function RuleCard({
               transition={{ duration: 0.18 }}
               className="group flex items-start gap-2 py-1.5"
             >
-              <input
+              <textarea
+                ref={grow}
+                rows={1}
                 value={it}
-                onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))}
+                onChange={(e) => {
+                  grow(e.currentTarget);
+                  onChange(items.map((x, j) => (j === i ? e.target.value.replace(/\n/g, " ") : x)));
+                }}
                 aria-label={`${title}, rule ${i + 1}`}
-                className="min-w-0 flex-1 border-0 bg-transparent p-0 font-type text-[15px] leading-6 focus:ring-0 focus:outline-none"
+                className="min-w-0 flex-1 resize-none overflow-hidden border-0 bg-transparent p-0 font-type text-[15px] leading-6 focus:ring-0 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => onChange(items.filter((_, j) => j !== i))}
-                className="shrink-0 px-1 font-type text-[13px] text-ink/50 opacity-60 transition-opacity group-hover:opacity-100 hover:text-oxblood focus-visible:opacity-100"
+                className="-my-2 inline-flex size-11 shrink-0 items-center justify-center font-type text-[13px] text-ink/50 opacity-60 transition-opacity group-hover:opacity-100 hover:text-oxblood focus-visible:opacity-100"
                 aria-label={`Remove "${it}"`}
               >
                 ✕
@@ -113,11 +118,18 @@ function RuleCard({
             placeholder="Add a rule…"
             className="min-w-0 flex-1 border-0 border-b border-dashed border-ink/30 bg-transparent px-0 py-1 font-type text-[15px] placeholder:text-ink/35 focus:border-ink focus:ring-0 focus:outline-none"
           />
-          <button type="submit" className="font-type text-[13px] text-ink/70 underline underline-offset-4 hover:text-ink" disabled={!draft.trim()}>
+          <button type="submit" className="inline-flex min-h-11 items-center px-2 font-type text-[13px] text-ink/70 underline underline-offset-4 hover:text-ink" disabled={!draft.trim()}>
             Add
           </button>
         </form>
       )}
     </div>
   );
+}
+
+/** Textareas that grow with their rule, so long rules are read in full, on any screen. */
+function grow(el: HTMLTextAreaElement | null) {
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight}px`;
 }

@@ -97,12 +97,17 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
       {/* Quiet until the picture is ready: no countdown, just the lamp coming on. */}
       <AnimatePresence>
         {!ready && (
-          <motion.p
-            className="fixed inset-x-0 top-1/2 z-40 text-center font-type text-xs tracking-[0.3em] text-paper/65 uppercase"
+          <motion.div
+            role="status"
+            className="fixed inset-x-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-3"
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
           >
-            Lighting the lamp…
-          </motion.p>
+            <p className="font-type text-[13px] tracking-[0.3em] text-paper/70 uppercase">Lighting the lamp…</p>
+            <div className="h-[2px] w-40 overflow-hidden rounded-full bg-paper/15" aria-hidden>
+              <div className="h-full bg-lamp/80 transition-[width] duration-300 ease-out" style={{ width: `${Math.max(4, Math.round(progress))}%` }} />
+            </div>
+            <p className="font-type text-[12px] text-paper/50 tabular-nums">{Math.round(progress)}%</p>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -135,7 +140,7 @@ export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; o
       <AnimatePresence>
         {(phase === "idle" || phase === "knocking") && !title && (
           <motion.div
-            className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start justify-between gap-6 px-[4.5vw] pb-[calc(var(--bar)+28px)] sm:flex-row sm:items-end"
+            className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start justify-between gap-6 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-[4.5vw] pt-28 pb-[calc(max(var(--bar),env(safe-area-inset-bottom))+28px)] sm:flex-row sm:items-end"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.25 } }}

@@ -21,3 +21,7 @@ Newest first. Mirror status changes to the Notion tracker.
 - Visitor flow complete (demo + live API); owner office complete (setup, dictated rules, channels, tray, case file); landing page; styled 404.
 - Real Pixabay SFX trimmed with ffmpeg; Keeper voice chosen: "Wicket Old Man" (ElevenLabs uxJ6DrOhKIiHQsbp347v).
 - Still needed from you: accounts/connectors for the live backend, voice pick, public repo before submission.
+
+## 2026-11-29
+- Fixed the visitor flow from tester feedback: synced recorded voice (no runtime TTS, no narrator), scrollable transcript, required proof link on the answer, the answer shown after stage 2 (not the first plea), waiting jazz with one "Patience" line, glass thinking panel, quieter clock, "case filed, you can leave" screen, Try again on "Not today", visitor feedback emails for both outcomes, proof link on the owner's case file and email. Mobile: challenge card fits and scrolls on phones.
+- Mobile and desktop parity pass (from the mobile audit): landing door centred on portrait screens; papers sit above the on-screen keyboard and scroll instead of clipping; iPhone safe areas; office nav on its own row on phones; case-file Keeper panel shown on every screen; rule fields grow to show the whole rule; 44px tap targets; 13px minimum body text; door loader shows progress; subtitle hidden during the question on every screen (the card shows it).

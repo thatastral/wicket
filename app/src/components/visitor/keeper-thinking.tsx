@@ -15,9 +15,9 @@ const FIRST: Step[] = [
 ];
 const SECOND: Step[] = [
   { label: "Answer and proof received", until: 2 },
-  { label: "Writing down your answer", until: 8 },
-  { label: "Weighing it with your first plea", until: 18 },
-  { label: "Filing the ruling", until: 23 },
+  { label: "Writing down your answer", until: 10 },
+  { label: "Weighing it with your first plea", until: 24 },
+  { label: "Filing the ruling", until: 32 },
 ];
 
 /**
@@ -54,7 +54,7 @@ export function KeeperThinking({ status, stage, since }: { status: VisitorStatus
       className="pointer-events-none fixed left-1/2 z-40 w-[min(340px,88vw)] -translate-x-1/2 rounded-[14px] border border-white/15 bg-white/[0.07] px-4 py-3 text-paper shadow-[0_8px_30px_rgba(0,0,0,.35)] backdrop-blur-md"
       style={{ top: "calc(7vh + 3vh)" }}
     >
-      <div className="flex items-center justify-between gap-3 font-type text-[11px] tracking-[0.14em] uppercase">
+      <div className="flex items-center justify-between gap-3 font-type text-[12px] tracking-[0.14em] uppercase">
         <span className="flex items-center gap-2 text-lamp">
           <span className="size-1.5 animate-pulse rounded-full bg-lamp" aria-hidden />
           The Keeper is thinking
@@ -79,7 +79,7 @@ export function KeeperThinking({ status, stage, since }: { status: VisitorStatus
       <div className="mt-2.5 h-[3px] overflow-hidden rounded-full bg-white/10">
         <div className="h-full rounded-full bg-lamp/80 transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1.5 font-type text-[11px] text-paper/50 tabular-nums">{Math.floor(elapsed)}s so far</p>
+      <p className="mt-1.5 font-type text-[12px] text-paper/50 tabular-nums">{Math.floor(elapsed)}s so far</p>
     </motion.div>
   );
 }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { FilmGrain, ProjectorVeil } from "@/components/cinema/film";
 import { WicketWordmark } from "@/components/brand/wicket-mark";
@@ -17,19 +17,28 @@ const settle = [0.16, 1, 0.3, 1] as const;
 export function Landing() {
   const router = useRouter();
   const [hover, setHover] = useState(false);
+  // On a tall screen the door sits in the middle; on a wide one it steps aside for the headline.
+  const [portrait, setPortrait] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-aspect-ratio: 1/1)");
+    const on = () => setPortrait(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   return (
     <main className="bg-night text-paper">
       {/* Hero: the door itself */}
       <section className="relative h-[100svh] min-h-[620px] overflow-hidden" style={{ cursor: hover ? "pointer" : "default" }}>
         <div className="gate-weave absolute inset-0">
-          <DoorScene phase="idle" recipient={{ name: "Wicket", title: "Knock to enter" }} onKnock={() => router.push("/w/demo")} onHover={setHover} invite={hover} offsetX={-2.1} />
+          <DoorScene phase="idle" recipient={{ name: "Wicket", title: "Knock to enter" }} onKnock={() => router.push("/w/demo")} onHover={setHover} invite={hover} offsetX={portrait ? 0 : -2.1} />
         </div>
         <ProjectorVeil />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night via-night/70 to-transparent" />
 
         <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-[4.5vw] pt-7">
           <WicketWordmark className="text-[24px] text-paper/85" />
-          <Link href="/office" className="font-display text-[17px] font-semibold tracking-[0.08em] text-paper/70 uppercase transition-colors hover:text-paper">
+          <Link href="/office" className="inline-flex min-h-11 items-center px-1 font-display text-[17px] font-semibold tracking-[0.08em] text-paper/70 uppercase transition-colors hover:text-paper">
             Your office
           </Link>
         </header>
@@ -118,7 +127,7 @@ export function Landing() {
             <p className="font-flourish text-[18px] text-paper/75 ">Meet the Keeper</p>
             <h2 className="mt-3 font-display text-[clamp(40px,5vw,72px)] leading-[0.9] font-extrabold uppercase">Fussy. Theatrical. Fair.</h2>
             <p className="mt-6 max-w-xl font-serif text-[18px] leading-relaxed text-paper/75">
-              The Keeper is an agent living on a Fly.io Sprite. He hears you through AssemblyAI, thinks with Gemini, keeps his ledger in Supabase, speaks with an ElevenLabs voice and writes letters through AgentMail. None of those keys live on his Sprite: every call goes through Sprites connectors.
+              The Keeper is an agent living on a Fly.io Sprite. He hears you through AssemblyAI, thinks with Gemini, keeps his ledger in Supabase and writes letters through AgentMail. None of those keys live on his Sprite: every call goes through Sprites connectors. His voice was recorded once, so every line he speaks is his own.
             </p>
             <p className="mt-5 max-w-xl font-serif text-[18px] leading-relaxed text-paper/75">
               He judges by the owner&apos;s rules, not his own. He never opens your links. And he never promises a reply, only a reading.
@@ -130,9 +139,10 @@ export function Landing() {
               alt="The Keeper: a silhouette in a bowler hat at his desk, spectacles glinting under the lamp"
               width={960}
               height={640}
-              className="h-auto w-full md:scale-[1.15] md:origin-left"
+              sizes="(min-width: 768px) 55vw, 92vw"
+              className="h-auto w-full md:origin-left md:scale-[1.1]"
             />
-            <figcaption className="-mt-6 text-center font-type text-[12px] tracking-[0.22em] text-paper/55 uppercase">
+            <figcaption className="-mt-6 text-center font-type text-[13px] tracking-[0.22em] text-paper/55 uppercase">
               State your business, slowly. · The Keeper
             </figcaption>
           </figure>
@@ -141,7 +151,7 @@ export function Landing() {
 
       <footer className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-[4.5vw] py-12">
         <WicketWordmark className="text-[22px] text-paper/70" />
-        <p className="font-type text-[12px] tracking-[0.12em] text-paper/65">Built for Fly.io Hacksgiving 2026</p>
+        <p className="font-type text-[13px] tracking-[0.12em] text-paper/65">Built for Fly.io Hacksgiving 2026</p>
       </footer>
       <FilmGrain opacity={0.06} />
     </main>

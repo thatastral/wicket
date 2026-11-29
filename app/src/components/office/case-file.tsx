@@ -48,7 +48,7 @@ export function CaseFileView({ id }: { id: string }) {
   };
 
   const back = (
-    <Link href={`/office${sample ? "?sample=1" : ""}`} className="font-type text-[13px] text-paper/65 underline underline-offset-4 hover:text-paper">
+    <Link href={`/office${sample ? "?sample=1" : ""}`} className="inline-flex min-h-11 items-center font-type text-[13px] text-paper/65 underline underline-offset-4 hover:text-paper">
       ← Back to the tray
     </Link>
   );
@@ -203,7 +203,7 @@ export function CaseFileView({ id }: { id: string }) {
             <ol className="mt-3 space-y-3">
               {kase.thread.map((m) => (
                 <li key={m.id} className={`max-w-[85%] rounded-[2px] px-4 py-3 ${m.author === "recipient" ? "ml-auto bg-ink text-paper" : "bg-[#e2d6b8]"}`}>
-                  <p className="font-type text-[11px] tracking-[0.14em] uppercase opacity-60" suppressHydrationWarning>
+                  <p className="font-type text-[12px] tracking-[0.14em] uppercase opacity-60" suppressHydrationWarning>
                     {m.author === "recipient" ? "You" : m.author === "visitor" ? kase.visitor.name : "The Keeper"} · {timeAgo(m.at)}
                     {m.channel === "email" ? " · by email" : ""}
                   </p>

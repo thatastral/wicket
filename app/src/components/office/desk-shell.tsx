@@ -31,7 +31,7 @@ export function DeskShell({ children, nav, aside }: { children: ReactNode; nav?:
       />
       <FilmGrain opacity={0.07} />
 
-      <header className="relative z-10 mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 pt-6 pb-2">
+      <header className="relative z-10 mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 pt-6 pb-2">
         <Link href="/" className="text-paper/80 transition-colors hover:text-paper" aria-label="Wicket home">
           <WicketWordmark className="text-[24px]" />
         </Link>
@@ -40,7 +40,7 @@ export function DeskShell({ children, nav, aside }: { children: ReactNode; nav?:
 
       <div className="relative z-10 mx-auto grid max-w-[1240px] gap-8 px-6 pt-6 pb-24 lg:grid-cols-[1fr_300px]">
         <main className="min-w-0">{children}</main>
-        {aside && <aside className="hidden lg:block">{aside}</aside>}
+        {aside && <aside>{aside}</aside>}
       </div>
     </div>
   );
@@ -48,7 +48,7 @@ export function DeskShell({ children, nav, aside }: { children: ReactNode; nav?:
 
 export function DeskNav({ items, current }: { items: { href: string; label: string; badge?: number }[]; current: string }) {
   return (
-    <nav aria-label="Office" className="flex items-center gap-1 overflow-x-auto">
+    <nav aria-label="Office" className="-mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-1 sm:mx-0 sm:w-auto sm:justify-end">
       {items.map((it) => {
         const on = it.href === current;
         return (
@@ -56,13 +56,13 @@ export function DeskNav({ items, current }: { items: { href: string; label: stri
             key={it.href}
             href={it.href}
             aria-current={on ? "page" : undefined}
-            className={`relative shrink-0 px-3 py-2 font-display text-[17px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+            className={`relative flex min-h-11 shrink-0 items-center px-2.5 py-2 font-display text-[15px] sm:px-3 sm:text-[17px] font-semibold tracking-[0.06em] uppercase transition-colors ${
               on ? "text-lamp" : "text-paper/70 hover:text-paper"
             }`}
           >
             {it.label}
             {it.badge ? (
-              <span className="ml-1.5 rounded-full bg-oxblood px-1.5 py-0.5 align-[2px] font-type text-[11px] text-paper">{it.badge}</span>
+              <span className="ml-1.5 rounded-full bg-oxblood px-1.5 py-0.5 align-[2px] font-type text-[12px] text-paper">{it.badge}</span>
             ) : null}
             {on && <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-lamp" />}
           </Link>
@@ -85,7 +85,7 @@ export function Chip({ tone, children }: { tone: "new" | "replied" | "deferred" 
     off: "bg-ink/10 text-ink/65",
   };
   return (
-    <span className={`inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 font-type text-[11px] tracking-[0.12em] uppercase ${styles[tone]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 font-type text-[12px] tracking-[0.12em] uppercase ${styles[tone]}`}>
       {children}
     </span>
   );

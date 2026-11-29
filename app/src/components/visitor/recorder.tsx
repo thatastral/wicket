@@ -99,7 +99,7 @@ export function RecorderBar({
       </div>
 
       {onWrite && !live && (
-        <button type="button" onClick={onWrite} className="ml-auto font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+        <button type="button" onClick={onWrite} className="ml-auto inline-flex min-h-11 items-center font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
           Rather write it?
         </button>
       )}

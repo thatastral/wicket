@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/big-shoulders-display/600";
 import "@fontsource/big-shoulders-display/800";
 import "@fontsource/libre-caslon-text/400";
@@ -8,6 +8,8 @@ import "./globals.css";
 
 const SITE = process.env.APP_URL || "https://wicket-b63id.sprites.app";
 const DESCRIPTION = "Visitors knock and make their case out loud. The Keeper asks one question, then decides who reaches you.";
+
+export const viewport: Viewport = { viewportFit: "cover", interactiveWidget: "resizes-content", themeColor: "#050605" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

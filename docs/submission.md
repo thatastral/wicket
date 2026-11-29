@@ -31,7 +31,7 @@ Wicket
 Wicket gives busy people a small door with a fussy old Keeper behind it. Visitors knock and plead their case out loud; the Keeper (an agent on a Fly.io Sprite) hears them, asks one pointed question, then stamps the worthy cases straight to your inbox and a pinned Telegram ping, and politely turns the rest away.
 
 **Which Sprites connector (or connectors) did you use?**
-Google Gemini, AssemblyAI, Supabase Database, AgentMail and ElevenLabs (5 Sprites connectors; no API keys live on the Sprite)
+Google Gemini, AssemblyAI, Supabase Database and AgentMail (4 Sprites connectors; no API keys live on the Sprite). The Keeper's voice lines were recorded once with ElevenLabs and ship as audio files, so visits cost no voice credits.
 
 **Link to your code**
 https://github.com/thatastral/wicket
@@ -43,7 +43,7 @@ https://wicket-b63id.sprites.app (try a door at https://wicket-b63id.sprites.app
 _(your post link)_
 
 **Is there anything else you'd like the judges to know?**
-Built for the Weird Uncle Award. The Keeper is a theatrical old gatekeeper with his own voice (ElevenLabs), office and rubber stamp, but the plumbing is real: voice is transcribed by AssemblyAI with a Gemini fallback, every case goes through a durable Postgres job queue with retries so nothing is dropped, owner replies and visitor replies flow in one email thread through the Keeper's AgentMail inbox, and addresses stay private until both sides have spoken. Launch film: [video link]
+Built for the Weird Uncle Award. The Keeper is a theatrical old gatekeeper with his own recorded voice, office and rubber stamp, but the plumbing is real: visitors' voices are transcribed by AssemblyAI with a Gemini fallback, the Keeper asks one question and requires a proof link, every visitor gets an email with his reasons (and what to improve on a "not today"), every case goes through a durable Postgres job queue with retries so nothing is dropped, owner replies and visitor replies flow in one email thread through the Keeper's AgentMail inbox, and addresses stay private until both sides have spoken. Launch film: [video link]
 
 ## Draft social post (tag @flydotio)
 
@@ -51,7 +51,7 @@ Built for the Weird Uncle Award. The Keeper is a theatrical old gatekeeper with 
 >
 > Wicket: visitors plead their case out loud to the Keeper, a fussy old agent living on a @flydotio Sprite. He asks one question, then decides who gets through, with an email and a pinned Telegram ping for the ones that matter.
 >
-> Built for #Hacksgiving with Sprites connectors for Gemini, AssemblyAI, Supabase, AgentMail and ElevenLabs.
+> Built for #Hacksgiving with Sprites connectors for Gemini, AssemblyAI, Supabase and AgentMail.
 >
 > Knock: https://wicket-b63id.sprites.app/w/demo
 
@@ -59,5 +59,5 @@ Built for the Weird Uncle Award. The Keeper is a theatrical old gatekeeper with 
 
 - **Demo door** (no account needed, scripted Keeper): https://wicket-b63id.sprites.app/w/demo
 - **Your own door:** https://wicket-b63id.sprites.app/office. Name your door, speak your rules, connect Telegram, then share `/w/<your-name>`.
-- **Live case:** knock on your own door from another browser or phone, speak a short case, and answer the Keeper's question. Within about a minute you get the email from "Wicket Keeper" and, if connected, a pinned Telegram message.
+- **Live case:** knock on your own door from another browser or phone, speak a short case, and answer the Keeper's question with a proof link. Within about a minute you get the email from "Wicket Keeper" and, if connected, a pinned Telegram message.
 - **Report** anything that breaks: the page, what you did, and what you saw.

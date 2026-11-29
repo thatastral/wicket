@@ -53,6 +53,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
   const [since, setSince] = useState(0);
   const [proof, setProof] = useState("");
   const patienceSaid = useRef(false);
+  const kb = useKeyboardInset();
 
   // The Keeper speaks one of his recorded lines; the subtitle appears the moment his voice does.
   // `text` lets a case-specific subtitle (his actual question) ride on a recorded line.
@@ -262,12 +263,15 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
       </header>
 
       {/* The paper slid across the desk */}
-      <div className="fixed inset-x-0 z-40 flex flex-col items-center gap-4 px-4" style={{ bottom: `calc(${BAR} + 18px)` }}>
+      <div
+        className="fixed inset-x-0 z-40 flex flex-col items-center gap-4 px-4"
+        style={{ bottom: `calc(max(${BAR}, env(safe-area-inset-bottom)) + 18px + ${kb}px)`, ["--kb" as string]: `${kb}px` }}
+      >
         {(stage === "reading" || stage === "deliberating" || stage === "sending") && (
           <KeeperThinking status={kase?.status ?? "received"} stage={stage} since={since} />
         )}
         {/* The Keeper's subtitle sits above the paper, never on it */}
-        <div className={`pointer-events-none min-h-[44px] w-full justify-center ${stage === "challenge" ? "hidden sm:flex" : "flex"}`} aria-live="polite">
+        <div className={`pointer-events-none min-h-[44px] w-full justify-center ${stage === "challenge" ? "hidden" : "flex"}`} aria-live="polite">
           <AnimatePresence mode="wait">
             {line && (
               <motion.p
@@ -285,7 +289,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
         </div>
         <AnimatePresence mode="wait">
           {stage === "slip" && (
-            <Paper id="slip" className="w-full max-w-[560px] px-8 pt-7 pb-6">
+            <Paper id="slip" className="max-h-[calc(100dvh-14vh-96px-var(--kb,0px))] w-full max-w-[560px] overflow-y-auto overscroll-contain px-6 pt-6 pb-5 sm:px-8 sm:pt-7 sm:pb-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -303,7 +307,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
               >
                 <PaperHeading kicker="Form W-1 · Visitor's slip">Sign the ledger</PaperHeading>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <PaperField id="name" name="name" label="Your name" autoComplete="name" autoFocus required defaultValue={visitor.name} />
+                  <PaperField id="name" name="name" label="Your name" autoComplete="name" required defaultValue={visitor.name} />
                   <PaperField
                     id="email"
                     name="email"
@@ -327,7 +331,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           )}
 
           {(stage === "speak" || stage === "sending") && (
-            <Paper id="speak" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16">
+            <Paper id="speak" ruled className="max-h-[calc(100dvh-14vh-96px-var(--kb,0px))] w-full max-w-[640px] overflow-y-auto overscroll-contain pt-5 pr-5 pb-5 pl-12 sm:pt-6 sm:pr-8 sm:pb-6 sm:pl-16">
               <PaperHeading kicker={`Case for ${recipient.name}`}>Make your case</PaperHeading>
               {writing ? (
                 <PaperArea
@@ -364,7 +368,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
               <FormError error={error} />
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-ink/15 pt-4">
                 {writing ? (
-                  <button type="button" onClick={() => setWriting(false)} className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+                  <button type="button" onClick={() => setWriting(false)} className="inline-flex min-h-11 items-center font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
                     Speak it instead
                   </button>
                 ) : (
@@ -402,9 +406,9 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           )}
 
           {stage === "challenge" && kase?.challengeQuestion && (
-            <Paper id="challenge" ruled className="max-h-[calc(100dvh-14vh-96px)] w-full max-w-[640px] overflow-y-auto overscroll-contain pt-5 pr-5 pb-5 pl-12 sm:pt-6 sm:pr-8 sm:pb-6 sm:pl-16" tilt={-0.3}>
+            <Paper id="challenge" ruled className="max-h-[calc(100dvh-14vh-96px-var(--kb,0px))] w-full max-w-[640px] overflow-y-auto overscroll-contain pt-5 pr-5 pb-5 pl-12 sm:pt-6 sm:pr-8 sm:pb-6 sm:pl-16" tilt={-0.3}>
               <p className="font-flourish text-[16px] leading-tight text-oxblood ">One question from the Keeper</p>
-              <h2 className="mt-2 font-flourish text-[17px] leading-snug text-ink sm:text-[clamp(20px,1.7vw,25px)]">“{kase.challengeQuestion}”</h2>
+              <h2 className="mt-2 font-serif text-[clamp(19px,1.7vw,24px)] leading-snug text-ink">“{kase.challengeQuestion}”</h2>
               <div className="mt-3">
                 {writing ? (
                   <PaperArea autoFocus rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your answer…" maxLength={3000} aria-label="Your answer, written" />
@@ -432,7 +436,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
               <FormError error={error} />
               <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-ink/15 pt-4">
                 {writing ? (
-                  <button type="button" onClick={() => setWriting(false)} className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+                  <button type="button" onClick={() => setWriting(false)} className="inline-flex min-h-11 items-center font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
                     Speak it instead
                   </button>
                 ) : (
@@ -444,7 +448,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           )}
 
           {stage === "needs_text" && (
-            <Paper id="needs-text" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16">
+            <Paper id="needs-text" ruled className="max-h-[calc(100dvh-14vh-96px-var(--kb,0px))] w-full max-w-[640px] overflow-y-auto overscroll-contain pt-5 pr-5 pb-5 pl-12 sm:pt-6 sm:pr-8 sm:pb-6 sm:pl-16">
               <PaperHeading kicker="The recording machine jammed">Write it down instead</PaperHeading>
               <PaperArea autoFocus rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="What you said, in a few sentences." aria-label="Your case, written" />
               <FormError error={error} />
@@ -484,8 +488,8 @@ function Verdict({ kase, recipient, visitorEmail, onRetry }: { kase: VisitorCase
   const surfaced = kase.status === "surfaced";
   const held = kase.status === "held";
   return (
-    <Paper id="verdict" className="max-h-[62vh] w-full max-w-[600px] overflow-y-auto px-7 pt-6 pb-5" tilt={-0.8}>
-      <div className="flex items-start justify-between gap-4">
+    <Paper id="verdict" className="max-h-[calc(100dvh-14vh-96px-var(--kb,0px))] w-full max-w-[600px] overflow-y-auto px-7 pt-6 pb-5" tilt={-0.8}>
+      <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
         <PaperHeading kicker={`Case file · ${recipient.name}`}>{surfaced ? "Access granted" : held ? "Filed, unread" : "Not today"}</PaperHeading>
         <StampMark tone={surfaced || held ? "oxblood" : "ink"} delay={0.05}>
           {surfaced ? "Surfaced" : held ? "Received" : "Not today"}
@@ -516,11 +520,11 @@ function Verdict({ kase, recipient, visitorEmail, onRetry }: { kase: VisitorCase
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-4">
         {!surfaced && !held ? <PaperButton onClick={onRetry}>Try again</PaperButton> : <span />}
-        <div className="flex gap-4">
-          <Link href="/" className="font-type text-[12px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          <Link href="/" className="inline-flex min-h-11 items-center font-type text-[13px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
             What is Wicket?
           </Link>
-          <Link href="/office" className="font-type text-[12px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+          <Link href="/office" className="inline-flex min-h-11 items-center font-type text-[13px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
             Get a door
           </Link>
         </div>
@@ -570,4 +574,21 @@ function TypeOn({ text }: { text: string }) {
       <span className="opacity-0">{text.slice(n)}</span>
     </>
   );
+}
+
+/** How much of the screen the on-screen keyboard covers, so the paper can sit above it. */
+function useKeyboardInset() {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const on = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    vv.addEventListener("resize", on);
+    vv.addEventListener("scroll", on);
+    return () => {
+      vv.removeEventListener("resize", on);
+      vv.removeEventListener("scroll", on);
+    };
+  }, []);
+  return inset;
 }

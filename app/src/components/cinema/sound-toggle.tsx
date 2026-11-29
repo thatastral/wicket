@@ -18,7 +18,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
       }}
       aria-pressed={on}
       aria-label={on ? "Turn sound off" : "Turn sound on"}
-      className={`group inline-flex items-center gap-2 font-type text-[13px] text-paper/75 transition-colors hover:text-paper ${className}`}
+      className={`group inline-flex min-h-11 items-center gap-2 font-type text-[13px] text-paper/75 transition-colors hover:text-paper ${className}`}
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" fillOpacity=".15" />

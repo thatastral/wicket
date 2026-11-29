@@ -180,7 +180,7 @@ function OpenOffice({ onDone }: { onDone: (o: Owner) => void }) {
           <PaperField id="title" name="title" label="Title (optional)" maxLength={120} placeholder="Founder, Halloway & Co." />
           <PaperField id="email" name="email" type="email" label="Your email" required hint="Where stamped cases and your office key are sent." />
           <label className="block">
-            <span className="font-type text-[11px] tracking-[0.2em] text-ink/70 uppercase">Your door&apos;s address</span>
+            <span className="font-type text-[12px] tracking-[0.2em] text-ink/70 uppercase">Your door&apos;s address</span>
             <span className="mt-1 flex items-baseline border-b border-ink/40 font-type text-[18px] focus-within:border-ink">
               <span className="text-ink/45">/w/</span>
               <input
@@ -349,7 +349,7 @@ function ChannelRows({ owner, sample }: { owner: Owner; onOwner?: (o: Owner) => 
       <Row title="Email" detail={ch.email.address} status={ch.email.ready ? <Chip tone="live">Connected</Chip> : <Chip tone="off">Not set up on the server</Chip>}>
         <p className="font-serif text-[13px] text-ink/70 ">Every stamped case, from Wicket Keeper, with a short summary and a button to the case.</p>
         <details className="mt-3 group">
-          <summary className="cursor-pointer font-type text-[13px] text-ink/80 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+          <summary className="flex min-h-11 cursor-pointer items-center font-type text-[13px] text-ink/80 underline decoration-ink/30 underline-offset-4 hover:text-ink">
             Make it stand out in Gmail
           </summary>
           <ol className="mt-2 list-decimal space-y-1 pl-5 font-serif text-[13px] leading-relaxed text-ink/75">
@@ -455,7 +455,7 @@ function Nameplate({ owner }: { owner: Owner }) {
       <WicketMark className="h-9 w-auto text-[#2b1d0d]" glow={false} />
       <div>
         <p className="font-display text-[28px] leading-none font-extrabold tracking-[0.04em] uppercase">{owner.displayName}</p>
-        {owner.title && <p className="mt-1 font-type text-[12px]">{owner.title}</p>}
+        {owner.title && <p className="mt-1 font-type text-[13px]">{owner.title}</p>}
       </div>
     </div>
   );
@@ -533,7 +533,7 @@ function Tray({ sample }: { sample: boolean }) {
                 if (!sample) setData(null);
                 setView(v.id);
               }}
-              className={`rounded-[2px] px-3 py-1.5 font-type text-[13px] transition-colors ${view === v.id ? "bg-paper text-ink" : "text-paper/65 hover:text-paper"}`}
+              className={`min-h-11 rounded-[2px] px-3 py-1.5 font-type text-[13px] transition-colors ${view === v.id ? "bg-paper text-ink" : "text-paper/65 hover:text-paper"}`}
             >
               {v.label} <span className="opacity-55 tabular-nums">{countFor(v.id)}</span>
             </button>
@@ -572,10 +572,10 @@ function Tray({ sample }: { sample: boolean }) {
                     )}
                     {s.urgency === "high" && s.status !== "declined" && <Chip tone="waiting">Time-sensitive</Chip>}
                   </div>
-                  <p className="font-type text-[12px] text-ink/65" suppressHydrationWarning>{timeAgo(s.createdAt)}</p>
+                  <p className="font-type text-[13px] text-ink/65" suppressHydrationWarning>{timeAgo(s.createdAt)}</p>
                 </div>
                 <p className="mt-2 font-serif text-[15px] leading-relaxed text-ink/80">{s.summary ?? "Still with the Keeper."}</p>
-                <p className="mt-3 font-type text-[12px] text-ink/50 group-hover:text-ink">Open the case file →</p>
+                <p className="mt-3 font-type text-[13px] text-ink/50 group-hover:text-ink">Open the case file →</p>
               </Link>
             </motion.li>
           ))}

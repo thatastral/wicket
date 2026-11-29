@@ -12,10 +12,10 @@ export default function NotFound() {
           There&apos;s no door by that name, or its owner has closed it for now. Check the link you were given.
         </p>
         <div className="mt-8 flex justify-center gap-6">
-          <Link href="/w/demo" className="font-display text-[20px] font-extrabold tracking-[0.04em] text-lamp uppercase underline underline-offset-[6px]">
+          <Link href="/w/demo" className="inline-flex min-h-11 items-center font-display text-[20px] font-extrabold tracking-[0.04em] text-lamp uppercase underline underline-offset-[6px]">
             Try the demo door
           </Link>
-          <Link href="/" className="font-display text-[20px] font-extrabold tracking-[0.04em] text-paper/70 uppercase underline decoration-paper/30 underline-offset-[6px] hover:text-paper">
+          <Link href="/" className="inline-flex min-h-11 items-center font-display text-[20px] font-extrabold tracking-[0.04em] text-paper/70 uppercase underline decoration-paper/30 underline-offset-[6px] hover:text-paper">
             Home
           </Link>
         </div>
