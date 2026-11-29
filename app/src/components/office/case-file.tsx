@@ -65,7 +65,7 @@ export function CaseFileView({ id }: { id: string }) {
   if (!kase)
     return (
       <DeskShell nav={back}>
-        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 ">Fetching the file…</p>
+        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 ">Loading the case…</p>
       </DeskShell>
     );
 
@@ -93,7 +93,7 @@ export function CaseFileView({ id }: { id: string }) {
                 {kase.verdict.missing.length > 0 && <p className="mt-3 font-type text-[12px] text-[#ff9b8a]">Missing: {kase.verdict.missing.join(", ")}</p>}
               </>
             ) : (
-              <p className="mt-2 font-serif text-[14px] text-paper/70 ">No ruling. It reached you unjudged.</p>
+              <p className="mt-2 font-serif text-[14px] text-paper/70 ">No ruling. It reached you without a review.</p>
             )}
             <p className="mt-4 border-t border-paper/10 pt-3 font-serif text-[12px] text-paper/65 ">An agent&apos;s judgement. Yours is the one that counts.</p>
           </div>
@@ -130,7 +130,7 @@ export function CaseFileView({ id }: { id: string }) {
               {notifiedBy.length > 0 && <Chip tone="live">Sent by {notifiedBy.join(", ")}</Chip>}
             </div>
           </div>
-          <StampMark tone={passed ? "oxblood" : "ink"}>{passed ? "Surfaced" : kase.status === "declined" ? "Not today" : "Received"}</StampMark>
+          <StampMark tone={passed ? "oxblood" : "ink"}>{passed ? "Granted" : kase.status === "declined" ? "Not today" : "Received"}</StampMark>
         </div>
 
         <section className="mt-7">

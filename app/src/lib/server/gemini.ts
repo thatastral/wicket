@@ -18,6 +18,8 @@ export async function generateJson<T>(opts: {
   user: string;
   schema: Record<string, unknown>;
   temperature?: number;
+  /** Use the quick model first (for light calls like picking a question); the main model backs it up. */
+  quick?: boolean;
 }): Promise<T> {
   const body = {
     systemInstruction: { parts: [{ text: opts.system }] },
@@ -28,7 +30,7 @@ export async function generateJson<T>(opts: {
       responseSchema: opts.schema,
     },
   };
-  return JSON.parse(await generate(body)) as T;
+  return JSON.parse(await generate(body, 60_000, opts.quick)) as T;
 }
 
 /** Plain text from Gemini, with optional inline media (used to transcribe audio). */
@@ -43,25 +45,26 @@ export async function generateText(opts: { system: string; parts: Part[]; temper
   );
 }
 
-async function generate(body: unknown, timeoutMs = 60_000): Promise<string> {
+async function generate(body: unknown, timeoutMs = 60_000, quick = false): Promise<string> {
   // Low thinking keeps each ruling to a few seconds; if a model rejects the setting, retry without it.
   const fast = (b: unknown) => {
     const o = b as { generationConfig?: Record<string, unknown> };
     return { ...o, generationConfig: { ...(o.generationConfig ?? {}), thinkingConfig: { thinkingLevel: "low" } } };
   };
   try {
-    return await generateOnce(fast(body), timeoutMs);
+    return await generateOnce(fast(body), timeoutMs, quick);
   } catch (err) {
-    if (err instanceof ConnectorError && err.status === 400 && /thinking/i.test(err.message)) return generateOnce(body, timeoutMs);
+    if (err instanceof ConnectorError && err.status === 400 && /thinking/i.test(err.message)) return generateOnce(body, timeoutMs, quick);
     throw err;
   }
 }
 
-async function generateOnce(body: unknown, timeoutMs: number): Promise<string> {
-  const models = [...new Set([MODEL(), FALLBACK()])];
+async function generateOnce(body: unknown, timeoutMs: number, quick = false): Promise<string> {
+  const models = [...new Set(quick ? [FALLBACK(), MODEL()] : [MODEL(), FALLBACK()])];
   let last: unknown;
   for (const model of models) {
     try {
+      const t0 = Date.now();
       const res = await connectorJson<GeminiResponse>("gemini", `/v1beta/models/${model}:generateContent`, {
         method: "POST",
         json: body,
@@ -73,6 +76,7 @@ async function generateOnce(body: unknown, timeoutMs: number): Promise<string> {
           `Gemini returned no content (${res.promptFeedback?.blockReason ?? res.candidates?.[0]?.finishReason ?? "unknown"})`,
         );
       }
+      console.log(`[wicket] gemini ${model} ${Date.now() - t0}ms`);
       return text;
     } catch (err) {
       last = err;

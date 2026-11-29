@@ -24,6 +24,12 @@ export const settle = [0.16, 1, 0.3, 1] as const;
 export function DoorExperience({ recipient, onEnter }: { recipient: Recipient; onEnter?: () => void }) {
   const { active, progress } = useProgress();
   const ready = !active && progress >= 100;
+  // Once the door is lit, quietly fetch the office behind it.
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.setTimeout(() => import("../shared").then((m) => m.preloadOffice()), 400);
+    return () => window.clearTimeout(id);
+  }, [ready]);
   const [phase, setPhase] = useState<DoorPhase>("intro");
   const [title, setTitle] = useState(false);
   const [hovering, setHovering] = useState(false);

@@ -104,6 +104,7 @@ const verdictSchema = {
 
 export async function firstReading(r: Recipient, s: Submission): Promise<FirstReading> {
   return generateJson<FirstReading>({
+    quick: true,
     system: `${PERSONA}
 ${SAFETY}
 

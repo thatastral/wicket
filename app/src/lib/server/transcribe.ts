@@ -77,12 +77,14 @@ async function assemblyai(audio: Buffer, timeoutMs = 90_000, names: string[] = [
 
   const deadline = Date.now() + timeoutMs;
   let t = created;
+  const t0 = Date.now();
   while (t.status === "queued" || t.status === "processing") {
     if (Date.now() > deadline) throw new TranscriptionError("transcription timed out", true);
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, 500));
     t = await connectorJson<Transcript>("assemblyai", `/v2/transcript/${created.id}`);
   }
   if (t.status === "error") throw new TranscriptionError(t.error ?? "transcription failed", true);
+  console.log(`[wicket] assemblyai ${Date.now() - t0}ms after upload`);
   const text = (t.text ?? "").trim();
   if (!text) throw new TranscriptionError("no speech detected", false);
   return text;

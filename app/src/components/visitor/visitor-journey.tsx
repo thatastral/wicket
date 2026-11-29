@@ -305,7 +305,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                   say("listen");
                 }}
               >
-                <PaperHeading kicker="Form W-1 · Visitor's slip">Sign the ledger</PaperHeading>
+                <PaperHeading kicker="Before you knock">Who are you?</PaperHeading>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <PaperField id="name" name="name" label="Your name" autoComplete="name" required defaultValue={visitor.name} />
                   <PaperField
@@ -324,7 +324,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                   <p className="max-w-[240px] font-serif text-[13px] leading-snug text-ink/70 ">
                     Next, you&apos;ll say your case out loud. A minute is plenty.
                   </p>
-                  <PaperButton type="submit">Take a seat</PaperButton>
+                  <PaperButton type="submit">Continue</PaperButton>
                 </div>
               </form>
             </Paper>
@@ -376,7 +376,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
                 )}
                 {(writing || rec.state === "done") && (
                   <PaperButton onClick={submitCase} disabled={stage === "sending"}>
-                    {stage === "sending" ? "Handing over…" : "Hand it over"}
+                    {stage === "sending" ? "Handing over…" : "Submit my case"}
                   </PaperButton>
                 )}
               </div>
@@ -449,11 +449,11 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
 
           {stage === "needs_text" && (
             <Paper id="needs-text" ruled className="max-h-[calc(100dvh-14vh-96px-var(--kb,0px))] w-full max-w-[640px] overflow-y-auto overscroll-contain pt-5 pr-5 pb-5 pl-12 sm:pt-6 sm:pr-8 sm:pb-6 sm:pl-16">
-              <PaperHeading kicker="The recording machine jammed">Write it down instead</PaperHeading>
+              <PaperHeading kicker="The recording machine jammed">Type it instead</PaperHeading>
               <PaperArea autoFocus rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="What you said, in a few sentences." aria-label="Your case, written" />
               <FormError error={error} />
               <div className="mt-4 flex justify-end border-t border-ink/15 pt-4">
-                <PaperButton onClick={submitWritten}>Hand it over</PaperButton>
+                <PaperButton onClick={submitWritten}>Submit my case</PaperButton>
               </div>
             </Paper>
           )}
@@ -492,7 +492,7 @@ function Verdict({ kase, recipient, visitorEmail, onRetry }: { kase: VisitorCase
       <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
         <PaperHeading kicker={`Case file · ${recipient.name}`}>{surfaced ? "Access granted" : held ? "Filed, unread" : "Not today"}</PaperHeading>
         <StampMark tone={surfaced || held ? "oxblood" : "ink"} delay={0.05}>
-          {surfaced ? "Surfaced" : held ? "Received" : "Not today"}
+          {surfaced ? "Granted" : held ? "Received" : "Not today"}
         </StampMark>
       </div>
       <p className="font-serif text-[16px] leading-relaxed text-ink/85">
@@ -525,7 +525,7 @@ function Verdict({ kase, recipient, visitorEmail, onRetry }: { kase: VisitorCase
             What is Wicket?
           </Link>
           <Link href="/office" className="inline-flex min-h-11 items-center font-type text-[13px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
-            Get a door
+            Get your own door
           </Link>
         </div>
       </div>

@@ -9,15 +9,15 @@ type Step = { label: string; until: number };
 // Rough timings from live cases, in seconds. They drive the bar between real status changes.
 const FIRST: Step[] = [
   { label: "Case received", until: 2 },
-  { label: "Writing down every word", until: 9 },
-  { label: "Reading it against the house rules", until: 20 },
-  { label: "Deciding what to ask, or how to rule", until: 26 },
+  { label: "Writing down every word", until: 6 },
+  { label: "Reading it against the house rules", until: 11 },
+  { label: "Deciding what to ask, or how to rule", until: 14 },
 ];
 const SECOND: Step[] = [
   { label: "Answer and proof received", until: 2 },
-  { label: "Writing down your answer", until: 10 },
-  { label: "Weighing it with your first plea", until: 24 },
-  { label: "Filing the ruling", until: 32 },
+  { label: "Writing down your answer", until: 7 },
+  { label: "Weighing it with your first plea", until: 15 },
+  { label: "Filing the ruling", until: 19 },
 ];
 
 /**

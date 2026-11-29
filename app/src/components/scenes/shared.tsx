@@ -80,3 +80,25 @@ export function usePuffTexture() {
     return t;
   }, []);
 }
+
+const OFFICE_MODELS = [
+  "vintage_cabinet_01",
+  "wooden_bookshelf_worn",
+  "drawer_cabinet",
+  "vintage_telephone_wall_clock",
+  "hanging_industrial_lamp",
+  "office_notepads",
+  "binder_notebook",
+  "vintage_stapler",
+  "cigarette_pack",
+  "vintage_lighter",
+  "vintage_pocket_watch",
+];
+const OFFICE_TEX = ["desk", "floor", "plaster"];
+
+/** Start fetching the Keeper's office while the visitor is still at the door, so it's ready when they step in. */
+export function preloadOffice() {
+  for (const a of OFFICE_MODELS) useGLTF.preload(`${PH}/models/${a}/${a}.gltf`);
+  for (const t of OFFICE_TEX) useTexture.preload([`${PH}/tex/${t}_diff.jpg`, `${PH}/tex/${t}_nor.jpg`, `${PH}/tex/${t}_rough.jpg`]);
+  void import("./office/office-scene");
+}

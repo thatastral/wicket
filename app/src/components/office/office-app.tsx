@@ -62,7 +62,7 @@ export function OfficeApp() {
   if (owner === undefined)
     return (
       <DeskShell>
-        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 ">Unlocking the office…</p>
+        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 ">Opening your office…</p>
       </DeskShell>
     );
 
@@ -76,9 +76,9 @@ export function OfficeApp() {
         <DeskNav
           current={q(tab)}
           items={[
-            { href: q("tray"), label: "Inbox tray" },
+            { href: q("tray"), label: "Inbox" },
             { href: q("rules"), label: "House rules" },
-            { href: q("channels"), label: "Send word" },
+            { href: q("channels"), label: "Alerts" },
             { href: q("door"), label: "Your door" },
           ]}
         />
@@ -96,7 +96,7 @@ export function OfficeApp() {
 // ---------------------------------------------------------------------------------------
 // Setup: four steps, each one sheet of paper
 
-const STEPS = ["Your office", "House rules", "Send word", "Open the door"] as const;
+const STEPS = ["Your office", "House rules", "Alerts", "Open the door"] as const;
 
 function Setup({ owner, onOwner, sample }: { owner: Owner | null; onOwner: (o: Owner) => void; sample: boolean }) {
   const derived = !owner ? 0 : !owner.criteriaApproved ? 1 : 2;
@@ -343,7 +343,7 @@ function useChannels(sample: boolean, owner: Owner) {
 
 function ChannelRows({ owner, sample }: { owner: Owner; onOwner?: (o: Owner) => void; sample: boolean }) {
   const { ch } = useChannels(sample, owner);
-  if (!ch) return <p className="font-type text-[13px] text-ink/50">Checking the wires…</p>;
+  if (!ch) return <p className="font-type text-[13px] text-ink/50">Checking connections…</p>;
   return (
     <ul className="divide-y divide-ink/15">
       <Row title="Email" detail={ch.email.address} status={ch.email.ready ? <Chip tone="live">Connected</Chip> : <Chip tone="off">Not set up on the server</Chip>}>
@@ -400,7 +400,7 @@ function Row({ title, detail, status, children }: { title: string; detail: strin
 function ChannelsStep({ owner, onOwner, sample, onDone }: { owner: Owner; onOwner: (o: Owner) => void; sample: boolean; onDone: () => void }) {
   return (
     <Paper id="channels" className="px-9 pt-8 pb-7" tilt={-0.3}>
-      <PaperHeading kicker="Step three">Where should the Keeper send word?</PaperHeading>
+      <PaperHeading kicker="Step three">Where should the Keeper alert you?</PaperHeading>
       <ChannelRows owner={owner} onOwner={onOwner} sample={sample} />
       <div className="mt-6 flex items-center justify-between gap-4 border-t border-ink/15 pt-4">
         <p className="max-w-sm font-serif text-[13px] text-ink/70 ">You can change these any time from your office.</p>
@@ -465,10 +465,10 @@ function Nameplate({ owner }: { owner: Owner }) {
 // The inbox tray
 
 const VIEWS = [
-  { id: "pile", label: "The pile", hint: "Stamped for you" },
+  { id: "pile", label: "For you", hint: "Granted by the Keeper" },
   { id: "turned-away", label: "Turned away", hint: "Kept on file" },
-  { id: "in-progress", label: "At the door", hint: "Still with the Keeper" },
-  { id: "all", label: "Everything", hint: "" },
+  { id: "in-progress", label: "In progress", hint: "Still with the Keeper" },
+  { id: "all", label: "All", hint: "" },
 ] as const;
 
 function Tray({ sample }: { sample: boolean }) {
@@ -542,7 +542,7 @@ function Tray({ sample }: { sample: boolean }) {
       </div>
 
       {error && <p className="font-serif text-[15px] text-[#ff9b8a] ">{error}</p>}
-      {!data && !error && <p className="font-type text-[12px] tracking-[0.2em] text-paper/65 uppercase">Sorting the tray…</p>}
+      {!data && !error && <p className="font-type text-[12px] tracking-[0.2em] text-paper/65 uppercase">Loading your inbox…</p>}
       {data && data.submissions.length === 0 && (
         <div className="mt-10 max-w-md">
           <p className="font-display text-[26px] font-extrabold uppercase">Nothing here yet</p>
@@ -566,7 +566,7 @@ function Tray({ sample }: { sample: boolean }) {
                     {s.status === "declined" ? (
                       <Chip tone="declined">Didn&apos;t pass</Chip>
                     ) : s.status === "failed" ? (
-                      <Chip tone="held">Unjudged</Chip>
+                      <Chip tone="held">Not reviewed</Chip>
                     ) : (
                       <Chip tone={s.recipientStatus}>{s.recipientStatus === "new" ? "New" : s.recipientStatus}</Chip>
                     )}
@@ -695,7 +695,7 @@ function ChannelsPanel({ owner, onOwner, sample }: { owner: Owner; onOwner: (o: 
   return (
     <div>
       <div className="mb-5">
-        <p className="font-flourish text-[17px] leading-tight text-paper/75 ">Send word</p>
+        <p className="font-flourish text-[17px] leading-tight text-paper/75 ">Alerts</p>
         <h1 className="font-display text-[44px] leading-none font-extrabold uppercase">How you hear about it</h1>
       </div>
       <Paper className="px-8 py-6" tilt={0}>
