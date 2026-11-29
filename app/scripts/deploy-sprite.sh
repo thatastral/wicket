@@ -24,7 +24,7 @@ echo "→ uploading to sprite $SPRITE"
 "$SP" exec -s "$SPRITE" --stdin -- bash -c "umask 077 && cat > $APP_DIR/.env.production" < .env.sprite
 
 echo "→ installing and building on the sprite"
-run "cd $APP_DIR && npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build"
+run "cd $APP_DIR && rm -rf .next && npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build"
 
 echo "→ (re)starting the service on port 8080"
 run "if sprite-env services get wicket >/dev/null 2>&1; then sprite-env services restart wicket; else sprite-env services create wicket --cmd $APP_DIR/scripts/start-sprite.sh --http-port 8080 --duration 15s; fi"
