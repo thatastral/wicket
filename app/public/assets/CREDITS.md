@@ -10,7 +10,7 @@
 - The Keeper portrait (`keeper.png`): a frame rendered from Wicket's own 3D office scene.
 
 ## Launch film (`video/`)
-- Music (Pixabay Content License, free, no attribution required): "Rainy City Jazz Noir (Documentary Drama)" by KonstantinPazuzuStudio; "Mysterious Investigator" by Rockot.
+- Music (Pixabay Content License, free, no attribution required): "The Triple Move (Adventure Spy Jazz)" by 9JackJack8, https://pixabay.com/music/modern-jazz-the-triple-move-adventure-spy-jazz-409674/ (used in wicket-launch-c.mp4). Earlier cuts used "Rainy City Jazz Noir (Documentary Drama)" by KonstantinPazuzuStudio and "Mysterious Investigator" by Rockot.
 - Stock footage (Pixabay Content License): street crosswalk (#173333), subway crowd (#6398), hand with phone (#168343).
 - Narration: the Keeper's ElevenLabs voice. Screens: our own Gmail and Telegram captures of the live app.
 - App icons in the notification stack (WhatsApp, X, Gmail, Instagram, LinkedIn, Slack) are drawn approximations used only to show where messages come from; the marks belong to their owners.

@@ -28,7 +28,12 @@ def run(cmd):
 # drift = how far the camera travels across the frame (fraction of width/height) during the shot.
 STOCK, SCENE, CARD = "stock", "scene", "card"
 SCREEN = "screen"
-SCREENC = "screenc"   # a pre-composed 3840x2160 still of a C2 product screen
+SCREENC = "screenc"
+FLOWC = "flowc"       # the real demo flow, screen-recorded (tools/capture-flow.cjs), in a rounded panel
+FLOW_REC = CACHE / "flow" / "flow.webm"
+# shot index -> (source in, speed, panel geometry). 6: the typed plea + submit; 8: his question
+# appears + the answer typed; 11: the ruling card pops on the beat at film 27.6 (source 65.9).
+FLOWSHOT = {6: (33.0, 2.0, "a"), 8: (41.2, 2.0, "b"), 11: (65.6, 1.0, "a")}   # a pre-composed 3840x2160 still of a C2 product screen
 # transition_in types: fade · hblur (motion smear) · fadewhite (door light) · smoothleft (swipe) · fadeblack
 SHOTS = [
     (0.0, 2.9, IN/"stock/crosswalk.mp4", 3.0, STOCK, 1.06, 1.20, 0, -0.04, 0.00, "fade"),
@@ -37,12 +42,12 @@ SHOTS = [
     (7.4, 8.4, "black", 0, SCENE, 1, 1, 0.034, 0, 0, "fade"),                                 # the one hard cut
     (7.8, 12.9, IN/"footage/door.webm", 8.5, SCENE, 1.04, 1.22, 0.6, 0.00, -0.02, "fade"),
     (12.6, 15.9, IN/"footage/door.webm", 14.6, SCENE, 1.14, 1.26, 0.3, 0.01, 0.0, "fade"),
-    (15.5, 18.1, GFX/"scr-door.png", 0, SCREENC, 1.06, 1.14, 0.4, 0.03, 0.0, "fadewhite"),
+    (15.5, 18.1, FLOW_REC, 6, FLOWC, 1.0, 1.05, 0.4, 0.0, 0.0, "fadewhite"),
     (17.8, 20.4, IN/"footage/office.webm", 13.0, SCENE, 1.06, 1.16, 0.3, -0.03, 0.0, "fade"),
-    (20.1, 24.1, GFX/"scr-challenge.png", 0, SCREENC, 1.06, 1.14, 0.3, 0.0, -0.02, "fade"),
+    (20.1, 24.1, FLOW_REC, 8, FLOWC, 1.0, 1.05, 0.3, 0.0, 0.0, "fade"),
     (23.8, 25.9, IN/"footage/office.webm", 22.5, SCENE, 1.06, 1.18, 0.3, 0.04, 0.0, "fade"),
     (25.7, 27.6, IN/"footage/office.webm", 24.9, SCENE, 1.16, 1.06, 0.2, 0.0, 0.0, "fade"),
-    (27.3, 29.4, GFX/"scr-verdict.png", 0, SCREENC, 1.12, 1.02, 0.3, -0.02, 0.0, "fadewhite"),   # the peak
+    (27.3, 29.4, FLOW_REC, 11, FLOWC, 1.0, 1.05, 0.3, 0.0, 0.0, "fadewhite"),   # the peak
     # the real interfaces: open wide so you know where you are, then travel into what matters
     (29.0, 32.7, IN/"footage/gmail-full.png", 0, SCREEN, 1.02, 1.45, 0.5, -0.06, -0.13, "smoothleft"),
     (32.2, 35.9, IN/"footage/telegram-full.png", 0, SCREEN, 1.02, 1.40, 0.5, 0.0, -0.13, "smoothleft"),
@@ -121,6 +126,20 @@ def render_shot(i, shot):
               f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x0d0c0f,{cam},format=yuv420p[v]")
         run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", src, "-filter_complex", vf, "-map", "[v]",
              "-t", str(d), "-r", str(FPS), "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", out])
+        return out
+    if grade == FLOWC:
+        fin, sp, g = FLOWSHOT[sin]
+        cx, w = {"a": (960, 1216), "b": (710, 1120)}[g]
+        hh = round(w * 9 / 16); x0, y0 = cx - w // 2, 500 - hh // 2
+        fc = (f"[0:v]setpts=(PTS-STARTPTS)/{sp},fps={FPS},scale={W}:{H},split[a][b];"
+              f"[b]scale=480:270,gblur=sigma=10,scale={W}:{H},eq=brightness=-0.24:saturation=0.85,format=rgba[bg];"
+              f"[a]scale={w}:{hh}:flags=lanczos,pad={W}:{H}:{x0}:{y0}:color=black,format=rgba[pn];[3:v]format=gray[m];"
+              f"[pn][m]alphamerge[pm];[1:v]format=rgba[sh];[2:v]format=rgba[rg];"
+              f"[bg][sh]overlay[b1];[b1][pm]overlay[b2];[b2][rg]overlay,format=rgb24,{cam},format=yuv420p[v]")
+        run(["ffmpeg", "-y", "-v", "error", "-ss", str(fin), "-t", str(round(d * sp + 0.2, 2)), "-i", src,
+             "-loop", "1", "-i", GFX / f"frame-{g}-shade.png", "-loop", "1", "-i", GFX / f"frame-{g}-ring.png",
+             "-loop", "1", "-i", GFX / f"frame-{g}-mask.png", "-filter_complex", fc, "-map", "[v]",
+             "-t", str(d), "-r", str(FPS), "-an", "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", out])
         return out
     if grade == SCREENC:
         run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", src, "-vf", f"format=rgb24,{cam},format=yuv420p",
@@ -247,27 +266,33 @@ CUES = [
     ("alley-city.mp3", 0.0, -16, 7.4, ""),                       # distant city under the opening
     ("bell.mp3", 1.2, -12, None, CHIME), ("bell.mp3", 1.75, -12, None, CHIME), ("bell.mp3", 2.3, -11, None, CHIME),
     ("bell.mp3", 2.85, -11, None, CHIME), ("bell.mp3", 3.4, -10, None, CHIME),
-    ("stamp.mp3", 6.25, -1, None, BOOM),                         # NOISE. lands as a low hit
+    ("stamp.mp3", 6.25, -4, None, ""),                           # NOISE. lands on a plain stamp
     ("alley-rain.mp3", 7.8, -13, 8.0, ""), ("neon-buzz.mp3", 8.0, -22, 7.6, ""),
     ("knock.mp3", 12.88, -2, None, ""), ("door-open.mp3", 13.72, -6, None, ""),
-    ("paper.mp3", 15.55, -9, None, ""), ("office-room.mp3", 15.5, -20, 13.0, ""),
+    ("office-room.mp3", 15.5, -20, 13.0, ""),                    # (paper swish on the cut removed)
     ("bell.mp3", 20.55, -8, None, ""), ("paper.mp3", 23.9, -10, None, ""),
-    ("stamp.mp3", 25.98, -1, None, ""), ("stamp.mp3", 25.98, 0, None, BOOM), ("knock.mp3", 27.3, -3, None, BOOM),   # the ruling has weight
-    ("drawer.mp3", 27.45, -9, None, ""),
+    ("stamp.mp3", 25.98, -1, None, ""),                           # the ruling: the real stamp only
     ("pen.mp3", 29.1, -14, None, ""), ("bell.mp3", 32.25, -10, None, ""),
-    ("lamp-click.mp3", 38.55, -5, None, ""), ("knock.mp3", 38.6, -4, None, BOOM),  # the wordmark arrives
+    ("lamp-click.mp3", 38.55, -5, None, ""), ("knock.mp3", 38.6, -4, None, ""),    # the wordmark arrives
 ]
-MUSIC = {"rainy": (IN / "music/rainy-city-jazz-noir.mp3", 0.0, -19),
-         "investigator": (IN / "music/mysterious-investigator.mp3", 0.0, -18)}
+# "The Triple Move (Adventure Spy Jazz)" by 9JackJack8, Pixabay Content License. 120 BPM, beats on x.49/x.99.
+# Two pieces, both on the same beat phase (film beats at 0.1 + k*0.5): the hook from the top of the track,
+# then a splice inside the hard-cut breath (7.6) into the run that ends on the track's final hit (75.49 -> film 38.6).
+MUSIC_FILE = IN / "music/the-triple-move-9jackjack8.mp3"
+MUSIC_A, MUSIC_SPLICE, MUSIC_B, MUSIC_DB = 2.39, 7.6, 75.49 - 38.6 + 7.6, -15
 
-def mix(name):
-    path, music_in, music_db = MUSIC[name]
-    inputs, fc, labels = ["-ss", str(music_in), "-t", str(DUR), "-i", path], [], []
-    # steady music bed; one deliberate breath at the hard cut, then back up for the door
-    fc.append(f"[0:a]aresample=48000,volume={music_db}dB,"
-              f"volume='if(between(t,7.35,8.6),0.35,1)*(1+0.55*max(0,min(1,(t-22.5)/3.5))*max(0,min(1,(29.5-t)/1.5)))':eval=frame,afade=t=in:st=0:d=0.8,afade=t=out:st={DUR - 3.0}:d=3.0[mus]")
+def mix(name="c"):
+    inputs = ["-i", MUSIC_FILE, "-i", MUSIC_FILE]
+    fc, labels = [], []
+    xf = 0.06
+    # duck lightly under each Keeper line only
+    duck = "*".join(f"(1-0.42*max(0,min(1,min((t-{t - 0.15:.2f})/0.15,({t + (b - a):.2f}+0.1-t)/0.25))))" for a, b, t in PHRASES)
+    fc.append(f"[0:a]atrim={MUSIC_A}:{MUSIC_A + MUSIC_SPLICE + xf},asetpts=PTS-STARTPTS,aresample=48000[ma];"
+              f"[1:a]atrim={MUSIC_B}:{MUSIC_B + DUR - MUSIC_SPLICE},asetpts=PTS-STARTPTS,aresample=48000[mb];"
+              f"[ma][mb]acrossfade=d={xf}:c1=tri:c2=tri,atrim=0:{DUR},volume={MUSIC_DB}dB,"
+              f"volume='if(between(t,7.35,8.6),0.4,1)*{duck}':eval=frame,afade=t=in:st=0:d=0.3,afade=t=out:st={DUR - 2.0}:d=2.0[mus]")
     labels.append("[mus]")
-    idx = 1
+    idx = 2
     for a, b, t in PHRASES:
         inputs += ["-i", VO]
         fc.append(f"[{idx}:a]atrim={a}:{b},asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.02,"
@@ -282,7 +307,7 @@ def mix(name):
         labels.append(f"[s{idx}]"); idx += 1
     fc.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0,"
               f"atrim=0:{DUR},loudnorm=I=-15:TP=-1.5:LRA=11[a]")
-    out = CACHE / f"mix-{name}.wav"
+    out = CACHE / "mix-c.wav"
     run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "[a]", "-ar", "48000", out])
     return out
 
@@ -298,7 +323,7 @@ def main():
         final = finish(assemble(files))
     else:
         final = CACHE / "picture-final.mp4"
-    wav = mix("rainy")
+    wav = mix()
     out = OUT / "wicket-launch-c.mp4"
     run(["ffmpeg", "-y", "-v", "error", "-i", final, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
          "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", out])

@@ -11,8 +11,8 @@ r osd-s1-2 "osd|s1|-0:00:02"; r osd-s1-1 "osd|s1|-0:00:01"; r osd-s1-0 "osd|s1|-
 r osd-s2-2 "osd|s2|0:00:02"; r osd-s2-3 "osd|s2|0:00:03"; r osd-s2-4 "osd|s2|0:00:04"
 r osd-s3-4 "osd|s3|0:00:04"; r osd-s3-5 "osd|s3|0:00:05"; r osd-s3-6 "osd|s3|0:00:06"
 r osd-fl-6 "osd|flood|0:00:06"; r osd-fl-7 "osd|flood|0:00:07"
-r sub01 "vsub|every day, the whole world knocks on your door."
-r sub02 "vsub|most of it… is noise."
+r sub01 "sub|every day, the whole world knocks on your door."
+r sub02 "sub|most of it… is noise."
 r word-noise "bloom|NOISE."
 # Direction C
 r sub03 "sub|so we built you a smaller door."
@@ -33,3 +33,6 @@ r tech "tech"; r logo "logo"; r tag "tag"; r built "built"
 r scr-door "screen|C2-door.jpg|960" 1920,1080 2
 r scr-challenge "screen|C2-challenge.jpg|656" 1920,1080 2
 r scr-verdict "screen|C2-verdict.jpg|960" 1920,1080 2
+# frames for the real screen recording (cx|cy|w)
+for g in "960|500|1216|a" "710|500|1120|b"; do IFS='|' read -r cx cy w n <<<"$g"
+  for part in shade ring mask; do r "frame-$n-$part" "frame|$cx|$cy|$w|$part"; done; done
