@@ -1,0 +1,185 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
+    /* primary: Vice magenta, with a sunset run into orange */
+    --p: #ff3d86; --p2: #ff9b3d; --p3: #7b3cff;
+    --sun: linear-gradient(100deg, var(--p3) 0%, var(--p) 45%, var(--p2) 100%);
+    --text: #fff; --dim: rgba(255, 255, 255, 0.7); --faint: rgba(255, 255, 255, 0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; background: #0b0710; color: var(--text); -webkit-font-smoothing: antialiased; font-family: Archivo, sans-serif; }
+  .screen { display: none; position: relative; width: 1440px; height: 900px; overflow: hidden; }
+  .screen.on { display: block; }
+  .ico { width: 22px; height: 22px; display: block; }
+  .bg { position: absolute; inset: 0; background-size: 108% auto; background-position: center; filter: contrast(1.08) saturate(1.1); }
+  /* sunset grade: the scene keeps its light, the colour turns Vice */
+  .grade { position: absolute; inset: 0; background: linear-gradient(180deg, #3a1a6e 0%, #ff3d86 55%, #ff9b3d 100%); mix-blend-mode: color; opacity: 0.42; }
+  .glow { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 7, 16, 0.75), transparent 22%, transparent 55%, rgba(11, 7, 16, 0.92)); }
+  .title { font-family: Archivo; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.84; letter-spacing: -0.005em; }
+  .cap { font-stretch: 85%; font-weight: 700; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; }
+  .num { font-family: "JetBrains Mono"; font-variant-numeric: tabular-nums; }
+  .mark { position: absolute; left: var(--s8); top: 40px; font-stretch: 62%; font-weight: 900; font-size: 34px; letter-spacing: 0.01em; z-index: 6; }
+  .mark span { background: var(--sun); -webkit-background-clip: text; color: transparent; }
+  .clock { position: absolute; right: var(--s8); top: 40px; text-align: right; z-index: 6; }
+  .clock b { display: block; font-stretch: 75%; font-weight: 800; font-size: 30px; letter-spacing: 0.02em; }
+  .clock .cap { color: var(--dim); font-size: 12px; }
+
+  /* GTA help box (top-left) */
+  .help { position: absolute; left: var(--s8); top: 104px; width: 400px; padding: 14px 18px; background: rgba(0, 0, 0, 0.78); border-radius: 4px; font-size: 17px; line-height: 25px; z-index: 6; }
+  .help .k { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 0 6px; margin: 0 2px; border-radius: 4px; background: #fff; color: #000; font-family: "JetBrains Mono"; font-size: 12px; font-weight: 500; vertical-align: 1px; }
+  .help em { font-style: normal; color: #ff7fb0; font-weight: 700; }
+  .help strong { color: #7fd4ff; font-weight: 700; }
+
+  /* Buttons: sunset pill + glass pill, with key caps */
+  .btn { height: 58px; padding: 0 var(--s4); display: inline-flex; align-items: center; gap: 14px; border-radius: 999px; border: 0; color: #fff;
+    font-family: Archivo; font-stretch: 75%; font-weight: 800; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .btn-p { background: var(--sun); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px -8px rgba(255, 61, 134, 0.65); }
+  .btn-g { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+  .kc { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 8px; border-radius: 6px; background: #fff; color: #110a16; font-family: "JetBrains Mono"; font-size: 12px; font-weight: 500; }
+
+  /* The in-game phone */
+  .phone { position: absolute; width: 316px; height: 640px; border-radius: 44px; padding: 12px; z-index: 5;
+    background: linear-gradient(145deg, #2c2433, #0e0a12); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14), inset 0 0 0 7px #0a070d, 0 40px 80px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+  .screen-in { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: #120d18; }
+  .status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 13px; font-weight: 700; }
+  .island { position: absolute; left: 50%; top: 10px; width: 96px; height: 26px; margin-left: -48px; border-radius: 14px; background: #000; }
+  .app-h { padding: 8px 20px 18px; background: var(--sun); }
+  .app-h .cap { color: rgba(255, 255, 255, 0.85); font-size: 11px; }
+  .app-h b { display: block; margin-top: 4px; font-stretch: 70%; font-weight: 900; font-size: 30px; text-transform: uppercase; line-height: 1; }
+
+  /* ---------- DOOR ---------- */
+  #door .bg { background-image: url(door.png); }
+  #door .who { position: absolute; left: var(--s8); bottom: 152px; z-index: 5; }
+  #door .who .cap { color: #ffd0e2; display: flex; align-items: center; gap: 12px; }
+  #door .who .cap::before { content: ""; width: 32px; height: 4px; background: var(--sun); border-radius: 2px; }
+  #door h1 { margin-top: 14px; font-size: 168px; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+  #door h1 span { display: block; }
+  #door .stripe { position: absolute; left: 0; bottom: 230px; width: 600px; height: 132px; background: linear-gradient(100deg, #ff3d86 0%, #ff9b3d 100%); opacity: 0.92; z-index: 4; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
+  #door .actions { position: absolute; left: var(--s8); bottom: var(--s8); display: flex; gap: var(--s2); z-index: 5; }
+  #door .phone { right: 112px; top: 150px; transform: rotate(4deg); }
+  #door .rule { display: flex; gap: 14px; align-items: center; padding: 14px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-size: 15px; line-height: 20px; }
+  #door .rule .tile { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+  #door .rule small { display: block; color: var(--faint); font-size: 12px; margin-top: 2px; }
+  #door .knock { position: absolute; left: 702px; top: 537px; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(255, 61, 134, 0.35), 0 0 30px rgba(255, 61, 134, 0.6); z-index: 5; }
+  #door .knock::after { content: "SPACE"; position: absolute; left: 50%; top: 88px; transform: translateX(-50%); background: #fff; color: #110a16; font-family: "JetBrains Mono"; font-size: 12px; padding: 4px 8px; border-radius: 5px; }
+
+  /* ---------- QUESTION ---------- */
+  #challenge .bg { background-image: url(office.png); background-position: 40% 30%; }
+  #challenge .phone { right: 112px; top: 112px; }
+  #challenge .chat-h { display: flex; gap: 12px; align-items: center; padding: 10px 18px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  #challenge .ava { width: 44px; height: 44px; border-radius: 50%; background: url(office.png) no-repeat; background-size: 520px auto; background-position: -238px -42px; box-shadow: 0 0 0 2px var(--p); }
+  #challenge .chat-h b { display: block; font-size: 16px; font-weight: 800; }
+  #challenge .chat-h small { color: #8cf0b0; font-size: 12px; font-weight: 600; }
+  #challenge .msgs { padding: 18px 14px; display: grid; gap: 10px; }
+  #challenge .bub { max-width: 240px; padding: 12px 14px; border-radius: 20px 20px 20px 6px; background: #2a2131; font-size: 15px; line-height: 21px; }
+  #challenge .bub.me { justify-self: end; border-radius: 20px 20px 6px 20px; background: var(--sun); }
+  #challenge .bub small { display: block; margin-top: 6px; font-size: 11px; color: var(--faint); }
+  #challenge .compose { position: absolute; left: 12px; right: 12px; bottom: 14px; display: grid; gap: 10px; }
+  #challenge .proof { padding: 10px 14px; border-radius: 16px; background: #1d1623; box-shadow: inset 0 0 0 1.5px var(--p); }
+  #challenge .proof .cap { display: flex; justify-content: space-between; color: #ffb3cf; font-size: 10px; }
+  #challenge .proof .cap span { background: var(--p); color: #fff; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.12em; }
+  #challenge .proof div { margin-top: 6px; display: flex; gap: 8px; align-items: center; font-size: 15px; }
+  #challenge .rec { display: flex; align-items: center; gap: 10px; }
+  #challenge .rec .holdbar { flex: 1; height: 52px; border-radius: 26px; background: #1d1623; display: flex; align-items: center; padding: 0 18px; font-size: 14px; color: var(--dim); gap: 10px; }
+  #challenge .rec .mic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); box-shadow: 0 8px 20px -6px rgba(255, 61, 134, 0.7); }
+  #challenge .sub { position: absolute; left: 0; right: 520px; bottom: 120px; text-align: center; z-index: 5; padding: 0 var(--s8); font-size: 26px; line-height: 36px; font-weight: 600; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px #000; }
+  #challenge .sub b { color: #ff7fb0; }
+  #challenge .prog { position: absolute; left: var(--s8); bottom: var(--s8); display: flex; gap: 10px; align-items: center; z-index: 5; color: var(--dim); }
+  #challenge .prog i { width: 56px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); }
+  #challenge .prog i.on { background: var(--sun); }
+
+  /* ---------- RULING ---------- */
+  #verdict .bg { background-image: url(office.png); background-position: 50% 30%; filter: blur(4px) brightness(0.6) saturate(1.2); transform: scale(1.04); }
+  #verdict .band { position: absolute; left: 0; right: 0; top: 196px; height: 508px; background: linear-gradient(180deg, transparent, rgba(8, 5, 11, 0.86) 14%, rgba(8, 5, 11, 0.86) 86%, transparent); z-index: 4; }
+  #verdict .head { position: absolute; left: 0; right: 0; top: 236px; text-align: center; z-index: 5; }
+  #verdict .head .cap { color: #ff9ec2; font-size: 15px; letter-spacing: 0.32em; }
+  #verdict h2 { margin-top: 10px; font-size: 132px; color: #fff; text-shadow: 0 0 40px rgba(255, 61, 134, 0.55); }
+  #verdict .line { margin: 18px auto 0; width: 520px; height: 4px; border-radius: 2px; background: var(--sun); }
+  #verdict .stats { position: absolute; left: 50%; top: 472px; width: 560px; margin-left: -280px; z-index: 5; display: grid; gap: 4px; }
+  #verdict .stat { display: flex; align-items: center; gap: 14px; height: 44px; font-size: 18px; font-weight: 600; }
+  #verdict .stat .ico { color: #ffb3cf; }
+  #verdict .stat .lead { flex: 1; height: 1px; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.3) 50%, transparent 50%); background-size: 8px 1px; }
+  #verdict .stat .v { font-stretch: 75%; font-weight: 800; font-size: 22px; }
+  #verdict .stars { display: flex; gap: 4px; color: #ffcf5a; }
+  #verdict .stars .ico { color: #ffcf5a; width: 22px; height: 22px; }
+  #verdict .stars .ico.off { color: rgba(255, 255, 255, 0.2); }
+  #verdict .note { position: absolute; left: 0; right: 0; top: 728px; text-align: center; font-size: 18px; color: var(--dim); z-index: 5; }
+  #verdict .note b { color: #fff; }
+  #verdict .prompts { position: absolute; right: var(--s8); bottom: 48px; display: flex; gap: var(--s3); z-index: 5; font-stretch: 85%; font-weight: 700; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+  #verdict .prompts span { display: flex; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+
+<section class="screen" id="door">
+  <div class="bg"></div><div class="grade"></div><div class="glow"></div>
+  <div class="mark">W<span>I</span>CKET</div>
+  <div class="clock"><b>11:47 PM</b><span class="cap">Rain · Old Town</span></div>
+  <div class="help">Press <span class="k">SPACE</span> to <em>knock</em>. Plead your case out loud; the Keeper asks <strong>one question</strong>.</div>
+  <div class="knock"></div>
+  <div class="stripe"></div>
+  <div class="who">
+    <div class="cap">Founder · Lumen Archive</div>
+    <h1 class="title"><span>Ada</span><span>Mensah</span></h1>
+  </div>
+  <div class="actions">
+    <button class="btn btn-p"><svg class="ico"><use href="#i-door-ring-handle"/></svg>Knock <span class="kc">SPACE</span></button>
+    <button class="btn btn-g">How it works</button>
+  </div>
+  <div class="phone"><div class="screen-in">
+    <div class="island"></div>
+    <div class="status"><span>11:47</span><span>5G</span></div>
+    <div class="app-h"><div class="cap">Ada's house rules</div><b>Who gets in</b></div>
+    <div class="rule"><div class="tile" style="background:#173826;color:#8cf0b0"><svg class="ico"><use href="#i-checked-shield"/></svg></div><div>Founders building developer tools<small>Gets in</small></div></div>
+    <div class="rule"><div class="tile" style="background:#173826;color:#8cf0b0"><svg class="ico"><use href="#i-checked-shield"/></svg></div><div>AI agents solving a real problem<small>Gets in</small></div></div>
+    <div class="rule"><div class="tile" style="background:#3d1520;color:#ff8aa6"><svg class="ico"><use href="#i-cancel"/></svg></div><div>Token promos and SEO pitches<small>Turned away</small></div></div>
+    <div class="rule"><div class="tile" style="background:#2a1f3a;color:#c9a8ff"><svg class="ico"><use href="#i-linked-rings"/></svg></div><div>Bring one link that backs you up<small>Required</small></div></div>
+    <div class="rule" style="border:0"><div class="tile" style="background:#3a2a14;color:#ffcf8a"><svg class="ico"><use href="#i-envelope"/></svg></div><div>Ruling arrives by email<small>About a minute</small></div></div>
+  </div></div>
+</section>
+
+<section class="screen" id="challenge">
+  <div class="bg"></div><div class="grade"></div><div class="glow"></div>
+  <div class="mark">W<span>I</span>CKET</div>
+  <div class="help">Answer the Keeper <em>out loud</em>, then add <strong>one link</strong> that backs it up.</div>
+  <div class="sub"><b>THE KEEPER:</b> Suppose Ada gives you ten minutes. What, precisely, will be different for her at the end of it?</div>
+  <div class="prog"><i class="on"></i><i class="on"></i><span class="cap" style="font-size:12px">Step 2 of 2</span></div>
+  <div class="phone"><div class="screen-in">
+    <div class="island"></div>
+    <div class="status"><span>11:48</span><span>5G</span></div>
+    <div class="chat-h"><div class="ava"></div><div><b>The Keeper</b><small>reading your case</small></div></div>
+    <div class="msgs">
+      <div class="bub me">I'm Sam. I'm building an open-source debugger for AI agents and want 15 minutes of Ada's advice.<small>Your plea · 0:41</small></div>
+      <div class="bub">Suppose Ada gives you ten minutes. What, precisely, will be different for her at the end of it?<small>One question</small></div>
+    </div>
+    <div class="compose">
+      <div class="proof"><div class="cap">Proof link <span>Required</span></div><div><svg class="ico" style="color:#ff7fb0;width:18px;height:18px"><use href="#i-linked-rings"/></svg>lumen-archive.com/pilot</div></div>
+      <div class="rec"><div class="holdbar"><svg class="ico" style="width:18px;height:18px"><use href="#i-stopwatch"/></svg><span style="white-space:nowrap">Hold to answer</span><span class="num" style="margin-left:auto">1:00</span></div><div class="mic"><svg class="ico" style="width:26px;height:26px"><use href="#i-microphone"/></svg></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="screen" id="verdict">
+  <div class="bg"></div><div class="grade" style="opacity:.5"></div>
+  <div class="mark">W<span>I</span>CKET</div>
+  <div class="band"></div>
+  <div class="head"><div class="cap">Case passed</div><h2 class="title">Access granted</h2><div class="line"></div></div>
+  <div class="stats">
+    <div class="stat"><svg class="ico"><use href="#i-star-medal"/></svg>Keeper's score<span class="lead"></span><span class="v num" style="font-family:'JetBrains Mono';font-size:18px">88 / 100</span></div>
+    <div class="stat"><svg class="ico"><use href="#i-linked-rings"/></svg>Proof link<span class="lead"></span><span class="v">Attached</span></div>
+    <div class="stat"><svg class="ico"><use href="#i-stopwatch"/></svg>Time at the door<span class="lead"></span><span class="v num" style="font-family:'JetBrains Mono';font-size:18px">01:12</span></div>
+    <div class="stat"><svg class="ico"><use href="#i-laurels-trophy"/></svg>Rating<span class="lead"></span><span class="stars"><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico off"><use href="#i-star-medal"/></svg></span></div>
+  </div>
+  <div class="note"><b>Ada has been told.</b> Replies come by email, in one thread. Your address stays private.</div>
+  <div class="prompts"><span><span class="kc">ENTER</span>Done</span><span><span class="kc">D</span>Get your own door</span></div>
+</section>
+
+<script src="icons.js"></script>
+<script>document.getElementById((location.hash || "#door").slice(1).split(":")[0]).classList.add("on");</script>
+</body>
+</html>

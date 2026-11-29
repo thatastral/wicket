@@ -1,0 +1,290 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --p: #4fd18b; --p-hi: #9cf2bf; --p-lo: #1f7a49; --p-ink: #0c2a19;
+    --gold: #ffd25a; --gold-lo: #b3761b; --line: #14100c;
+    --cream: #f6ecd6; --text: #fffaf0; --dim: rgba(255, 250, 240, 0.74);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #120f0c; color: var(--text); -webkit-font-smoothing: antialiased; font-family: Rubik, sans-serif; overflow: hidden; }
+  .screen { display: none; position: relative; width: 1440px; height: 900px; overflow: hidden; }
+  .screen.m { width: 390px; height: 844px; }
+  .screen.on { display: block; }
+  .ico { width: 24px; height: 24px; display: block; }
+  .bg { position: absolute; inset: 0; background-size: 108% auto; background-position: center; filter: saturate(1.15) brightness(1.1); }
+  .m .bg { background-size: auto 100%; }
+  .chunk { border: 3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 5px 0 rgba(0, 0, 0, 0.55); }
+
+  /* ---- Logo: Lilita wordmark, a lit wicket door stands in for the I ---- */
+  .logo { display: inline-flex; align-items: flex-end; font-family: "Lilita One"; font-size: 40px; line-height: 1; letter-spacing: 0.02em; color: var(--cream);
+    -webkit-text-stroke: 3px var(--line); paint-order: stroke fill; filter: drop-shadow(0 3px 0 var(--line)); }
+  .logo .door { position: relative; display: inline-block; width: 0.42em; height: 0.7em; margin: 0 0.06em 0.105em; border: 3px solid var(--line); border-radius: 0.2em 0.2em 0.05em 0.05em;
+    background: linear-gradient(180deg, #8a5532, #4a2a16); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25); }
+  .logo .door i { position: absolute; left: 50%; bottom: 0.04em; width: 0.17em; height: 0.36em; transform: translateX(-50%); border-radius: 0.04em; background: linear-gradient(180deg, #fff2bd, var(--gold));
+    box-shadow: 0 0 10px rgba(255, 210, 90, 0.9), 0 0 22px rgba(255, 180, 60, 0.6); }
+
+  .top { position: absolute; left: 48px; right: 48px; top: 30px; display: flex; align-items: center; justify-content: space-between; z-index: 6; }
+  .m .top { left: 18px; right: 18px; top: 18px; }
+  .m .logo { font-size: 30px; }
+  .sq { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(180deg, #3a322b, #221c18); color: var(--cream); }
+  .m .sq { width: 44px; height: 44px; border-radius: 12px; }
+  .sq .ico { width: 26px; height: 26px; }
+  .res { display: flex; gap: 18px; align-items: center; }
+  .m .res { gap: 12px; }
+  .pill { position: relative; height: 44px; padding: 0 16px 0 46px; display: flex; align-items: center; gap: 12px; border-radius: 12px; background: linear-gradient(180deg, #2d2621, #1a1512); font-family: "Lilita One"; font-size: 20px; }
+  .m .pill { height: 38px; font-size: 17px; padding: 0 12px 0 38px; }
+  .pill .gem { position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; display: grid; place-items: center; }
+  .pill .gem .ico { width: 36px; height: 36px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.65)); }
+  .m .pill .gem .ico { width: 30px; height: 30px; }
+
+  .tabs { position: absolute; left: 48px; top: 120px; display: grid; gap: 18px; z-index: 6; }
+  .tab { position: relative; width: 248px; height: 116px; border-radius: 16px; }
+  .tab .art { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; background-size: cover; background-position: center; }
+  .tab .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.78), transparent 60%); }
+  .tab b { position: absolute; left: 14px; bottom: 10px; font-family: "Lilita One"; font-weight: 400; font-size: 22px; z-index: 2; text-shadow: 0 2px 0 #000; }
+  .tab.on { outline: 4px solid var(--p); outline-offset: 3px; box-shadow: 0 0 0 10px rgba(79, 209, 139, 0.18), 0 5px 0 rgba(0, 0, 0, 0.55); }
+  .tag { position: absolute; left: -8px; bottom: -12px; z-index: 3; height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; border: 2.5px solid var(--line); background: linear-gradient(180deg, #ffe48a, var(--gold)); color: #3a2405; font-family: "Lilita One"; font-size: 15px; }
+  .tag.ok { background: linear-gradient(180deg, var(--p-hi), var(--p)); color: var(--p-ink); }
+  .lockd { position: absolute; inset: 0; border-radius: 12px; background: rgba(10, 8, 6, 0.6); display: grid; place-items: center; z-index: 2; }
+
+  .btn { height: 64px; min-width: 200px; padding: 0 28px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border-radius: 16px; border: 3px solid var(--line); font-family: "Lilita One"; font-size: 28px; }
+  .m .btn { height: 56px; width: 100%; font-size: 24px; }
+  .btn-p { background: linear-gradient(180deg, var(--p-hi) 0%, var(--p) 50%, #36b673 100%); color: var(--p-ink); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 6px 0 var(--line); }
+  .btn-c { background: linear-gradient(180deg, #fff6e1, #e9d8b4); color: #3a2a15; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.7), inset 0 -4px 0 rgba(0, 0, 0, 0.1), 0 6px 0 var(--line); }
+  .name { font-family: "Lilita One"; font-weight: 400; line-height: 0.95; color: var(--text); -webkit-text-stroke: 4px var(--line); paint-order: stroke fill; text-shadow: 0 6px 0 var(--line); }
+  .lede { font-size: 19px; line-height: 27px; color: var(--dim); font-weight: 600; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
+
+  /* ================= DESKTOP: DOOR ================= */
+  #door .bg { background-image: url(door.png); background-position: 60% center; }
+  #door .shade, #challenge .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 11, 9, 0.9) 0 20%, rgba(14, 11, 9, 0.2) 42%, transparent), linear-gradient(0deg, rgba(14, 11, 9, 0.92), transparent 40%); }
+  #door .who { position: absolute; left: 48px; bottom: 56px; z-index: 5; }
+  #door .who .kick { font-family: "Lilita One"; font-size: 20px; color: var(--p-hi); text-shadow: 0 2px 0 #000; }
+  #door .who .name { margin-top: 6px; font-size: 96px; }
+  #door .who .lede { margin-top: 14px; max-width: 440px; }
+  #door .ctas { position: absolute; right: 48px; bottom: 56px; display: flex; gap: 20px; z-index: 5; }
+
+  /* ================= DESKTOP: QUESTION ================= */
+  #challenge .bg { background-image: url(office.png); background-position: 60% 30%; }
+  .qbox { position: absolute; left: 340px; right: 48px; bottom: 48px; z-index: 5; padding: 26px 28px 26px 184px; border-radius: 22px; background: linear-gradient(180deg, #2f2823, #1c1714); }
+  .qbox .ava { position: absolute; left: 26px; top: -50px; width: 128px; height: 128px; border-radius: 20px; border: 4px solid var(--line); background: url(office.png) no-repeat; background-size: 1280px auto; background-position: -580px -88px; box-shadow: 0 0 0 4px var(--p), 0 6px 0 4px var(--line); }
+  .qbox .who { position: absolute; left: 20px; top: 92px; width: 144px; text-align: center; }
+  .qbox .who span { display: inline-block; padding: 4px 14px; border-radius: 10px; border: 3px solid var(--line); background: linear-gradient(180deg, var(--p-hi), var(--p)); color: var(--p-ink); font-family: "Lilita One"; font-size: 18px; }
+  .qbox .q { font-weight: 700; font-size: 27px; line-height: 37px; }
+  .qbox .q em { font-style: normal; color: var(--gold); }
+  .qbox .lab { margin-top: 20px; display: flex; gap: 10px; align-items: center; font-family: "Lilita One"; font-size: 17px; color: var(--cream); }
+  .qbox .lab .tag { position: static; height: 24px; font-size: 13px; }
+  .ans { margin-top: 10px; display: flex; gap: 14px; align-items: center; }
+  .inp { flex: 1; height: 56px; border-radius: 14px; border: 3px solid var(--line); background: #0f0c0a; box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(255, 210, 90, 0.55); display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 17px; font-weight: 600; }
+  .inp .ico { color: var(--gold); width: 22px; height: 22px; }
+  .rec { flex: none; height: 56px; padding: 0 20px 0 8px; display: flex; align-items: center; gap: 10px; border-radius: 14px; border: 3px solid var(--line); font-family: "Lilita One"; font-size: 20px; color: #fff;
+    background: linear-gradient(180deg, #ff8a7a, #d23f30 55%, #a92a1e); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 5px 0 var(--line); }
+  .rec .dot { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: rgba(0, 0, 0, 0.18); }
+  .rec .dot .ico { width: 22px; height: 22px; }
+
+  /* ================= DESKTOP: RULING ================= */
+  #verdict .bg { background-image: url(office.png); background-position: 50% 30%; filter: blur(5px) brightness(0.42); transform: scale(1.05); }
+  .rays { position: absolute; left: 50%; top: 50%; width: 1800px; height: 1800px; margin: -900px 0 0 -900px; z-index: 2;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 210, 90, 0.17) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 52%); mask: radial-gradient(circle, #000 8%, transparent 52%); animation: spin 60s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .card { position: absolute; left: 50%; top: 50%; width: 380px; height: 560px; margin: -268px 0 0 -190px; border-radius: 24px; z-index: 5; padding: 12px; border: 4px solid var(--line);
+    background: linear-gradient(150deg, #fff1b8, var(--gold) 35%, #e0a12d 65%, #fff0b0 85%, var(--gold-lo)); box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.6), 0 8px 0 var(--line), 0 0 90px rgba(255, 210, 90, 0.45); transform: rotate(-2deg); }
+  .card-in { position: relative; height: 100%; border-radius: 14px; border: 3px solid var(--line); overflow: hidden; background: url(office.png) no-repeat; background-size: 1100px auto; background-position: -395px -40px; }
+  .card-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 8, 6, 0.95) 0 34%, transparent 62%); }
+  .rarity { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 4px; color: var(--gold); }
+  .rarity .ico { width: 30px; height: 30px; filter: drop-shadow(0 2px 0 #000); }
+  .card h2 { position: absolute; left: 0; right: 0; bottom: 84px; z-index: 2; text-align: center; font-family: "Lilita One"; font-weight: 400; font-size: 56px; line-height: 0.95; text-shadow: 0 4px 0 #000; }
+  .card .sc { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 2; text-align: center; font-family: "Lilita One"; font-size: 22px; color: var(--gold); text-shadow: 0 2px 0 #000; }
+  .seal { position: absolute; right: -26px; top: -26px; z-index: 6; width: 84px; height: 84px; color: #c33a2c; filter: drop-shadow(0 4px 0 var(--line)); }
+  #verdict .side { position: absolute; right: 48px; bottom: 56px; width: 404px; z-index: 5; }
+  #verdict .side h3 { font-family: "Lilita One"; font-weight: 400; font-size: 40px; line-height: 1; -webkit-text-stroke: 3px var(--line); paint-order: stroke fill; text-shadow: 0 4px 0 var(--line); }
+  #verdict .side p { margin-top: 10px; font-size: 16px; line-height: 24px; color: var(--dim); }
+  .loot { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .slot { border-radius: 16px; padding: 14px 8px 12px; text-align: center; background: linear-gradient(180deg, #2f2823, #1c1714); }
+  .trait { margin: 0 auto; width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; border: 3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 4px 0 rgba(0, 0, 0, 0.5); }
+  .trait .ico { width: 32px; height: 32px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)); }
+  .t-ok { background: linear-gradient(180deg, #3f9a68, #23613f); color: #d9ffe8; }
+  .t-gold { background: linear-gradient(180deg, #d9a43a, #8b5a12); color: #fff3cf; }
+  .t-vi { background: linear-gradient(180deg, #6a5fd0, #3a2f86); color: #e6e1ff; }
+  .slot b { display: block; margin-top: 10px; font-family: "Lilita One"; font-weight: 400; font-size: 17px; }
+  .slot span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 17px; color: var(--dim); }
+  #verdict .ctas { margin-top: 22px; display: flex; gap: 16px; }
+  #verdict .ctas .btn { min-width: 0; font-size: 24px; height: 58px; }
+  #verdict .tabs { top: 120px; }
+
+  /* ================= LOGO SHEET ================= */
+  #logo { background: radial-gradient(ellipse at 30% 40%, #2a221c, #120f0c 70%); }
+  #logo .row { position: absolute; display: flex; align-items: center; gap: 48px; }
+  #logo .cap { position: absolute; font-family: Rubik; font-weight: 700; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 250, 240, 0.5); }
+  .appicon { width: 180px; height: 180px; border-radius: 40px; border: 4px solid var(--line); display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #3a2c22, #17110d); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.15), 0 8px 0 var(--line); }
+  .appicon .door { width: 70px; height: 112px; border: 4px solid var(--line); border-radius: 30px 30px 8px 8px; background: linear-gradient(180deg, #8a5532, #4a2a16); position: relative; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25); }
+  .appicon .door i { position: absolute; left: 50%; bottom: 6px; width: 28px; height: 54px; transform: translateX(-50%); border-radius: 6px; background: linear-gradient(180deg, #fff2bd, var(--gold)); box-shadow: 0 0 18px rgba(255, 210, 90, 0.9), 0 0 40px rgba(255, 180, 60, 0.5); }
+  .paper { background: #f3ead6; border-radius: 24px; padding: 40px 56px; }
+
+  /* ================= MOBILE ================= */
+  .m .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14, 11, 9, 0.96) 0 28%, rgba(14, 11, 9, 0.3) 55%, rgba(14, 11, 9, 0.6)); }
+  #m-door .bg { background-image: url(door.png); background-position: 49% center; }
+  #m-door .who { position: absolute; left: 20px; right: 20px; bottom: 176px; z-index: 5; }
+  #m-door .kick { font-family: "Lilita One"; font-size: 17px; color: var(--p-hi); text-shadow: 0 2px 0 #000; }
+  #m-door .name { margin-top: 4px; font-size: 58px; -webkit-text-stroke: 3px var(--line); text-shadow: 0 4px 0 var(--line); }
+  #m-door .lede { margin-top: 10px; font-size: 16px; line-height: 23px; }
+  .m .stack { position: absolute; left: 20px; right: 20px; bottom: 28px; display: grid; gap: 14px; z-index: 5; }
+  #m-challenge .bg { background-image: url(office.png); background-position: 50% 20%; background-size: auto 62%; background-repeat: no-repeat; }
+  #m-challenge .sheet { position: absolute; left: 12px; right: 12px; bottom: 18px; z-index: 5; padding: 64px 16px 18px; border-radius: 22px; background: linear-gradient(180deg, #2f2823, #1c1714); }
+  #m-challenge .ava { position: absolute; left: 16px; top: -40px; width: 88px; height: 88px; border-radius: 16px; border: 3px solid var(--line); background: url(office.png) no-repeat; background-size: 880px auto; background-position: -398px -58px; box-shadow: 0 0 0 3px var(--p), 0 5px 0 3px var(--line); }
+  #m-challenge .who { position: absolute; left: 118px; top: 14px; }
+  #m-challenge .who span { display: inline-block; padding: 3px 12px; border-radius: 9px; border: 2.5px solid var(--line); background: linear-gradient(180deg, var(--p-hi), var(--p)); color: var(--p-ink); font-family: "Lilita One"; font-size: 16px; }
+  #m-challenge .q { font-weight: 700; font-size: 20px; line-height: 28px; }
+  #m-challenge .q em { font-style: normal; color: var(--gold); }
+  #m-challenge .lab { margin-top: 16px; display: flex; gap: 8px; align-items: center; font-family: "Lilita One"; font-size: 15px; color: var(--cream); }
+  #m-challenge .lab .tag { position: static; height: 22px; font-size: 12px; }
+  #m-challenge .inp { height: 50px; font-size: 15px; }
+  #m-challenge .rec { height: 50px; padding: 0 6px; }
+  #m-challenge .rec .dot { width: 34px; height: 34px; }
+  #m-verdict .bg { background-image: url(office.png); background-position: 50% 20%; filter: blur(5px) brightness(0.42); }
+  #m-verdict .rays { top: 280px; }
+  #m-verdict .card { top: 92px; left: 50%; width: 236px; height: 340px; margin: 0 0 0 -118px; padding: 8px; border-radius: 18px; }
+  #m-verdict .card-in { background-size: 700px auto; background-position: -252px -20px; border-radius: 11px; }
+  #m-verdict .card h2 { font-size: 38px; bottom: 52px; }
+  #m-verdict .card .sc { font-size: 16px; bottom: 18px; }
+  #m-verdict .rarity .ico { width: 22px; height: 22px; }
+  #m-verdict .seal { width: 60px; height: 60px; right: -18px; top: -18px; }
+  #m-verdict .side { position: absolute; left: 18px; right: 18px; top: 460px; z-index: 5; }
+  #m-verdict .side h3 { font-family: "Lilita One"; font-weight: 400; font-size: 30px; -webkit-text-stroke: 2.5px var(--line); paint-order: stroke fill; text-shadow: 0 3px 0 var(--line); text-align: center; }
+  #m-verdict .loot { margin-top: 14px; gap: 10px; }
+  #m-verdict .slot { padding: 12px 6px 10px; }
+  #m-verdict .trait { width: 48px; height: 48px; }
+  #m-verdict .trait .ico { width: 28px; height: 28px; }
+  #m-verdict .slot b { font-size: 15px; }
+  #m-verdict .slot span { font-size: 11.5px; line-height: 15px; }
+</style>
+</head>
+<body>
+
+<!-- ============ DESKTOP: DOOR ============ -->
+<section class="screen" id="door">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="top"><span class="logo">W<span class="door"><i></i></span>CKET</span><div class="sq chunk"><svg class="ico"><use href="#i-ph-speaker-high-fill"/></svg></div></div>
+  <div class="tabs">
+    <div class="tab on chunk"><div class="art" style="background-image:url(door.png);background-size:260%;background-position:48% 62%"></div><b>Ada's door</b><span class="tag ok">Open</span></div>
+    <div class="tab chunk"><div class="art" style="background-image:url(office.png);background-size:240%;background-position:50% 20%"></div><b>Meet the Keeper</b></div>
+    <div class="tab chunk"><div class="art" style="background-image:url(office.png);background-size:200%;background-position:50% 70%"></div><b>Get your own door</b><span class="tag">Free</span></div>
+  </div>
+  <div class="who">
+    <div class="kick">The door of</div>
+    <h1 class="name">Ada Mensah</h1>
+    <p class="lede">Plead your case out loud. The Keeper asks one question, then rules.</p>
+  </div>
+  <div class="ctas">
+    <button class="btn btn-p"><svg class="ico" style="width:30px;height:30px"><use href="#i-door-ring-handle"/></svg>Knock</button>
+    <button class="btn btn-c">House rules</button>
+  </div>
+</section>
+
+<!-- ============ DESKTOP: QUESTION ============ -->
+<section class="screen" id="challenge">
+  <div class="bg"></div><div class="shade" style="background:linear-gradient(90deg,rgba(14,11,9,.9) 0 20%,rgba(14,11,9,.2) 42%,transparent)"></div>
+  <div class="top"><span class="logo">W<span class="door"><i></i></span>CKET</span>
+    <div class="res">
+      <div class="pill chunk"><span class="gem" style="color:#ff8a7a"><svg class="ico"><use href="#i-microphone"/></svg></span>0:42</div>
+      <div class="pill chunk"><span class="gem" style="color:#9cf2bf"><svg class="ico"><use href="#i-linked-rings"/></svg></span>Proof 0/1</div>
+      <div class="sq chunk"><svg class="ico"><use href="#i-ph-speaker-high-fill"/></svg></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab chunk"><div class="art" style="background-image:url(door.png);background-size:260%;background-position:48% 62%"></div><b>Your plea</b><span class="tag ok">Done</span></div>
+    <div class="tab on chunk"><div class="art" style="background-image:url(office.png);background-size:240%;background-position:50% 20%"></div><b>His question</b><span class="tag">Now</span></div>
+    <div class="tab chunk"><div class="art" style="background-image:url(office.png);background-size:200%;background-position:50% 70%"></div><div class="lockd"><svg class="ico" style="width:36px;height:36px"><use href="#i-padlock"/></svg></div><b>The ruling</b></div>
+  </div>
+  <div class="qbox chunk">
+    <div class="ava"></div><div class="who"><span>The Keeper</span></div>
+    <p class="q">“Suppose Ada gives you ten minutes. What, <em>precisely</em>, will be different for her at the end of it?”</p>
+    <div class="lab">Proof that backs this up <span class="tag">Required</span></div>
+    <div class="ans">
+      <div class="inp"><svg class="ico"><use href="#i-ph-link-bold"/></svg>lumen-archive.com/pilot</div>
+      <button class="rec"><span class="dot"><svg class="ico"><use href="#i-ph-microphone-fill"/></svg></span>Hold to answer</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESKTOP: RULING ============ -->
+<section class="screen" id="verdict">
+  <div class="bg"></div><div class="rays"></div>
+  <div class="top"><span class="logo">W<span class="door"><i></i></span>CKET</span>
+    <div class="res">
+      <div class="pill chunk"><span class="gem" style="color:#ffd25a"><svg class="ico"><use href="#i-star-medal"/></svg></span>88 / 100</div>
+      <div class="sq chunk"><svg class="ico"><use href="#i-ph-speaker-high-fill"/></svg></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab chunk"><div class="art" style="background-image:url(door.png);background-size:260%;background-position:48% 62%"></div><b>Your plea</b><span class="tag ok">Done</span></div>
+    <div class="tab chunk"><div class="art" style="background-image:url(office.png);background-size:240%;background-position:50% 20%"></div><b>His question</b><span class="tag ok">Done</span></div>
+    <div class="tab on chunk"><div class="art" style="background-image:url(office.png);background-size:200%;background-position:50% 70%"></div><b>The ruling</b><span class="tag">New</span></div>
+  </div>
+  <div class="card">
+    <div class="card-in"><div class="rarity"><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg></div><h2>Access<br/>granted</h2><div class="sc">Keeper's score 88</div></div>
+    <svg class="seal"><use href="#i-wax-seal"/></svg>
+  </div>
+  <div class="side">
+    <h3>Case cleared!</h3>
+    <p>You said exactly what you want from Ada and backed it with a link. That's what this door is kept for.</p>
+    <div class="loot">
+      <div class="slot chunk"><div class="trait t-ok"><svg class="ico"><use href="#i-paper-plane"/></svg></div><b>Ada is told</b><span>Email and a Telegram ping</span></div>
+      <div class="slot chunk"><div class="trait t-gold"><svg class="ico"><use href="#i-envelope"/></svg></div><b>One thread</b><span>Reply like any email</span></div>
+      <div class="slot chunk"><div class="trait t-vi"><svg class="ico"><use href="#i-padlock"/></svg></div><b>Stay private</b><span>Until you've both written</span></div>
+    </div>
+    <div class="ctas"><button class="btn btn-p">Done</button><button class="btn btn-c">Get your own door</button></div>
+  </div>
+</section>
+
+<!-- ============ LOGO ============ -->
+<section class="screen" id="logo">
+  <div class="cap" style="left:120px;top:110px">Wordmark</div>
+  <div class="row" style="left:120px;top:150px"><span class="logo" style="font-size:150px;-webkit-text-stroke:9px var(--line);filter:drop-shadow(0 9px 0 var(--line))">W<span class="door" style="border-width:8px"><i></i></span>CKET</span></div>
+  <div class="cap" style="left:120px;top:470px">On paper</div>
+  <div class="row" style="left:120px;top:510px"><div class="paper"><span class="logo" style="font-size:72px;-webkit-text-stroke:5px var(--line);filter:drop-shadow(0 5px 0 var(--line))">W<span class="door" style="border-width:5px"><i></i></span>CKET</span></div></div>
+  <div class="cap" style="left:780px;top:470px">App icon · favicon</div>
+  <div class="row" style="left:780px;top:510px"><div class="appicon"><div class="door"><i></i></div></div><div class="appicon" style="width:72px;height:72px;border-radius:18px;border-width:3px"><div class="door" style="width:28px;height:44px;border-width:3px;border-radius:12px 12px 4px 4px"><i style="width:11px;height:20px;bottom:3px;border-radius:3px"></i></div></div></div>
+</section>
+
+<!-- ============ MOBILE ============ -->
+<section class="screen m" id="m-door">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="top"><span class="logo">W<span class="door"><i></i></span>CKET</span><div class="sq chunk"><svg class="ico"><use href="#i-ph-speaker-high-fill"/></svg></div></div>
+  <div class="who"><div class="kick">The door of</div><h1 class="name">Ada Mensah</h1><p class="lede">Plead your case out loud. The Keeper asks one question, then rules.</p></div>
+  <div class="stack"><button class="btn btn-p"><svg class="ico" style="width:28px;height:28px"><use href="#i-door-ring-handle"/></svg>Knock</button><button class="btn btn-c">House rules</button></div>
+</section>
+
+<section class="screen m" id="m-challenge">
+  <div class="bg"></div>
+  <div class="top"><div class="res"><div class="pill chunk"><span class="gem" style="color:#ff8a7a"><svg class="ico"><use href="#i-microphone"/></svg></span>0:42</div><div class="pill chunk"><span class="gem" style="color:#9cf2bf"><svg class="ico"><use href="#i-linked-rings"/></svg></span>0/1</div></div><div class="sq chunk"><svg class="ico"><use href="#i-ph-speaker-high-fill"/></svg></div></div>
+  <div class="sheet chunk">
+    <div class="ava"></div><div class="who"><span>The Keeper</span></div>
+    <p class="q">“Suppose Ada gives you ten minutes. What, <em>precisely</em>, will be different for her at the end of it?”</p>
+    <div class="lab">Proof that backs this up <span class="tag">Required</span></div>
+    <div class="ans"><div class="inp"><svg class="ico"><use href="#i-ph-link-bold"/></svg>lumen-archive.com/pilot</div><button class="rec"><span class="dot"><svg class="ico"><use href="#i-ph-microphone-fill"/></svg></span></button></div>
+  </div>
+</section>
+
+<section class="screen m" id="m-verdict">
+  <div class="bg"></div><div class="rays"></div>
+  <div class="top"><span class="logo">W<span class="door"><i></i></span>CKET</span><div class="pill chunk"><span class="gem" style="color:#ffd25a"><svg class="ico"><use href="#i-star-medal"/></svg></span>88</div></div>
+  <div class="card"><div class="card-in"><div class="rarity"><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg><svg class="ico"><use href="#i-star-medal"/></svg></div><h2>Access<br/>granted</h2><div class="sc">Keeper's score 88</div></div><svg class="seal"><use href="#i-wax-seal"/></svg></div>
+  <div class="side">
+    <h3>Case cleared!</h3>
+    <div class="loot">
+      <div class="slot chunk"><div class="trait t-ok"><svg class="ico"><use href="#i-paper-plane"/></svg></div><b>Ada is told</b><span>Email and Telegram</span></div>
+      <div class="slot chunk"><div class="trait t-gold"><svg class="ico"><use href="#i-envelope"/></svg></div><b>One thread</b><span>Reply like email</span></div>
+      <div class="slot chunk"><div class="trait t-vi"><svg class="ico"><use href="#i-padlock"/></svg></div><b>Private</b><span>Until you both write</span></div>
+    </div>
+  </div>
+  <div class="stack"><button class="btn btn-p">Done</button><button class="btn btn-c">Get your own door</button></div>
+</section>
+
+<script src="icons.js"></script>
+<script>document.getElementById((location.hash || "#door").slice(1)).classList.add("on");</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet" />
+<style>
+  @font-face { font-family: "BS"; src: url(bs800.woff) format("woff"); font-weight: 800; }
+  :root {
+    --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
+    --night: #0d0e0c; --ink: #1c1913; --paper: #ede4cf; --paper-2: #e3d8bd;
+    /* primary: brass (swap the four below to restyle the whole direction) */
+    --p: #e8b766; --p-hi: #f7d797; --p-lo: #8a5c1f; --p-ink: #2b1c07;
+    --ox: #8e2a22; --text: #efe6d2; --dim: rgba(239, 230, 210, 0.64); --faint: rgba(239, 230, 210, 0.4);
+  }
+  body.c-ox { --p: #c8473a; --p-hi: #e8796b; --p-lo: #5e1611; --p-ink: #fff1ea; }
+  body.c-lamp { --p: #e9dcc0; --p-hi: #fffaf0; --p-lo: #7d6f55; --p-ink: #201b12; }
+  body.c-jade { --p: #8fc6a0; --p-hi: #c4ecd0; --p-lo: #2f6644; --p-ink: #0f2a19; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; background: var(--night); color: var(--text); -webkit-font-smoothing: antialiased; }
+  .screen { display: none; position: relative; width: 1440px; height: 900px; overflow: hidden; font-family: Barlow, sans-serif; }
+  .screen.on { display: block; }
+  .ico { width: 24px; height: 24px; display: block; }
+  .bg { position: absolute; inset: 0; background-size: 108% auto; background-position: center; }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 42%, transparent 40%, rgba(5, 5, 4, 0.84) 100%); }
+  .grain { position: absolute; inset: 0; opacity: 0.08; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+  .display { font-family: BS; font-weight: 800; text-transform: uppercase; line-height: 0.86; }
+  .label { font-family: "Barlow Condensed"; font-weight: 600; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; }
+  .num { font-family: "JetBrains Mono"; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .serif { font-family: "Libre Caslon Text", serif; }
+
+  /* Medallion: a brass-rimmed coin holding a game icon */
+  .med { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--p-hi);
+    background: radial-gradient(circle at 50% 28%, #3b3328, #14120e 70%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--p) 75%, transparent), inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(10, 10, 8, 0.92), 0 8px 16px -6px rgba(0, 0, 0, 0.9); }
+  .med .ico { width: 24px; height: 24px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)); }
+  .med.lg { width: 56px; height: 56px; } .med.lg .ico { width: 30px; height: 30px; }
+  .med.solid { color: var(--p-ink); background: radial-gradient(circle at 50% 28%, var(--p-hi), var(--p) 60%, var(--p-lo)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 0 3px rgba(10, 10, 8, 0.92), 0 3px 0 4px rgba(0, 0, 0, 0.5); }
+  .med.solid .ico { filter: none; }
+
+  /* HUD with resource bars (icon overlaps the bar, like a game currency) */
+  .hud { position: absolute; top: 0; left: 0; right: 0; height: 96px; padding: 0 var(--s8); display: flex; align-items: center; justify-content: space-between; z-index: 5; background: linear-gradient(180deg, rgba(6, 6, 5, 0.86), transparent); }
+  .mark { font-family: BS; font-weight: 800; font-size: 28px; letter-spacing: 0.04em; }
+  .mark i { font-style: normal; display: inline-block; width: 6px; height: 21px; margin: 0 2px; background: linear-gradient(180deg, #fff1c9, var(--p)); border-radius: 1px; box-shadow: 0 0 12px color-mix(in srgb, var(--p) 60%, transparent); transform: translateY(1px); }
+  .res { display: flex; gap: var(--s3); align-items: center; }
+  .bar { display: flex; align-items: center; }
+  .bar .med { z-index: 2; }
+  .bar .val { height: 32px; margin-left: -18px; padding: 0 var(--s2) 0 28px; display: flex; align-items: center; gap: 8px; border-radius: 0 6px 6px 0;
+    background: linear-gradient(180deg, rgba(36, 33, 27, 0.92), rgba(16, 15, 12, 0.94)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(239, 230, 210, 0.08);
+    font-family: "Barlow Condensed"; font-weight: 600; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+  .bar .val small { font-size: 12px; color: var(--faint); letter-spacing: 0.16em; }
+
+  .plate { position: relative; background: linear-gradient(180deg, rgba(31, 29, 24, 0.86), rgba(12, 11, 9, 0.92)); backdrop-filter: blur(14px);
+    border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(239, 230, 210, 0.09), 0 32px 64px -24px rgba(0, 0, 0, 0.8); }
+  /* brass hairline along the top edge + rivets */
+  .plate.trim::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--p) 80%, transparent), transparent); }
+  .rivets::after { content: ""; position: absolute; inset: 10px; pointer-events: none;
+    background: radial-gradient(circle, color-mix(in srgb, var(--p) 60%, #000) 1.6px, transparent 2.2px) 0 0 / 100% 100% no-repeat,
+      radial-gradient(circle at 0 0, color-mix(in srgb, var(--p) 55%, #000) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 100% 0, color-mix(in srgb, var(--p) 55%, #000) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 0 100%, color-mix(in srgb, var(--p) 55%, #000) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--p) 55%, #000) 1.6px, transparent 2.2px); }
+
+  .btn { height: 60px; padding: 0 var(--s3) 0 10px; display: inline-flex; align-items: center; gap: 14px; border-radius: 10px; border: 0;
+    font-family: "Barlow Condensed"; font-weight: 700; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .btn.plain { padding: 0 var(--s3); }
+  .btn-p { color: var(--p-ink); background: linear-gradient(180deg, var(--p-hi) 0%, var(--p) 56%, color-mix(in srgb, var(--p) 85%, #000) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 5px 0 var(--p-lo), 0 16px 26px -8px rgba(0, 0, 0, 0.75); }
+  .btn-p .bico { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 0, 0, 0.12); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25); }
+  .btn-g { color: var(--text); background: linear-gradient(180deg, rgba(42, 38, 32, 0.86), rgba(20, 18, 15, 0.9));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px color-mix(in srgb, var(--p) 40%, transparent), 0 5px 0 rgba(0, 0, 0, 0.6); }
+  .key { height: 26px; min-width: 26px; padding: 0 8px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-family: "JetBrains Mono"; font-size: 11px;
+    color: currentColor; opacity: 0.75; box-shadow: inset 0 0 0 1px currentColor, inset 0 -2px 0 rgba(0, 0, 0, 0.15); }
+
+  /* ---------- DOOR ---------- */
+  #door .bg { background-image: url(door.png); }
+  #door .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6, 6, 5, 0.9) 0%, rgba(6, 6, 5, 0.55) 30%, transparent 52%), linear-gradient(0deg, rgba(6, 6, 5, 0.92) 0%, transparent 38%); }
+  #door .lower { position: absolute; left: var(--s8); bottom: var(--s8); width: 600px; z-index: 4; }
+  #door .kicker { color: var(--p); display: flex; align-items: center; gap: 12px; margin-bottom: var(--s2); }
+  #door .kicker::before { content: ""; width: 24px; height: 2px; background: var(--p); }
+  #door h1 { font-size: 112px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+  #door .who { margin-top: var(--s2); font-size: 18px; line-height: 28px; color: var(--dim); max-width: 50ch; }
+  #door .facts { margin-top: var(--s3); display: flex; gap: var(--s4); }
+  #door .fact { display: flex; gap: 12px; align-items: center; }
+  #door .fact .label { color: var(--faint); font-size: 11px; }
+  #door .fact b { display: block; margin-top: 2px; font-family: "Barlow Condensed"; font-weight: 600; font-size: 19px; letter-spacing: 0.03em; }
+  #door .actions { margin-top: var(--s4); display: flex; gap: var(--s2); align-items: center; }
+  #door .rules { position: absolute; right: var(--s8); bottom: var(--s8); width: 352px; padding: var(--s3); z-index: 4; }
+  #door .rules header { display: flex; align-items: center; gap: 14px; padding-bottom: var(--s2); border-bottom: 1px solid rgba(239, 230, 210, 0.08); }
+  #door .rules h3 { font-family: "Barlow Condensed"; font-weight: 700; font-size: 22px; letter-spacing: 0.05em; text-transform: uppercase; }
+  #door .rules header .label { font-size: 11px; color: var(--faint); }
+  #door .rules ul { list-style: none; margin-top: var(--s2); display: grid; gap: 14px; }
+  #door .rules li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: center; font-size: 15px; line-height: 21px; color: var(--dim); }
+  #door .rules li .ico { width: 22px; height: 22px; }
+  #door .knock { position: absolute; left: 702px; top: 537px; transform: translate(-50%, -50%); z-index: 3; }
+  #door .knock .ring { width: 68px; height: 68px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--p-hi) 75%, transparent); box-shadow: 0 0 0 10px color-mix(in srgb, var(--p-hi) 8%, transparent), 0 0 0 22px color-mix(in srgb, var(--p-hi) 4%, transparent); }
+  #door .knock .tip { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); white-space: nowrap; display: flex; gap: 8px; align-items: center; color: var(--p-hi); }
+
+  /* ---------- QUESTION ---------- */
+  #challenge .bg { background-image: url(office.png); background-position: 50% 30%; filter: brightness(1.05); }
+  #challenge .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 6, 5, 0.95) 0%, rgba(6, 6, 5, 0.6) 38%, transparent 62%); }
+  #challenge .quest { position: absolute; top: 120px; left: var(--s8); width: 352px; padding: var(--s2) var(--s3) var(--s3); z-index: 4; }
+  #challenge .quest header { display: flex; gap: 14px; align-items: center; }
+  #challenge .quest header .label { color: var(--p); font-size: 12px; }
+  #challenge .quest header b { display: block; margin-top: 2px; font-family: "Barlow Condensed"; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
+  #challenge .quest ul { list-style: none; margin-top: var(--s2); display: grid; gap: 10px; padding-left: 58px; }
+  #challenge .quest li { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--dim); }
+  #challenge .quest li .box { width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--p) 70%, transparent); }
+  #challenge .quest li.req { color: var(--text); }
+  #challenge .dialog { position: absolute; left: 50%; bottom: var(--s6); width: 1120px; transform: translateX(-50%); padding: var(--s4) var(--s4) var(--s3) 184px; z-index: 4; }
+  #challenge .portrait { position: absolute; left: var(--s4); top: -44px; width: 128px; height: 128px; border-radius: 14px; background: url(office.png) no-repeat; background-size: 1360px auto; background-position: -620px -100px;
+    box-shadow: 0 0 0 2px var(--p), 0 0 0 7px rgba(13, 14, 12, 0.95), 0 0 0 8px color-mix(in srgb, var(--p) 35%, transparent), 0 18px 32px -8px rgba(0, 0, 0, 0.85); }
+  #challenge .nameplate { position: absolute; left: 28px; top: 96px; width: 136px; height: 30px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px;
+    background: linear-gradient(180deg, var(--p-hi), var(--p)); color: var(--p-ink); font-family: "Barlow Condensed"; font-weight: 700; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 3px 0 var(--p-lo); }
+  #challenge .nameplate .ico { width: 16px; height: 16px; }
+  #challenge .q { font-size: 30px; line-height: 40px; color: #f6eedb; max-width: 30ch; }
+  #challenge .q span { color: var(--p-hi); }
+  #challenge .row { margin-top: var(--s3); display: grid; grid-template-columns: 1fr auto; gap: var(--s6); align-items: end; }
+  #challenge .field .label { display: flex; justify-content: space-between; align-items: center; color: var(--dim); }
+  #challenge .req-tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 4px; background: var(--ox); color: #f6e7dc; font-family: "Barlow Condensed"; font-weight: 700; font-size: 12px; letter-spacing: 0.14em; }
+  #challenge .input { margin-top: 10px; height: 56px; border-radius: 10px; padding: 0 var(--s2); display: flex; align-items: center; gap: 12px; font-size: 17px; color: var(--text);
+    background: rgba(0, 0, 0, 0.42); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 0 0 1px color-mix(in srgb, var(--p) 55%, transparent); }
+  #challenge .input .ico { color: var(--p); width: 22px; height: 22px; }
+  #challenge .helper { margin-top: 8px; font-size: 13px; color: var(--faint); }
+  #challenge .answer { display: flex; gap: var(--s2); align-items: center; }
+  #challenge .wave { display: flex; gap: 3px; align-items: center; height: 40px; }
+  #challenge .wave i { width: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 50%, transparent); }
+  #challenge .mic { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; color: #fbeee4;
+    background: radial-gradient(circle at 50% 30%, #cf5244, var(--ox) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 5px 0 #4e130e, 0 0 0 7px rgba(142, 42, 34, 0.18), 0 18px 28px -8px rgba(0, 0, 0, 0.85); }
+  #challenge .mic .ico { width: 34px; height: 34px; }
+  #challenge .meta { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid rgba(239, 230, 210, 0.08); color: var(--faint); font-size: 13px; }
+
+  /* ---------- RULING ---------- */
+  #verdict .bg { background-image: url(office.png); background-position: 50% 30%; filter: blur(6px) brightness(0.5); transform: scale(1.04); }
+  #verdict .ray { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 60% at 30% 50%, color-mix(in srgb, var(--p) 18%, transparent), transparent 70%); }
+  #verdict .card { position: absolute; left: 152px; top: 128px; width: 520px; height: 672px; padding: 12px; border-radius: 16px; transform: rotate(-1.6deg); z-index: 4;
+    background: linear-gradient(160deg, var(--p-hi), color-mix(in srgb, var(--p) 80%, #000) 45%, var(--p-hi) 70%, var(--p-lo));
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 44px 80px -20px rgba(0, 0, 0, 0.9), 0 0 140px -30px color-mix(in srgb, var(--p) 60%, transparent); }
+  #verdict .card-in { position: relative; height: 100%; border-radius: 9px; padding: var(--s4); color: var(--ink); overflow: hidden;
+    background: radial-gradient(ellipse at 30% 20%, #f5edda, var(--paper) 50%, var(--paper-2)); box-shadow: inset 0 0 0 1px rgba(60, 40, 10, 0.25), inset 0 0 44px rgba(120, 90, 40, 0.2); }
+  #verdict .card-in .label { color: rgba(28, 25, 19, 0.55); }
+  #verdict .card .top { display: flex; justify-content: space-between; align-items: center; }
+  #verdict .card .top .ico { width: 34px; height: 34px; color: #9e2b22; }
+  #verdict h2 { margin-top: var(--s2); font-size: 84px; color: var(--ink); }
+  #verdict .score { margin-top: var(--s4); }
+  #verdict .score .row { display: flex; justify-content: space-between; align-items: baseline; }
+  #verdict .segs { margin-top: 10px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  #verdict .segs i { height: 12px; border-radius: 2px; background: rgba(28, 25, 19, 0.12); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+  #verdict .segs i.on { background: linear-gradient(180deg, #d6a04b, #9c6a26); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  #verdict .segs i.half { background: linear-gradient(90deg, #c08a3b 0 80%, rgba(28, 25, 19, 0.12) 80%); }
+  #verdict .feedback { margin-top: var(--s3); font-size: 18px; line-height: 29px; color: rgba(28, 25, 19, 0.86); }
+  #verdict .tips { margin-top: 10px; list-style: none; display: grid; gap: 8px; font-family: "Libre Caslon Text", serif; font-size: 16px; line-height: 23px; color: rgba(28, 25, 19, 0.82); }
+  #verdict .tips li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; }
+  #verdict .tips .ico { width: 18px; height: 18px; color: #8a6427; margin-top: 2px; }
+  #verdict .stamp { position: absolute; right: 30px; bottom: 76px; transform: rotate(-9deg); padding: 8px 18px; border: 4px solid rgba(142, 42, 34, 0.85); border-radius: 6px; color: rgba(142, 42, 34, 0.9); font-family: BS; font-weight: 800; font-size: 40px; text-transform: uppercase; mix-blend-mode: multiply; }
+  #verdict .sig { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s4); display: flex; justify-content: space-between; color: rgba(28, 25, 19, 0.5); font-size: 13px; border-top: 1px solid rgba(28, 25, 19, 0.15); padding-top: var(--s2); }
+  #verdict .side { position: absolute; left: 768px; top: 168px; width: 576px; z-index: 4; }
+  #verdict .side .label { color: var(--p); }
+  #verdict .side h3 { margin-top: var(--s2); font-family: "Barlow Condensed"; font-weight: 700; font-size: 42px; line-height: 44px; text-transform: uppercase; }
+  #verdict .next { margin-top: var(--s4); display: grid; gap: 10px; }
+  #verdict .next .plate { display: flex; gap: var(--s2); padding: 18px var(--s3); align-items: center; }
+  #verdict .next b { display: block; font-family: "Barlow Condensed"; font-weight: 600; font-size: 20px; letter-spacing: 0.03em; }
+  #verdict .next span { display: block; margin-top: 2px; font-size: 15px; line-height: 22px; color: var(--dim); }
+  #verdict .actions { margin-top: var(--s4); display: flex; gap: var(--s2); }
+
+  /* colour study */
+  #study { display: none; }
+  #study.on { display: grid; grid-template-columns: 1fr 1fr; width: 1440px; height: 900px; }
+  #study iframe { width: 1440px; height: 900px; border: 0; transform: scale(0.5); transform-origin: 0 0; }
+  #study div { position: relative; width: 720px; height: 450px; overflow: hidden; }
+  #study span { position: absolute; left: 16px; top: 14px; z-index: 2; font-family: "Barlow Condensed"; font-weight: 700; letter-spacing: 0.16em; font-size: 13px; text-transform: uppercase; background: rgba(0, 0, 0, 0.7); color: #fff; padding: 4px 8px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<section class="screen" id="door">
+  <div class="bg"></div><div class="shade"></div><div class="vignette"></div>
+  <header class="hud">
+    <div class="mark">W<i></i>CKET</div>
+    <div class="res">
+      <div class="bar"><div class="med"><svg class="ico"><use href="#i-door-watcher"/></svg></div><div class="val">Keeper <small>awake</small></div></div>
+      <div class="bar"><div class="med"><svg class="ico"><use href="#i-hourglass"/></svg></div><div class="val"><span class="num" style="font-size:14px">~1:00</span> <small>to plead</small></div></div>
+      <div class="med"><svg class="ico"><use href="#i-speaker"/></svg></div>
+    </div>
+  </header>
+  <div class="knock"><div class="ring"></div><div class="tip label"><span class="key">SPACE</span> Knock</div></div>
+  <div class="lower">
+    <div class="kicker label">The door of</div>
+    <h1 class="display">Ada Mensah</h1>
+    <p class="who">Founder at Lumen Archive. Plead your case out loud. The Keeper weighs it against Ada's rules and asks you one question.</p>
+    <div class="facts">
+      <div class="fact"><div class="med"><svg class="ico"><use href="#i-microphone"/></svg></div><div><div class="label">Bring</div><b>Your voice</b></div></div>
+      <div class="fact"><div class="med"><svg class="ico"><use href="#i-linked-rings"/></svg></div><div><div class="label">And</div><b>One proof link</b></div></div>
+      <div class="fact"><div class="med"><svg class="ico"><use href="#i-wax-seal"/></svg></div><div><div class="label">Ruling by</div><b>Email</b></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-p"><span class="bico"><svg class="ico" style="width:28px;height:28px"><use href="#i-door-ring-handle"/></svg></span>Knock</button>
+      <button class="btn btn-g plain">How it works</button>
+    </div>
+  </div>
+  <aside class="rules plate trim">
+    <header><div class="med"><svg class="ico"><use href="#i-scroll-unfurled"/></svg></div><div><h3>House rules</h3><div class="label">Set by Ada</div></div></header>
+    <ul>
+      <li><svg class="ico" style="color:#9ccf9f"><use href="#i-checked-shield"/></svg>Founders building developer tools</li>
+      <li><svg class="ico" style="color:#9ccf9f"><use href="#i-checked-shield"/></svg>AI agents solving a real problem</li>
+      <li><svg class="ico" style="color:#d98a7f"><use href="#i-cancel"/></svg>Token promos and SEO pitches</li>
+    </ul>
+  </aside>
+  <div class="grain"></div>
+</section>
+
+<section class="screen" id="challenge">
+  <div class="bg"></div><div class="shade"></div><div class="vignette"></div>
+  <header class="hud">
+    <div class="mark">W<i></i>CKET</div>
+    <div class="res">
+      <div class="bar"><div class="med"><svg class="ico"><use href="#i-door"/></svg></div><div class="val">Ada Mensah</div></div>
+      <div class="bar"><div class="med"><svg class="ico"><use href="#i-stopwatch"/></svg></div><div class="val"><span class="num" style="font-size:14px">00:42</span></div></div>
+      <div class="med"><svg class="ico"><use href="#i-speaker"/></svg></div>
+    </div>
+  </header>
+  <div class="quest plate trim">
+    <header><div class="med solid"><svg class="ico"><use href="#i-quill-ink"/></svg></div><div><div class="label">Step 2 of 2</div><b>The Keeper's question</b></div></header>
+    <ul>
+      <li class="req"><span class="box"></span>Answer him out loud</li>
+      <li class="req"><span class="box"></span>Add one link that backs it up</li>
+    </ul>
+  </div>
+  <div class="dialog plate trim">
+    <div class="portrait"></div>
+    <div class="nameplate"><svg class="ico"><use href="#i-door-watcher"/></svg>The Keeper</div>
+    <p class="q serif">“Suppose Ada gives you ten minutes. What, <span>precisely</span>, will be different for her at the end of it?”</p>
+    <div class="row">
+      <div class="field">
+        <div class="label"><span>Proof that backs this up</span><span class="req-tag">Required</span></div>
+        <div class="input"><svg class="ico"><use href="#i-linked-rings"/></svg>lumen-archive.com/pilot</div>
+        <div class="helper">The Keeper won't open it. It goes on the file for Ada.</div>
+      </div>
+      <div class="answer">
+        <div class="wave"><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:32px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:34px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:10px"></i><i style="height:16px"></i></div>
+        <div style="text-align:right"><div class="label" style="color:var(--text)">Hold to answer</div><div class="num" style="font-size:13px;color:var(--faint);margin-top:4px">00:00 / 01:00</div></div>
+        <div class="mic"><svg class="ico"><use href="#i-microphone"/></svg></div>
+      </div>
+    </div>
+    <div class="meta"><span>Short and specific wins. A minute is plenty.</span><span style="display:flex;gap:8px;align-items:center">Type it instead <span class="key">T</span></span></div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<section class="screen" id="verdict">
+  <div class="bg"></div><div class="ray"></div><div class="vignette"></div>
+  <header class="hud">
+    <div class="mark">W<i></i>CKET</div>
+    <div class="res">
+      <div class="bar"><div class="med"><svg class="ico"><use href="#i-door"/></svg></div><div class="val">Ada Mensah</div></div>
+      <div class="bar"><div class="med solid"><svg class="ico"><use href="#i-stamper"/></svg></div><div class="val">Ruled</div></div>
+    </div>
+  </header>
+  <div class="card"><div class="card-in">
+    <div class="top"><span class="label">Ruling · Case 0417</span><svg class="ico"><use href="#i-wax-seal"/></svg></div>
+    <h2 class="display">Access<br/>granted</h2>
+    <div class="score">
+      <div class="row"><span class="label">Keeper's score</span><span class="num" style="font-size:15px">88 / 100</span></div>
+      <div class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="half"></i><i></i></div>
+    </div>
+    <p class="feedback serif">You said exactly what you want from Ada and backed it with a link. That is what this door is kept for.</p>
+    <div class="label" style="margin-top:22px">For the conversation ahead</div>
+    <ul class="tips"><li><svg class="ico"><use href="#i-quill-ink"/></svg>Keep your first message to three lines.</li><li><svg class="ico"><use href="#i-quill-ink"/></svg>Lead with the one number that matters.</li></ul>
+    <div class="stamp">Granted</div>
+    <div class="sig"><span class="label" style="letter-spacing:.16em">Stamped by the Keeper</span><span class="num">29.11 · 23:49</span></div>
+  </div></div>
+  <div class="side">
+    <div class="label">What happens next</div>
+    <h3>Ada has your case.<br/>Watch your inbox.</h3>
+    <div class="next">
+      <div class="plate trim"><div class="med lg"><svg class="ico"><use href="#i-paper-plane"/></svg></div><div><b>Ada is told right now</b><span>By email and a pinned Telegram message.</span></div></div>
+      <div class="plate trim"><div class="med lg"><svg class="ico"><use href="#i-envelope"/></svg></div><div><b>Replies come in one thread</b><span>Answer it like any email. The Keeper passes it on.</span></div></div>
+      <div class="plate trim"><div class="med lg"><svg class="ico"><use href="#i-padlock"/></svg></div><div><b>Your address stays private</b><span>Until you've both written back.</span></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-p plain">Done</button>
+      <button class="btn btn-g plain">Get your own door</button>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<section id="study">
+  <div><span>Brass (current)</span><iframe src="a-noir.html#door"></iframe></div>
+  <div><span>Oxblood</span><iframe src="a-noir.html#door:c-ox"></iframe></div>
+  <div><span>Lamp white</span><iframe src="a-noir.html#door:c-lamp"></iframe></div>
+  <div><span>Jade</span><iframe src="a-noir.html#door:c-jade"></iframe></div>
+</section>
+
+<script src="icons.js"></script>
+<script>
+  const [id, theme] = (location.hash || "#door").slice(1).split(":");
+  if (theme) document.body.classList.add(theme);
+  document.getElementById(id).classList.add("on");
+</script>
+</body>
+</html>

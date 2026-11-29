@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=block" rel="stylesheet" />
+<style>
+  @font-face { font-family: "BS"; src: url(bs800.woff) format("woff"); font-weight: 800; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #050504; }
+  .f { position: relative; width: 1920px; height: 1080px; overflow: hidden; display: none; }
+  .f.on { display: block; }
+  :root { --osd: #ffb35c; --osd-dim: rgba(255, 179, 92, 0.55); }
+  .plate { position: absolute; inset: 0; background: url(f0.5.png) center / cover; filter: grayscale(1) contrast(1.25) brightness(0.8); }
+  /* sodium grade, not teal: amber multiplied into the shadows */
+  .grade { position: absolute; inset: 0; background: #ff8a2a; mix-blend-mode: multiply; opacity: 0.38; }
+  .flood { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, #d8661c, #7a2a0a 80%); mix-blend-mode: hard-light; opacity: 0.85; }
+  /* CRT phosphor stripes (vertical, like the reference) + scanlines */
+  .stripes { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 5px); mix-blend-mode: multiply; }
+  .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 4px); }
+  .band { position: absolute; left: 0; right: 0; top: 612px; height: 34px; background: linear-gradient(180deg, transparent, rgba(255, 200, 140, 0.16), transparent); filter: blur(2px); }
+  .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.85)); }
+  .bars::before, .bars::after { content: ""; position: absolute; left: 0; right: 0; height: 120px; background: #050504; z-index: 9; }
+  .bars::before { top: 0; } .bars::after { bottom: 0; }
+
+  .osd { position: absolute; font-family: VT323, monospace; color: var(--osd); text-shadow: 0 0 6px rgba(255, 160, 70, 0.75), 0 0 18px rgba(255, 120, 40, 0.35); letter-spacing: 0.06em; line-height: 0.95; z-index: 5; }
+  .s { font-size: 44px; } .m { font-size: 56px; }
+  /* viewfinder: dotted rounded frame + crosshair + rings */
+  .vf { position: absolute; left: 300px; top: 230px; width: 1320px; height: 620px; border: 3px dotted var(--osd); border-radius: 46px; opacity: 0.9; filter: drop-shadow(0 0 6px rgba(255, 150, 60, 0.7)); z-index: 4; }
+  .hline, .vline { position: absolute; background: repeating-linear-gradient(90deg, var(--osd) 0 3px, transparent 3px 6px); opacity: 0.85; filter: drop-shadow(0 0 5px rgba(255, 150, 60, 0.7)); z-index: 4; }
+  .hline { left: 300px; right: 300px; top: 540px; height: 3px; }
+  .vline { left: 958px; top: 170px; bottom: 170px; width: 3px; background: repeating-linear-gradient(180deg, var(--osd) 0 3px, transparent 3px 6px); }
+  .ring { position: absolute; border: 3px dotted var(--osd); border-radius: 50%; filter: drop-shadow(0 0 5px rgba(255, 150, 60, 0.7)); z-index: 4; }
+  /* the one word: soft, bloomed, slightly doubled like a bad tracking head */
+  .word { position: absolute; left: 0; right: 0; top: 452px; text-align: center; font-family: BS; font-weight: 800; font-size: 200px; letter-spacing: 0.02em; color: #f7efe2; z-index: 6;
+    filter: blur(1.6px); text-shadow: 6px 0 0 rgba(255, 90, 40, 0.35), -5px 0 0 rgba(120, 200, 255, 0.18), 0 0 30px rgba(255, 230, 200, 0.6), 0 0 80px rgba(255, 170, 90, 0.4); }
+  .sub { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-family: VT323; font-size: 40px; color: rgba(255, 236, 210, 0.9); letter-spacing: 0.04em; z-index: 6; text-shadow: 0 0 8px rgba(0, 0, 0, 0.9); }
+  .sub b { color: var(--osd); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<!-- Beat 1 (0:00–0:01.5): the world, seen through the Keeper's lens -->
+<section class="f bars" id="a">
+  <div class="plate"></div><div class="grade"></div><div class="stripes"></div><div class="scan"></div><div class="band"></div><div class="vig"></div>
+  <div class="vf"></div><div class="hline"></div><div class="vline"></div>
+  <div class="ring" style="left:944px;top:526px;width:32px;height:32px"></div>
+  <div class="ring" style="left:604px;top:404px;width:26px;height:26px"></div>
+  <div class="ring" style="left:1258px;top:612px;width:26px;height:26px"></div>
+  <div class="osd m" style="left:150px;top:150px">DOOR 01</div>
+  <div class="osd s" style="left:150px;top:204px">PLAY &#9654;</div>
+  <div class="osd s" style="left:150px;top:248px">-0:00:02</div>
+  <div class="osd m" style="left:50%;transform:translateX(-50%);top:150px">ALLEY CAM</div>
+  <div class="osd m" style="right:150px;top:150px;text-align:right">KNOCKS</div>
+  <div class="osd s" style="right:150px;top:204px;text-align:right">4,812</div>
+  <div class="osd s" style="right:150px;top:248px;text-align:right;color:var(--osd-dim)">UNREAD</div>
+  <div class="word">KNOCK, KNOCK.</div>
+  <div class="sub"><b>THE KEEPER:</b> every day, the whole world knocks on your door.</div>
+</section>
+
+<!-- Beat 2 (cut on the downbeat): signal floods amber, one word -->
+<section class="f bars" id="b">
+  <div class="plate" style="filter:grayscale(1) contrast(1.4) brightness(.55) blur(1px)"></div><div class="flood"></div><div class="stripes" style="background:repeating-linear-gradient(90deg,rgba(0,0,0,.5) 0 2px,transparent 2px 5px)"></div><div class="scan"></div><div class="vig"></div>
+  <div class="osd m" style="left:150px;top:150px">PLAY</div>
+  <div class="osd s" style="left:150px;top:204px;color:var(--osd-dim)">LINE 2</div>
+  <div class="osd s" style="right:150px;top:150px;text-align:right">SP 0:00:03</div>
+  <div class="word" style="top:440px">NOISE.</div>
+  <div class="osd s" style="left:0;right:0;text-align:center;top:690px;color:rgba(255,220,180,.7)">--- --- --. ---- --:--</div>
+  <div class="sub"><b>THE KEEPER:</b> most of it... is noise.</div>
+</section>
+
+<script>document.getElementById((location.hash || "#a").slice(1)).classList.add("on");</script>
+</body>
+</html>
