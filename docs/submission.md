@@ -9,7 +9,7 @@
 
 - [ ] Make the repo public: https://github.com/thatastral/wicket (it is private now).
 - [ ] Post on X, Bluesky, LinkedIn or Reddit tagging **@flydotio**, with the film attached. Paste that post's link into the form.
-- [ ] Upload the launch film (YouTube unlisted or Loom), then replace `[video link]` in the last answer. File: `video/exports/wicket-launch-rainy.mp4`
+- [ ] Upload the launch film (YouTube unlisted or Loom), then replace `[video link]` in the last answer. File: `video/exports/wicket-launch-c.mp4`
 - [ ] Friends test the live app at https://wicket-b63id.sprites.app (see "For testers" below).
 - [ ] Final check, then submit.
 

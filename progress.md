@@ -27,3 +27,9 @@ Newest first. Mirror status changes to the Notion tracker.
 - Mobile and desktop parity pass (from the mobile audit): landing door centred on portrait screens; papers sit above the on-screen keyboard and scroll instead of clipping; iPhone safe areas; office nav on its own row on phones; case-file Keeper panel shown on every screen; rule fields grow to show the whole rule; 44px tap targets; 13px minimum body text; door loader shows progress; subtitle hidden during the question on every screen (the card shows it).
 - Speed: scene textures 54.7MB → 14.5MB (512px, q72), waiting jazz 1.2MB → 0.6MB, week-long cache on /assets, office scene preloads while the visitor is at the door. Keeper's first reading on gemini-3.1-flash-lite (main model as backup), AssemblyAI polled every 0.5s. Live: question in 12s (was 23s), ruling in 17.5s (was 33s).
 - Copy: "Surfaced" stamp → "Granted"; clearer labels (Inbox, Alerts, For you, In progress, All, Continue, Submit my case, Type it instead).
+
+## 2026-11-29 (night)
+- Direction C (arcade noir) rolled out everywhere: visitor flow, office, landing (with FAQ), 404, emails, Telegram text, OG image/video, favicon and app icons, docs. New logo (Lilita wordmark, lit wicket door as the I). Old UI kept on branch `ui-v1-noir` / tag `v1-noir-ui`.
+- Story: the Keeper is the AI agent. Hackathon/tech mentions kept to the landing footer, one FAQ answer, the film end card, README and submission docs.
+- Launch film re-cut as `video/exports/wicket-launch-c.mp4` (VHS opening, new UI, Keeper lower-third). v1 kept as `wicket-launch-v1-noir.mp4`.
+- Deployed and verified live: e2e plea → question (12s) → ruling, owner and visitor emails sent.

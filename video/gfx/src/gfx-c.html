@@ -1,0 +1,136 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* Direction C, "arcade noir": Lilita One titles with a dark outline + drop, Rubik body,
+   jade #4fd18b primary, gold #ffd25a accents, cream #f6ecd6 text. The VHS opening uses VT323
+   for its on-screen display and Big Shoulders for the one bloomed word. */
+@font-face{font-family:Lilita;src:url(lilita.woff2)}
+@font-face{font-family:Rubik;src:url(rubik-400.woff2);font-weight:400}
+@font-face{font-family:Rubik;src:url(rubik-500.woff2);font-weight:500}
+@font-face{font-family:Rubik;src:url(rubik-600.woff2);font-weight:600}
+@font-face{font-family:Rubik;src:url(rubik-700.woff2);font-weight:700}
+@font-face{font-family:Rubik;src:url(rubik-800.woff2);font-weight:800}
+@font-face{font-family:VT;src:url(VT323-Regular.ttf)}
+@font-face{font-family:BS;src:url(bs800.woff);font-weight:800}
+:root{--ink:#14100c;--jade:#4fd18b;--gold:#ffd25a;--cream:#f6ecd6;--osd:#ffb35c;--osd-dim:rgba(255,179,92,.55)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;background:transparent;overflow:hidden}
+#root{position:absolute;inset:0}
+.game{font-family:Lilita;color:var(--cream);-webkit-text-stroke:.075em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .07em 0 var(--ink))}
+
+/* ---- VHS OSD ---- */
+.osd{position:absolute;font-family:VT;color:var(--osd);text-shadow:0 0 6px rgba(255,160,70,.75),0 0 18px rgba(255,120,40,.35);letter-spacing:.06em;line-height:.95;white-space:nowrap}
+.osd.s{font-size:44px}.osd.m{font-size:56px}.osd.dim{color:var(--osd-dim)}
+.tri{display:inline-block;width:0;height:0;border-left:22px solid var(--osd);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:12px;vertical-align:-1px;filter:drop-shadow(0 0 5px rgba(255,150,60,.8))}
+.vf{position:absolute;border:3px dotted var(--osd);border-radius:46px;opacity:.9;filter:drop-shadow(0 0 6px rgba(255,150,60,.7))}
+.hl,.vl{position:absolute;opacity:.8;filter:drop-shadow(0 0 5px rgba(255,150,60,.7))}
+.hl{height:3px;background:repeating-linear-gradient(90deg,var(--osd) 0 3px,transparent 3px 7px)}
+.vl{width:3px;background:repeating-linear-gradient(180deg,var(--osd) 0 3px,transparent 3px 7px)}
+.ring{position:absolute;border:3px dotted var(--osd);border-radius:50%;filter:drop-shadow(0 0 5px rgba(255,150,60,.7))}
+.vsub{position:absolute;left:0;right:0;top:872px;text-align:center;font-family:VT;font-size:42px;color:rgba(255,236,210,.92);letter-spacing:.04em;text-shadow:0 0 8px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
+.vsub b{color:var(--osd);font-weight:400;text-shadow:0 0 6px rgba(255,160,70,.6),0 0 8px rgba(0,0,0,.9)}
+/* the one word: soft, bloomed, slightly doubled like a bad tracking head */
+.bloom{position:absolute;left:0;right:0;top:440px;text-align:center;font-family:BS;font-weight:800;font-size:200px;letter-spacing:.02em;color:#f7efe2;line-height:1.1;
+  filter:blur(1.6px);text-shadow:6px 0 0 rgba(255,90,40,.35),-5px 0 0 rgba(120,200,255,.18),0 0 30px rgba(255,230,200,.6),0 0 80px rgba(255,170,90,.4)}
+
+/* ---- textures for ffmpeg ---- */
+.stripes{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0 2px,transparent 2px 5px)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 4px)}
+.band{position:absolute;left:0;right:0;top:13px;height:34px;background:linear-gradient(180deg,transparent,rgba(255,200,140,.2),transparent);filter:blur(2px)}
+.floodg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#d8661c,#7a2a0a 80%)}
+
+/* ---- direction C graphics ---- */
+.sub{position:absolute;left:0;right:0;top:868px;text-align:center;font:500 30px/1.2 Rubik;color:var(--cream);text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8)}
+.sub b{color:var(--jade);font-weight:700;letter-spacing:.04em}
+.blk{position:absolute;max-width:900px}
+.blk .k{font:700 22px/1 Rubik;letter-spacing:.16em;text-transform:uppercase;color:var(--jade);text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.blk .t{font-size:96px;line-height:1;margin-top:10px;letter-spacing:.005em}
+.blk .l{font:600 18px/1 Rubik;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:16px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.lt{position:absolute;left:120px;top:652px;display:flex;gap:20px;align-items:stretch;padding:18px 30px 20px 20px;border-radius:16px;background:linear-gradient(90deg,rgba(20,16,12,.78),rgba(20,16,12,.35) 80%,rgba(20,16,12,0))}
+.lt .bar{width:9px;border-radius:5px;background:linear-gradient(180deg,#7fe6ad,var(--jade) 50%,#2f9e63);box-shadow:0 0 18px rgba(79,209,139,.55)}
+.lt .t{font-size:62px;line-height:1;letter-spacing:.01em}
+.lt .l{font:500 27px/1.2 Rubik;color:var(--cream);margin-top:10px;opacity:.92}
+.lt .l b{color:var(--jade);font-weight:600}
+.tech{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+.tech .k{font-size:54px;line-height:1}
+.tech .l{font:500 27px/1.65 Rubik;color:var(--cream);max-width:1400px;text-shadow:0 2px 10px rgba(0,0,0,.95)}
+.tech .l b{color:var(--gold);font-weight:700}
+.word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:220px;line-height:1;letter-spacing:-.01em;transform:translateY(-40px)}
+.word .door{position:relative;display:inline-block;width:.4em;height:.7em;margin:0 .035em .105em;border:.075em solid var(--ink);border-radius:.2em .2em .05em .05em;background:linear-gradient(180deg,#8a5532,#4a2a16);box-shadow:inset 0 .04em 0 rgba(255,255,255,.25)}
+.word .door i{position:absolute;bottom:.03em;left:50%;width:.16em;height:.34em;transform:translateX(-50%);border-radius:.04em;background:linear-gradient(180deg,#fff2bd,#ffd25a);box-shadow:0 0 .25em rgba(255,210,90,.9),0 0 .55em rgba(255,180,60,.55)}
+.word .row{display:inline-flex;align-items:flex-end}
+.tag{position:absolute;left:0;right:0;top:668px;text-align:center;font:600 26px/1 Rubik;letter-spacing:.3em;color:rgba(246,236,214,.88)}
+.built{position:absolute;left:0;right:0;top:838px;text-align:center;font:500 21px/1 Rubik;letter-spacing:.06em;color:rgba(246,236,214,.62)}
+.built b{color:var(--jade);font-weight:600}
+.built i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--jade);margin:0 14px 3px 0;box-shadow:0 0 10px rgba(79,209,139,.8)}
+
+/* ---- product screens (C2 renders) floating on their own blurred light ---- */
+.scr{position:absolute;inset:0;background:var(--ink);overflow:hidden}
+.scr .bg{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(46px) brightness(.34) saturate(.9)}
+.scr .glow{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at var(--gx) 48%,rgba(79,209,139,.10),transparent 70%)}
+.scr .p{position:absolute;width:992px;height:620px;border-radius:20px;overflow:hidden;background-size:cover;background-position:center;
+  box-shadow:0 0 0 2px rgba(246,236,214,.13),0 0 0 5px rgba(20,16,12,.9),0 50px 110px rgba(0,0,0,.75),0 0 140px rgba(255,210,90,.07)}
+</style></head><body><div id="root"></div>
+<script>
+const R = document.getElementById("root");
+let [kind, ...rest] = decodeURIComponent(location.hash.slice(1)).split("|");
+const tri = `<span class="tri"></span>`;
+const o = (cls, style, txt) => `<div class="osd ${cls}" style="${style}">${txt}</div>`;
+if (kind === "osd") {
+  const [layout, tc] = rest;
+  let h = "";
+  if (layout === "s1") {
+    // shot 1: the Keeper's lens on the street. The notification stack lives top-right, so the
+    // counter sits under ALLEY CAM and the viewfinder starts below it.
+    h += `<div class="vf" style="left:300px;top:282px;width:1320px;height:568px"></div>
+      <div class="hl" style="left:300px;width:1320px;top:565px"></div>
+      <div class="vl" style="left:958px;top:282px;height:568px"></div>
+      <div class="ring" style="left:944px;top:551px;width:32px;height:32px"></div>
+      <div class="ring" style="left:604px;top:430px;width:26px;height:26px"></div>
+      <div class="ring" style="left:1180px;top:690px;width:26px;height:26px"></div>`;
+    h += o("m", "left:150px;top:152px", "DOOR 01");
+    h += o("s", "left:150px;top:206px", "PLAY" + tri);
+    h += o("s", "left:150px;top:250px", tc);
+    h += o("m", "left:0;right:0;text-align:center;top:152px", "ALLEY CAM");
+    h += o("s", "left:0;right:0;text-align:center;top:206px", `KNOCKS 4,812 <span style="color:var(--osd-dim)">UNREAD</span>`);
+  }
+  if (layout === "s2") {
+    h += o("m", "left:150px;top:152px", "PLAY" + tri);
+    h += o("s dim", "left:150px;top:206px", "LINE 2");
+    h += o("s", "left:0;right:0;text-align:center;top:156px", "SP " + tc);
+  }
+  if (layout === "s3") {
+    h += o("m", "left:150px;top:152px", "PLAY" + tri);
+    h += o("s dim", "left:150px;top:206px", "LINE 3");
+    h += o("s", "left:0;right:0;text-align:center;top:156px", "SP " + tc);
+    h += o("s", "left:150px;top:760px", "KNOCKS");
+    h += o("s dim", "left:150px;top:804px", "4,812 UNREAD");
+  }
+  if (layout === "flood") {
+    h += o("m", "left:150px;top:152px", "PLAY");
+    h += o("s dim", "left:150px;top:206px", "LINE 3");
+    h += o("s", "right:150px;top:156px;text-align:right", "SP " + tc);
+    h += o("s", "left:0;right:0;text-align:center;top:690px;color:rgba(255,220,180,.7)", "--- --- --. ---- --:--");
+  }
+  R.innerHTML = h;
+}
+if (kind === "vsub") R.innerHTML = `<div class="vsub"><b>THE KEEPER:</b> ${rest[0]}</div>`;
+if (kind === "bloom") R.innerHTML = `<div class="bloom">${rest[0]}</div>`;
+if (kind === "stripes") R.innerHTML = `<div class="stripes"></div><div class="scan"></div>`;
+if (kind === "band") { document.body.style.height = "60px"; R.innerHTML = `<div class="band"></div>`; }
+if (kind === "floodg") R.innerHTML = `<div class="floodg"></div>`;
+if (kind === "sub") R.innerHTML = `<div class="sub"><b>THE KEEPER:</b> ${rest[0]}</div>`;
+if (kind === "block") {
+  const [pos, k, t, l] = rest;
+  const place = { tl: "left:120px;top:176px;text-align:left", tr: "right:120px;top:176px;text-align:right", bl: "left:120px;bottom:250px;text-align:left" }[pos];
+  R.innerHTML = `<div class="blk" style="${place}">${k ? `<div class="k">${k}</div>` : ""}<div class="t game">${t}</div>${l ? `<div class="l">${l}</div>` : ""}</div>`;
+}
+if (kind === "lt") R.innerHTML = `<div class="lt"><div class="bar"></div><div><div class="t game">THE KEEPER</div><div class="l">an <b>AI agent</b> who guards your door</div></div></div>`;
+if (kind === "tech") R.innerHTML = `<div class="tech"><div class="k game">Inside the Keeper</div><div class="l">hears with <b>AssemblyAI</b> · thinks with <b>Gemini</b> · speaks with <b>ElevenLabs</b><br>remembers in <b>Supabase</b> · writes with <b>AgentMail</b> · pings on <b>Telegram</b></div></div>`;
+if (kind === "logo") R.innerHTML = `<div class="word game"><span class="row"><span>W</span><span class="door"><i></i></span><span>CKET</span></span></div>`;
+if (kind === "tag") R.innerHTML = `<div class="tag">ONLY WHAT MATTERS GETS THROUGH.</div>`;
+if (kind === "built") R.innerHTML = `<div class="built"><i></i>Built for <b>Fly.io</b> Hacksgiving 2026</div>`;
+if (kind === "screen") {
+  const [img, cx] = rest;
+  R.innerHTML = `<div class="scr" style="--gx:${cx}px"><div class="bg" style="background-image:url(${img})"></div><div class="glow"></div>
+    <div class="p" style="left:${cx - 496}px;top:${515 - 310}px;background-image:url(${img})"></div></div>`;
+}
+</script></body></html>
