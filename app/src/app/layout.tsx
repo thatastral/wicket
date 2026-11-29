@@ -4,6 +4,11 @@ import "@fontsource/big-shoulders-display/800";
 import "@fontsource/libre-caslon-text/400";
 import "@fontsource/libre-caslon-text/700";
 import "@fontsource/cutive-mono/400";
+import "@fontsource/lilita-one/400";
+import "@fontsource/rubik/500";
+import "@fontsource/rubik/600";
+import "@fontsource/rubik/700";
+import "@fontsource/rubik/800";
 import "./globals.css";
 
 const SITE = process.env.APP_URL || "https://wicket-b63id.sprites.app";
