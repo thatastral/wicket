@@ -119,19 +119,19 @@ export async function handleTelegramUpdate(u: Update) {
   if (cmd === "/start" && code) {
     const r = await db.one<Recipient>("recipients", { telegram_link_code: code });
     if (!r) {
-      await telegram("sendMessage", { chat_id: chatId, text: "That key doesn't fit any door I know. Open the link from your Wicket office again." });
+      await telegram("sendMessage", { chat_id: chatId, text: "The Keeper here. That key doesn't fit any door I know. Open the link from your Wicket office again." });
       return;
     }
     await db.update("recipients", { id: r.id }, { telegram_chat_id: chatId });
     await telegram("sendMessage", {
       chat_id: chatId,
-      text: `Splendid. This chat is now on file for ${r.display_name}'s wicket. When a case gets stamped, I'll send word here and pin it until you've answered.\n\nSo you never miss one: long-press this chat in your chat list and choose Pin, and keep notifications on for it.`,
+      text: `The Keeper here, Wicket's AI agent. Splendid: this chat is now on file for ${r.display_name}'s wicket. When a case gets stamped, I'll send word here and pin it until you've answered.\n\nSo you never miss one: long-press this chat in your chat list and choose Pin, and keep notifications on for it.`,
     });
     return;
   }
   await telegram("sendMessage", {
     chat_id: chatId,
-    text: "I only deliver stamped cases here. To connect, use the Telegram link in your Wicket office.",
+    text: "The Keeper here, Wicket's AI agent. I only deliver stamped cases here. To connect, use the Telegram link in your Wicket office.",
   });
 }
 

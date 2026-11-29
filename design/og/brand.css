@@ -1,0 +1,15 @@
+@font-face { font-family: "Lilita One"; src: url(../../app/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; font-weight: 500; src: url(../../app/node_modules/@fontsource/rubik/files/rubik-latin-500-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; font-weight: 600; src: url(../../app/node_modules/@fontsource/rubik/files/rubik-latin-600-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; font-weight: 700; src: url(../../app/node_modules/@fontsource/rubik/files/rubik-latin-700-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; font-weight: 800; src: url(../../app/node_modules/@fontsource/rubik/files/rubik-latin-800-normal.woff2) format("woff2"); font-display: block; }
+:root { --p: #4fd18b; --p-hi: #9cf2bf; --p-lo: #1f7a49; --p-ink: #0c2a19; --gold: #ffd25a; --line: #14100c; --cream: #f6ecd6; --ember: #d23f30; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { -webkit-font-smoothing: antialiased; font-family: Rubik, sans-serif; overflow: hidden; }
+/* The wordmark. --s is the stroke width; scale everything with font-size. */
+.logo { --s: 0.065em; display: inline-flex; align-items: flex-end; font-family: "Lilita One"; line-height: 1; letter-spacing: 0.02em; color: var(--cream);
+  -webkit-text-stroke: var(--s) var(--line); paint-order: stroke fill; filter: drop-shadow(0 var(--s) 0 var(--line)); }
+.logo .door { position: relative; display: inline-block; width: 0.42em; height: 0.7em; margin: 0 0.06em 0.105em; border: var(--s) solid var(--line); border-radius: 0.2em 0.2em 0.05em 0.05em;
+  background: linear-gradient(180deg, #8a5532, #4a2a16); box-shadow: inset 0 0.04em 0 rgba(255,255,255,.25); }
+.logo .door i { position: absolute; left: 50%; bottom: 0.04em; width: 0.17em; height: 0.36em; transform: translateX(-50%); border-radius: 0.04em; background: linear-gradient(180deg, #fff2bd, var(--gold));
+  box-shadow: 0 0 0.25em rgba(255,210,90,.9), 0 0 0.55em rgba(255,180,60,.6); }

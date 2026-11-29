@@ -152,7 +152,7 @@ async function notify(job: Job) {
       const sent = await telegram<{ message_id: number }>("sendMessage", {
         chat_id: r.telegram_chat_id,
         parse_mode: "HTML",
-        text: `${flag}<b>${esc(s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`)}</b>\n\n${esc(s.summary ?? "")}\n\n<i>From ${esc(s.visitor_name)} · passed the Keeper</i>`,
+        text: `${flag}<b>${esc(s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`)}</b>\n\n${esc(s.summary ?? "")}\n\n<i>From ${esc(s.visitor_name)}. Stamped by the Keeper, Wicket's AI agent.</i>`,
         link_preview_options: { is_disabled: true },
         reply_markup: link.startsWith("https://")
           ? { inline_keyboard: [[{ text: "Open the case", url: link }]] }

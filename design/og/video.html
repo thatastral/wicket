@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="brand.css">
+<style>
+  html,body{width:1200px;height:630px;background:#0d0a08}
+  .stage{position:relative;width:1200px;height:630px;overflow:hidden;background:#0d0a08}
+  .bg{position:absolute;left:150px;top:-40px;width:1300px;height:670px;background:url(door-bg.jpg) center/cover;filter:saturate(1.15) brightness(1.15);transform-origin:52% 55%}
+  .bg .lit{position:absolute;left:43.75%;top:53.9%;width:6.5%;height:28.8%;background:linear-gradient(180deg,rgba(255,220,130,.05),rgba(255,200,90,.16));box-shadow:inset 0 0 10px rgba(255,225,140,.55),0 0 16px rgba(255,200,90,.5),0 0 40px rgba(255,170,60,.25);mix-blend-mode:screen;opacity:var(--lit,1)}
+  .bg .halo{position:absolute;left:47.1%;top:68%;width:30%;height:58%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,200,90,.26),rgba(255,170,60,.08) 50%,transparent);mix-blend-mode:screen;opacity:var(--lit,1)}
+  .bg .spill{position:absolute;left:47.1%;top:86%;width:22%;height:12%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,210,110,.5),transparent);mix-blend-mode:screen;opacity:var(--lit,1)}
+  .shade{position:absolute;inset:0;background:
+     linear-gradient(90deg,#0d0a08 0%,rgba(13,10,8,.96) 22%,rgba(13,10,8,.7) 42%,rgba(13,10,8,.1) 62%,transparent 75%),
+     linear-gradient(0deg,rgba(13,10,8,.85) 0%,transparent 35%),
+     radial-gradient(ellipse at 75% 50%,transparent 40%,rgba(0,0,0,.45) 100%)}
+  .copy{position:absolute;left:72px;top:70px;width:640px}
+  .logo{font-size:132px}
+  .tag{margin-top:26px;font-family:"Lilita One";font-size:46px;line-height:1.02;color:#fffaf0;letter-spacing:.005em;-webkit-text-stroke:6px #14100c;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #14100c)}
+  .tag em{font-style:normal;color:var(--p)}
+  .card{position:absolute;left:72px;bottom:58px;display:flex;align-items:center;gap:20px;padding:12px 26px 12px 12px;border-radius:20px;background:linear-gradient(180deg,#2f2823,#1c1714);border:3px solid #14100c;box-shadow:inset 0 2px 0 rgba(255,255,255,.1),0 6px 0 rgba(0,0,0,.6)}
+  .thumb{width:168px;height:96px;border-radius:12px;border:3px solid #14100c;background:url(keeper-card.jpg) center 35%/cover;filter:saturate(1.2) brightness(1.25)}
+  .who{font-family:"Lilita One";font-size:27px;color:#fffaf0;line-height:1.05}
+  .what{margin-top:7px;font-family:Rubik;font-weight:600;font-size:18px;line-height:1.35;color:rgba(255,250,240,.78)}
+  .what b{color:var(--p-hi);font-weight:700}
+  .chip{position:absolute;right:56px;bottom:62px;display:flex;align-items:center;gap:12px;height:66px;padding:0 28px;border-radius:16px;background:linear-gradient(180deg,#6fe0a3,#4fd18b 55%,#3fbf7b);border:3px solid #14100c;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 #14100c;font-family:"Lilita One";font-size:32px;color:var(--p-ink)}
+  .chip svg{width:30px;height:30px}
+</style></head><body>
+<div class="stage" id="stage">
+  <div class="bg" id="bg"><div class="halo"></div><div class="lit"></div><div class="spill"></div></div>
+  <div class="shade"></div>
+  <div class="copy">
+    <span class="logo">W<span class="door"><i></i></span>CKET</span>
+    <div class="tag">Only what matters<br><em>gets through.</em></div>
+  </div>
+  <div class="card"><div class="thumb"></div><div><div class="who">Meet the Keeper</div><div class="what">An <b>AI agent</b> who guards your door. He hears<br>your case, asks one question, then rules.</div></div></div>
+  <div class="chip"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M11 6h10"/><path d="M16 6v5"/><circle cx="16" cy="19" r="8"/></svg>Knock</div>
+</div>
+<script>
+// Video frames: ?t=<seconds> of a 6 s loop. A slow push in and back, and the wicket's light flickering.
+const t=+(new URLSearchParams(location.search).get("t")||0), L=6;
+if (location.search) {
+  const z=1+0.055*(1-Math.cos(2*Math.PI*t/L))/2, dx=-14*(1-Math.cos(2*Math.PI*t/L))/2;
+  const bg=document.getElementById("bg"); bg.style.transform=`translateX(${dx}px) scale(${z})`;
+  const dips=[[1.62,.06,.25],[1.78,.05,.45],[4.10,.08,.3],[4.26,.04,.55]];
+  let lit=.88+.08*Math.sin(t*7.1)+.04*Math.sin(t*17.3);
+  for (const [c,w,v] of dips) if (Math.abs(t-c)<w) lit=Math.min(lit,v);
+  bg.style.setProperty("--lit",lit.toFixed(3));
+}
+</script></body></html>

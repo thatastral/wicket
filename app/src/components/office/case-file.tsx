@@ -1,12 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
-import { Chip, DeskShell, timeAgo } from "./desk-shell";
-import { Paper, PaperArea, PaperButton, StampMark } from "@/components/visitor/paper";
+import { Chip, DeskShell, Label, MedalRow, PanelBanner, RulingTag, UrgentTag, springIn, timeAgo } from "./desk-shell";
 import { office, SAMPLE_CASES, type CaseFile as Case } from "@/lib/client/office";
+import { Icon, type IconName } from "@/components/game/icon";
+import { GameButton, GameTag, IconTile } from "@/components/game/kit";
+
+const enter = (i = 0) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { ...springIn, delay: i * 0.05 } });
 
 /** The protected case file: what the visitor said, what the Keeper made of it, and your reply. */
 export function CaseFileView({ id }: { id: string }) {
@@ -48,194 +52,298 @@ export function CaseFileView({ id }: { id: string }) {
   };
 
   const back = (
-    <Link href={`/office${sample ? "?sample=1" : ""}`} className="inline-flex min-h-11 items-center font-type text-[13px] text-paper/65 underline underline-offset-4 hover:text-paper">
-      ← Back to the tray
+    <Link href={`/office${sample ? "?sample=1" : ""}`} className="btn-game btn-dark min-h-12! px-4! text-[18px]!">
+      <Icon name="ui-arrow-left" className="size-[1.1em]" />
+      Back to the inbox
     </Link>
   );
 
   if (error && !kase)
     return (
       <DeskShell nav={back}>
-        <Paper className="mx-auto mt-16 max-w-[520px] px-8 py-7">
-          <p className="font-display text-[28px] font-extrabold uppercase">Sealed</p>
-          <p className="mt-2 font-serif text-[16px] text-ink/75">{error}</p>
-        </Paper>
+        <motion.div {...enter()} className="panel-game relative mx-auto mt-12 max-w-[520px] p-6 pt-8">
+          <PanelBanner tone="ember" icon="wax-seal">
+            Sealed
+          </PanelBanner>
+          <h1 className="title-game-sm text-[28px] text-cream">This case file is sealed</h1>
+          <p className="mt-2 text-[16px] leading-relaxed text-cream/75">{error}</p>
+        </motion.div>
       </DeskShell>
     );
   if (!kase)
     return (
       <DeskShell nav={back}>
-        <p className="mt-24 text-center font-flourish text-[18px] text-paper/75 ">Loading the case…</p>
+        <div className="mt-24 flex flex-col items-center gap-4" role="status">
+          <IconTile icon="scroll-unfurled" tone="gold" className="size-16 motion-safe:animate-pulse" />
+          <p className="font-game text-[20px] text-cream/80">Loading the case…</p>
+        </div>
       </DeskShell>
     );
 
   const passed = kase.status === "surfaced";
-  const notifiedBy = kase.notifications.filter((n) => n.status === "sent").map((n) => n.channel.replace("visitor_email", "visitor email"));
+  const declined = kase.status === "declined";
+  const notifiedBy = kase.notifications.filter((n) => n.status === "sent").map((n) => cap(n.channel.replace("visitor_email", "visitor email")));
+  const first = kase.visitor.name.split(" ")[0];
 
   return (
     <DeskShell
       nav={back}
       aside={
-        <div className="sticky top-6 space-y-5">
-          <div className="rounded-[2px] bg-black/45 p-5">
-            <p className="font-flourish text-[17px] leading-tight text-paper/75 ">The Keeper&apos;s reading</p>
+        <div className="space-y-6 lg:sticky lg:top-6">
+          <motion.div {...enter(2)} className="panel-game relative p-5 pt-7">
+            <PanelBanner tone="gold" icon="door-watcher">
+              The Keeper&apos;s reading
+            </PanelBanner>
             {kase.verdict ? (
               <>
-                <p className="mt-2 font-display text-[44px] leading-none font-extrabold tabular-nums">
-                  {kase.verdict.score}
-                  <span className="text-[20px] text-paper/65">/100</span>
-                </p>
-                <ul className="mt-3 space-y-1.5">
+                <ul className="space-y-2.5">
                   {kase.verdict.reasons.map((r) => (
-                    <li key={r} className="font-serif text-[14px] leading-snug text-paper/80">· {r}</li>
+                    <li key={r} className="flex items-start gap-2.5 text-[15px] leading-snug text-cream/85">
+                      <Icon name={declined ? "cancel" : "checked-shield"} className={`mt-0.5 size-[18px] shrink-0 ${declined ? "text-[#ff8a7a]" : "text-jade"}`} />
+                      {r}
+                    </li>
                   ))}
                 </ul>
-                {kase.verdict.missing.length > 0 && <p className="mt-3 font-type text-[12px] text-[#ff9b8a]">Missing: {kase.verdict.missing.join(", ")}</p>}
+                {kase.verdict.missing.length > 0 && (
+                  <div className="mt-4 rounded-[12px] border-[3px] border-line bg-ember/15 p-3">
+                    <Label className="text-[#ff9b8a]!">Missing</Label>
+                    <p className="mt-1 text-[14px] text-cream/85">{kase.verdict.missing.join(", ")}</p>
+                  </div>
+                )}
               </>
             ) : (
-              <p className="mt-2 font-serif text-[14px] text-paper/70 ">No ruling. It reached you without a review.</p>
+              <p className="text-[15px] text-cream/70">No ruling. It reached you without a review.</p>
             )}
-            <p className="mt-4 border-t border-paper/10 pt-3 font-serif text-[12px] text-paper/65 ">An agent&apos;s judgement. Yours is the one that counts.</p>
-          </div>
-          <div className="rounded-[2px] bg-black/45 p-5">
-            <p className="font-flourish text-[17px] leading-tight text-paper/75 ">Delivery</p>
-            <ul className="mt-2 space-y-1">
-              {kase.notifications.length === 0 && <li className="font-type text-[13px] text-paper/70">No notifications sent.</li>}
-              {kase.notifications.map((n, i) => (
-                <li key={i} className="flex justify-between font-type text-[13px] text-paper/75">
-                  <span className="capitalize">{n.channel.replace("visitor_email", "visitor email")}</span>
-                  <span className={n.status === "sent" ? "text-[#9fd1b8]" : n.status === "failed" ? "text-[#ff9b8a]" : "text-paper/65"}>
-                    {n.status === "pending" ? `retrying (${n.attempts})` : n.status}
-                  </span>
-                </li>
-              ))}
+            <p className="mt-4 border-t-2 border-dashed border-white/10 pt-3 text-[13px] leading-snug text-cream/55">An AI agent&apos;s judgement. Yours is the one that counts.</p>
+          </motion.div>
+          <motion.div {...enter(3)} className="panel-game relative p-5 pt-7">
+            <PanelBanner tone="dark" icon="paper-plane">
+              Delivery
+            </PanelBanner>
+            <ul className="space-y-2">
+              {kase.notifications.length === 0 && <li className="text-[14px] text-cream/65">No notifications sent.</li>}
+              {kase.notifications.map((n, i) => {
+                const icon: IconName = n.channel === "telegram" ? "ui-telegram-logo" : "envelope";
+                return (
+                  <li key={i} className="flex items-center gap-3">
+                    <IconTile icon={icon} tone={n.channel === "telegram" ? "violet" : "gold"} className="size-10" />
+                    <span className="min-w-0 flex-1 font-game text-[16px] text-cream capitalize">{n.channel.replace("visitor_email", "visitor email")}</span>
+                    <GameTag tone={n.status === "sent" ? "jade" : n.status === "failed" ? "ember" : "dark"}>{n.status === "pending" ? `Retrying (${n.attempts})` : n.status === "sent" ? "Sent" : n.status === "failed" ? "Failed" : n.status}</GameTag>
+                  </li>
+                );
+              })}
             </ul>
-          </div>
+          </motion.div>
         </div>
       }
     >
-      <Paper id="case" className="relative px-9 pt-8 pb-8" tilt={0}>
-        {/* manila tab */}
-        <span aria-hidden className="absolute -top-5 left-8 h-6 w-44 rounded-t-[4px] bg-[#d9c79a]" />
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="font-flourish text-[15px] leading-tight text-ink/70 " suppressHydrationWarning>
-              Case file · {timeAgo(kase.createdAt)} · {kase.inputMode === "voice" ? "spoken" : "written"}
-            </p>
-            <h1 className="mt-1 font-display text-[44px] leading-[0.9] font-extrabold uppercase">{kase.visitor.name}</h1>
-            <p className="mt-1 font-type text-[14px] text-ink/70" title={kase.visitor.shared === false ? "Shown in full once you've both replied" : undefined}>{kase.visitor.email}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Chip tone={kase.recipientStatus}>{kase.recipientStatus === "new" ? "New" : kase.recipientStatus}</Chip>
-              {kase.urgency === "high" && <Chip tone="waiting">Time-sensitive</Chip>}
-              {notifiedBy.length > 0 && <Chip tone="live">Sent by {notifiedBy.join(", ")}</Chip>}
-            </div>
-          </div>
-          <StampMark tone={passed ? "oxblood" : "ink"}>{passed ? "Granted" : kase.status === "declined" ? "Not today" : "Received"}</StampMark>
-        </div>
-
-        <section className="mt-7">
-          <h2 className="font-flourish text-[15px] leading-tight text-ink/70 ">In brief</h2>
-          <p className="mt-2 max-w-2xl font-serif text-[19px] leading-relaxed">{kase.summary}</p>
-        </section>
-
-        {kase.extracted && (
-          <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-ink/15 py-5 sm:grid-cols-2">
-            {[
-              ["Who", kase.extracted.who],
-              ["The ask", kase.extracted.ask],
-              ["Why you", kase.extracted.whyThisPerson],
-              ["Offers", kase.extracted.offered?.join("; ") || "—"],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="font-flourish text-[15px] leading-tight text-ink/70 ">{k}</dt>
-                <dd className="mt-1 font-type text-[15px] leading-6">{v || "—"}</dd>
-              </div>
-            ))}
-            {kase.extracted.linksMentioned && kase.extracted.linksMentioned.length > 0 && (
-              <div className="sm:col-span-2">
-                <dt className="font-flourish text-[15px] leading-tight text-ink/70 ">Links mentioned</dt>
-                <dd className="mt-1 font-type text-[14px]">
-                  {kase.extracted.linksMentioned.join(", ")} <span className="text-ink/50">(not opened by the Keeper)</span>
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-
-        {kase.challenge && (
-          <section className="mt-6">
-            <h2 className="font-flourish text-[15px] leading-tight text-ink/70 ">The Keeper&apos;s question</h2>
-            <p className="mt-2 font-flourish text-[19px] leading-snug ">“{kase.challenge.question}”</p>
-            <p className="mt-2 border-l-2 border-ink/25 pl-4 font-type text-[15px] leading-6">{kase.challenge.answer ?? "No answer given."}</p>
-            {kase.proofUrl && (
-              <p className="mt-3 font-type text-[13px] leading-5 text-ink/70">
-                Proof they gave:{" "}
-                <a href={kase.proofUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-                  {kase.proofUrl}
-                </a>{" "}
-                <span className="text-ink/50">(not opened by the Keeper)</span>
+      <div className="space-y-7">
+        {/* Header: who knocked, and the ruling card */}
+        <motion.section {...enter(0)} id="case" className="panel-game relative p-5 pt-8 sm:p-7 sm:pt-9">
+          <PanelBanner icon="scroll-unfurled">Case file</PanelBanner>
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[14px] text-cream/60" suppressHydrationWarning>
+                <Icon name={kase.inputMode === "voice" ? "ui-microphone" : "ui-keyboard"} className="size-4" />
+                {kase.inputMode === "voice" ? "Spoken" : "Written"} · {timeAgo(kase.createdAt)}
               </p>
-            )}
-          </section>
+              <h1 className="title-game mt-2 text-[40px] break-words text-cream sm:text-[54px]">{kase.visitor.name}</h1>
+              <p className="mt-2 text-[15px] break-all text-cream/70" title={kase.visitor.shared === false ? "Shown in full once you've both replied" : undefined}>
+                {kase.visitor.email}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                <RulingTag status={kase.status} />
+                <Chip tone={kase.recipientStatus}>{cap(kase.recipientStatus)}</Chip>
+                {kase.urgency === "high" && <UrgentTag />}
+                {notifiedBy.length > 0 && <Chip tone="live">Sent by {notifiedBy.join(" and ")}</Chip>}
+              </div>
+            </div>
+            <RulingCard score={kase.verdict?.score ?? null} passed={passed} declined={declined} />
+          </div>
+
+          <div className="mt-7 rounded-[16px] border-[3px] border-line bg-[#191411] p-4 sm:p-5">
+            <Label>In brief</Label>
+            <p className="mt-1.5 max-w-2xl text-[16px] leading-relaxed font-semibold text-cream sm:text-[18px]">{kase.summary}</p>
+          </div>
+
+          {kase.extracted && (
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ["Who", kase.extracted.who, "door-watcher"],
+                  ["The ask", kase.extracted.ask, "chat-bubble"],
+                  ["Why you", kase.extracted.whyThisPerson, "key"],
+                  ["Offers", kase.extracted.offered?.join("; ") || "None given", "chest"],
+                ] as [string, string | undefined, IconName][]
+              ).map(([k, v, icon]) => (
+                <div key={k} className="flex gap-3 rounded-[14px] border-[3px] border-line bg-[#191411] p-3.5">
+                  <IconTile icon={icon} tone="jade" className="size-10" />
+                  <div className="min-w-0">
+                    <dt className="font-game text-[15px] text-gold">{k}</dt>
+                    <dd className="mt-0.5 text-[15px] leading-snug text-cream/85">{v || "None given"}</dd>
+                  </div>
+                </div>
+              ))}
+              {kase.extracted.linksMentioned && kase.extracted.linksMentioned.length > 0 && (
+                <div className="rounded-[14px] border-[3px] border-line bg-[#191411] p-3.5 sm:col-span-2">
+                  <dt className="font-game text-[15px] text-gold">Links mentioned</dt>
+                  <dd className="mt-0.5 text-[14px] break-all text-cream/85">
+                    {kase.extracted.linksMentioned.join(", ")} <span className="text-cream/50">(not opened by the Keeper)</span>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </motion.section>
+
+        {/* The Keeper's question */}
+        {kase.challenge && (
+          <motion.section {...enter(1)} className="panel-game relative p-5 pt-8 sm:p-7 sm:pt-9">
+            <PanelBanner tone="gold" icon="chat-bubble">
+              The Keeper&apos;s question
+            </PanelBanner>
+            <div className="flex gap-4">
+              <div className="hidden shrink-0 flex-col items-center gap-2 sm:flex">
+                <span className="block size-[88px] overflow-hidden rounded-[16px] border-[3px] border-line bg-[#0f1a14] outline-3 outline-offset-2 outline-jade">
+                  <Image src="/assets/keeper.png" alt="" width={176} height={176} className="size-full object-cover object-[50%_30%]" />
+                </span>
+                <GameTag tone="jade">The Keeper</GameTag>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[20px] leading-snug font-bold text-cream sm:text-[22px]">&ldquo;{kase.challenge.question}&rdquo;</p>
+                <div className="mt-4 rounded-[14px] border-[3px] border-line bg-[#0f0c0a] p-4 shadow-[inset_0_3px_0_rgba(0,0,0,.55)]">
+                  <Label>{first} answered</Label>
+                  <p className="mt-1 text-[16px] leading-relaxed text-cream/85">{kase.challenge.answer ?? "No answer given."}</p>
+                </div>
+                {kase.proofUrl && (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className="flex items-center gap-1.5 font-game text-[15px] text-gold">
+                      <Icon name="linked-rings" className="size-5 text-jade" />
+                      Proof they gave
+                    </span>
+                    <a href={kase.proofUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center text-[15px] font-semibold break-all text-jade-hi underline decoration-jade-hi/40 underline-offset-4 hover:decoration-jade-hi">
+                      {kase.proofUrl}
+                    </a>
+                    <GameTag tone="dark">Not opened by the Keeper</GameTag>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.section>
         )}
 
-        <section className="mt-6">
+        {/* Transcript */}
+        <motion.section {...enter(2)} className="panel-game p-4 sm:p-5">
           <button
             type="button"
             onClick={() => setShowTranscript((v) => !v)}
             aria-expanded={showTranscript}
-            className="font-type text-[13px] text-ink/70 underline underline-offset-4 hover:text-ink"
+            className="flex min-h-11 w-full items-center gap-3 rounded-[10px] text-left focus-visible:outline-3 focus-visible:outline-gold"
           >
-            {showTranscript ? "Hide" : "Read"} everything they said
+            <IconTile icon="quill-ink" tone="violet" className="size-10" />
+            <span className="flex-1 font-game text-[19px] text-cream">{showTranscript ? "Hide" : "Read"} everything they said</span>
+            <Icon name="ui-arrow-right" className={`size-5 text-cream/60 transition-transform duration-200 ${showTranscript ? "rotate-90" : ""}`} />
           </button>
           <AnimatePresence initial={false}>
             {showTranscript && (
-              <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-3 overflow-hidden font-type text-[15px] leading-7 text-ink/80">
-                {kase.transcript}
-              </motion.p>
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 38 }} className="overflow-hidden">
+                <p className="mt-4 rounded-[14px] border-[3px] border-line bg-[#0f0c0a] p-4 text-[16px] leading-7 whitespace-pre-wrap text-cream/85">{kase.transcript}</p>
+              </motion.div>
             )}
           </AnimatePresence>
-        </section>
+        </motion.section>
 
-        {kase.thread.length > 0 && (
-          <section className="mt-8 border-t border-ink/15 pt-5">
-            <h2 className="font-flourish text-[15px] leading-tight text-ink/70 ">Correspondence</h2>
-            <ol className="mt-3 space-y-3">
-              {kase.thread.map((m) => (
-                <li key={m.id} className={`max-w-[85%] rounded-[2px] px-4 py-3 ${m.author === "recipient" ? "ml-auto bg-ink text-paper" : "bg-[#e2d6b8]"}`}>
-                  <p className="font-type text-[12px] tracking-[0.14em] uppercase opacity-60" suppressHydrationWarning>
-                    {m.author === "recipient" ? "You" : m.author === "visitor" ? kase.visitor.name : "The Keeper"} · {timeAgo(m.at)}
-                    {m.channel === "email" ? " · by email" : ""}
-                  </p>
-                  <p className="mt-1 font-serif text-[15px] leading-relaxed whitespace-pre-wrap">{m.body}</p>
-                </li>
-              ))}
+        {/* Correspondence and reply */}
+        <motion.section {...enter(3)} className="panel-game relative p-5 pt-8 sm:p-7 sm:pt-9">
+          <PanelBanner icon="envelope">Your reply</PanelBanner>
+          {kase.thread.length > 0 && (
+            <ol className="mb-6 space-y-3" aria-label="Correspondence">
+              {kase.thread.map((m) => {
+                const mine = m.author === "recipient";
+                return (
+                  <li
+                    key={m.id}
+                    className={`max-w-[88%] rounded-[16px] border-[3px] border-line px-4 py-3 shadow-[0_4px_0_rgba(0,0,0,.5)] ${
+                      mine ? "ml-auto rounded-br-[6px] bg-[linear-gradient(180deg,#2f6b4a,#1f4d34)]" : "rounded-bl-[6px] bg-[linear-gradient(180deg,#3a322b,#2a231e)]"
+                    }`}
+                  >
+                    <p className="flex flex-wrap items-center gap-x-1.5 font-game text-[14px] text-cream/70" suppressHydrationWarning>
+                      {mine ? "You" : m.author === "visitor" ? kase.visitor.name : "The Keeper"} · {timeAgo(m.at)}
+                      {m.channel === "email" && (
+                        <span className="inline-flex items-center gap-1">
+                          · <Icon name="envelope" className="size-3.5" /> by email
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-wrap text-cream">{m.body}</p>
+                  </li>
+                );
+              })}
             </ol>
-          </section>
-        )}
-
-        <section className="mt-8 border-t border-ink/15 pt-5">
-          <h2 className="font-display text-[22px] font-extrabold uppercase">Your reply</h2>
-          <p className="font-serif text-[13px] text-ink/70 ">{kase.visitor.shared === false ? "Wicket delivers it by email and keeps both addresses private until you've both replied." : `Sent to ${kase.visitor.email} by email. Their reply comes back here.`}</p>
-          <div className="mt-3 rounded-[2px] border border-ink/20 bg-[#f4ecda] px-4 py-2">
-            <PaperArea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={`Write to ${kase.visitor.name.split(" ")[0]}…`} aria-label="Your reply" />
-          </div>
-          {error && <p role="alert" className="mt-2 font-serif text-[14px] text-oxblood ">{error}</p>}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-4">
-              <PaperButton tone="ghost" onClick={() => act("defer")} disabled={!!busy}>
+          )}
+          <p className="text-[14px] text-cream/65">
+            {kase.visitor.shared === false ? "Wicket delivers it by email and keeps both addresses private until you've both replied." : `Sent to ${kase.visitor.email} by email. Their reply comes back here.`}
+          </p>
+          <textarea
+            rows={4}
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            placeholder={`Write to ${first}…`}
+            aria-label="Your reply"
+            className="field-game mt-3 block resize-y px-4 py-3 leading-relaxed"
+          />
+          {error && (
+            <p role="alert" className="mt-3 flex items-center gap-2 text-[14px] font-semibold text-[#ff9b8a]">
+              <Icon name="ui-warning" className="size-4 shrink-0" />
+              {error}
+            </p>
+          )}
+          <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-2 gap-3 sm:flex">
+              <ActionButton tone="dark" icon="hourglass" onClick={() => act("defer")} disabled={!!busy}>
                 {busy === "defer" ? "Deferring…" : "Defer"}
-              </PaperButton>
-              <PaperButton tone="ghost" onClick={() => act("decline")} disabled={!!busy}>
-                {busy === "decline" ? "Declining…" : reply.trim() ? "Decline with this note" : "Decline"}
-              </PaperButton>
+              </ActionButton>
+              <ActionButton tone="dark" icon="cancel" onClick={() => act("decline")} disabled={!!busy}>
+                {busy === "decline" ? "Declining…" : reply.trim() ? "Decline with note" : "Decline"}
+              </ActionButton>
             </div>
-            <PaperButton onClick={() => act("respond")} disabled={!!busy || !reply.trim()}>
+            <GameButton icon="paper-plane" onClick={() => act("respond")} disabled={!!busy || !reply.trim()} className="w-full sm:w-auto">
               {busy === "respond" ? "Sending…" : "Send reply"}
-            </PaperButton>
+            </GameButton>
           </div>
-        </section>
-      </Paper>
+        </motion.section>
+      </div>
     </DeskShell>
   );
 }
+
+function ActionButton({ children, ...rest }: Parameters<typeof GameButton>[0] & { children: ReactNode }) {
+  return (
+    <GameButton {...rest} className="min-h-12! px-4! text-[18px]!">
+      {children}
+    </GameButton>
+  );
+}
+
+/** The score, shown like the visitor's ruling card: gold rim, medal rarity row, big number. */
+function RulingCard({ score, passed, declined }: { score: number | null; passed: boolean; declined: boolean }) {
+  const label = passed ? "Access granted" : declined ? "Not today" : "Keeper's score";
+  const rim = declined ? "bg-[linear-gradient(180deg,#ff8a7a,#d23f30_55%,#8e2219)]" : "bg-[linear-gradient(180deg,#ffe48a,#d9a43a_55%,#b3761b)]";
+  return (
+    <div className={`relative w-full shrink-0 rounded-[20px] border-[3px] border-line p-[5px] shadow-[0_6px_0_rgba(0,0,0,.55)] sm:w-[200px] ${rim}`}>
+      <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[15px] border-[3px] border-line bg-[radial-gradient(ellipse_at_50%_0%,#3a2c22,#120e0b_75%)] px-4 py-3 sm:flex-col sm:justify-start sm:gap-1 sm:px-3 sm:py-4">
+        <div className="flex flex-col gap-1.5 sm:items-center">
+          {score != null && <MedalRow score={score} className="size-5 sm:size-6" />}
+          <p className={`font-game text-[16px] sm:hidden ${declined ? "text-[#ff9b8a]" : "text-gold"}`}>{label}</p>
+        </div>
+        <div className="flex items-baseline gap-1 sm:mt-1">
+          <span className="title-game text-[52px] text-cream tabular-nums sm:text-[64px]">{score ?? "–"}</span>
+          {score != null && <span className="font-game text-[18px] text-cream/50">/100</span>}
+        </div>
+        <p className={`hidden font-game text-[16px] sm:block ${declined ? "text-[#ff9b8a]" : "text-gold"}`}>{label}</p>
+      </div>
+    </div>
+  );
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
