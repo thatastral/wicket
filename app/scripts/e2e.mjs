@@ -105,6 +105,7 @@ if (s.status === "challenge") {
     voice("answer", "The tracing design is mostly done, but we're unsure whether to record every tool call or only failures. You've shipped agent tooling at scale, so your view would save us weeks. Fifteen minutes on a call, any day next week."),
     "answer.webm",
   );
+  answer.set("proof", process.env.PROOF ?? "https://github.com/thatastral/wicket");
   await call(`/api/submissions/${id}/challenge`, { method: "POST", body: answer, headers: { "x-visitor-token": token } });
   s = await poll(id, token, (x) => x.final || x.status === "needs_text");
 }

@@ -46,7 +46,7 @@ const BEDS: Record<Ambience, { src: string; vol: number }[]> = {
   office: [
     { src: "/assets/sfx/office-rain.mp3", vol: 0.12 },
     { src: "/assets/sfx/office-tone.mp3", vol: 0.09 },
-    { src: "/assets/sfx/office-room.mp3", vol: 0.06 },
+    { src: "/assets/sfx/office-room.mp3", vol: 0.018 }, // the clock: barely there
   ],
 };
 
@@ -114,10 +114,32 @@ class Sound {
     this.bed = [];
   }
 
+  private musicEl: HTMLAudioElement | null = null;
+
+  /** Soft jazz while the Keeper reads, so the wait never feels empty. */
+  music(on: boolean) {
+    if (typeof window === "undefined") return;
+    if (on) {
+      if (!this.enabled || (this.musicEl && !this.musicEl.paused)) return;
+      const a = this.el("/assets/sfx/waiting-jazz.mp3");
+      a.loop = true;
+      a.volume = 0;
+      this.musicEl = a;
+      a.play().then(() => this.fade(a, 0.32, 1500), () => {});
+    } else if (this.musicEl) {
+      const a = this.musicEl;
+      this.musicEl = null;
+      this.fade(a, 0, 900, () => a.pause());
+    }
+  }
+
   toggle() {
     this.enabled = !this.enabled;
     localStorage.setItem(KEY, this.enabled ? "on" : "off");
-    if (!this.enabled) this.stopAmbience(false);
+    if (!this.enabled) {
+      this.stopAmbience(false);
+      this.music(false);
+    }
     else if (this.bedName) this.ambience(this.bedName);
     return this.enabled;
   }
@@ -138,63 +160,52 @@ class Sound {
 export const sfx = new Sound();
 
 /**
- * The Keeper's voice: ElevenLabs on the server, cached per line. Only fixed lines or a
- * submission's own Keeper lines can be spoken, so the endpoint can't be used as free TTS.
+ * The Keeper's voice: only his pre-recorded lines (public/assets/voice). Nothing is
+ * generated while a visitor waits, so there is no lag, no cost and no stand-in voice.
  */
-export type VoiceRequest =
-  | { line: string }
-  | { file: string }
-  | { submissionId: string; token: string; kind: "challenge" | "verdict" | "greeting" };
+export type VoiceRequest = { line: string } | { file: string };
 
 let voiceEl: HTMLAudioElement | null = null;
+const voices = new Map<string, HTMLAudioElement>();
 
-/** Let the line he's already saying finish (up to a few seconds) rather than talking over himself. */
-function waitForCurrent(maxMs = 4000) {
-  const cur = voiceEl;
-  if (!cur || cur.paused || cur.ended) return Promise.resolve();
-  return new Promise<void>((resolve) => {
-    const t = setTimeout(resolve, maxMs);
-    cur.addEventListener("ended", () => (clearTimeout(t), resolve()), { once: true });
-  });
-}
-
-async function playUrl(url: string, revoke = false) {
-  await waitForCurrent();
-  return new Promise<boolean>((resolve) => {
-    voiceEl?.pause();
-    const a = new Audio(url);
-    a.volume = 1;
-    voiceEl = a;
-    a.onended = () => revoke && URL.revokeObjectURL(url);
-    a.onerror = () => resolve(false);
-    a.play().then(() => resolve(true), () => resolve(false));
-  });
+/** Load every line up front so each plays the instant it's needed. */
+export function preloadVoices(names: string[]) {
+  if (typeof window === "undefined") return;
+  for (const n of names) {
+    if (voices.has(n)) continue;
+    const a = new Audio(`/assets/voice/${n}.mp3`);
+    a.preload = "auto";
+    voices.set(n, a);
+  }
 }
 
 /**
- * The Keeper speaks. His fixed lines are pre-recorded (ElevenLabs, his designed voice) and
- * ship with the app, so they play with no key. Lines written for one visitor's case are
- * rendered on the server through the ElevenLabs connector and cached there.
+ * The Keeper speaks. onStart fires the moment his voice begins (or straight away when
+ * sound is off or the file fails), so the subtitle and the voice always land together.
  */
-export async function speak(req: VoiceRequest) {
-  if (!sfx.enabled || typeof window === "undefined") return;
-  if ("file" in req) {
-    await playUrl(`/assets/voice/${req.file}.mp3`);
-    return;
-  }
-  if ("line" in req && (await playUrl(`/assets/voice/${req.line}.mp3`))) return;
-  try {
-    const res = await fetch("/api/voice", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(req),
-    });
-    if (!res.ok) return;
-    await playUrl(URL.createObjectURL(await res.blob()), true);
-  } catch {
-    // Subtitles carry the line regardless.
-  }
+export function speak(req: VoiceRequest, onStart?: () => void) {
+  const name = "file" in req ? req.file : req.line;
+  let started = false;
+  const begin = () => {
+    if (!started) {
+      started = true;
+      onStart?.();
+    }
+  };
+  if (!sfx.enabled || typeof window === "undefined") return begin();
+  voiceEl?.pause();
+  const cached = voices.get(name);
+  const a = cached ?? new Audio(`/assets/voice/${name}.mp3`);
+  if (!cached) voices.set(name, a);
+  a.currentTime = 0;
+  a.volume = 1;
+  voiceEl = a;
+  a.onplaying = begin;
+  a.onerror = begin;
+  a.play().catch(begin);
+  setTimeout(begin, 700); // never hold a subtitle back for long
 }
+
 export function hush() {
   voiceEl?.pause();
 }

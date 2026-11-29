@@ -22,6 +22,9 @@ export type VisitorCase = {
   challengeQuestion: string | null;
   challengeAnswer: string | null;
   keeperLine: string | null;
+  /** The Keeper's notes for the visitor once ruled: why, and how to make a stronger case. */
+  feedback?: string | null;
+  improve?: string[];
   final: boolean;
 };
 
@@ -42,7 +45,7 @@ async function json<T>(res: Response): Promise<T> {
 export interface Gate {
   submit(input: { name: string; email: string; audio?: Blob; text?: string; heard?: string }): Promise<{ session: Session; case: VisitorCase }>;
   poll(s: Session): Promise<VisitorCase>;
-  answer(s: Session, input: { audio?: Blob; text?: string; heard?: string }): Promise<VisitorCase>;
+  answer(s: Session, input: { audio?: Blob; text?: string; heard?: string; proof: string }): Promise<VisitorCase>;
   writeInstead(s: Session, text: string): Promise<VisitorCase>;
 }
 
@@ -70,8 +73,9 @@ export function liveGate(slug: string): Gate {
       );
       return r.submission;
     },
-    async answer(s, { audio, text }) {
+    async answer(s, { audio, text, proof }) {
       const form = new FormData();
+      form.set("proof", proof);
       if (audio) form.set("audio", fileFor(audio));
       if (text) form.set("text", text);
       const r = await json<{ submission: VisitorCase }>(
@@ -133,6 +137,12 @@ export function demoGate(recipientName: string): Gate {
         set({
           status: good ? "surfaced" : "declined",
           final: true,
+          feedback: good
+            ? `You said exactly what you wanted from ${recipientName} and backed it with a link. That is what this door is kept for.`
+            : "The answer stayed general: it didn't say what you want, or why it should be this person.",
+          improve: good
+            ? ["Keep the first message to three lines.", "Lead with the one number that matters."]
+            : ["Name the one thing you want, in one sentence.", "Say why this person, not anyone else.", "Link something real that backs it up."],
           keeperLine: good
             ? `Stamped and filed. Your case goes on ${recipientName}'s pile tonight. I promise a reading, not a reply.`
             : "I'm afraid that answer wouldn't satisfy the house. Be specific about what you need, and knock again another day.",

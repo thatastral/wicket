@@ -14,7 +14,8 @@ import { LiveWords, RecorderBar } from "./recorder";
 import { useRecorder } from "@/lib/client/use-recorder";
 import { demoGate, GateError, liveGate, type Session, type VisitorCase } from "@/lib/client/gate";
 import { KEEPER_LINES, type KeeperLineKey } from "@/lib/keeper-lines";
-import { sfx, speak, hush } from "@/lib/sound";
+import { sfx, speak, hush, preloadVoices } from "@/lib/sound";
+import { KeeperThinking } from "./keeper-thinking";
 
 const OfficeScene = dynamic(() => import("@/components/scenes/office/office-scene").then((m) => m.OfficeScene), { ssr: false });
 
@@ -49,13 +50,31 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
   const [settled, setSettled] = useState<"pleased" | "sorry" | null>(null);
   const rec = useRecorder();
   const readingSince = useRef(0);
+  const [since, setSince] = useState(0);
+  const [proof, setProof] = useState("");
+  const patienceSaid = useRef(false);
 
-  // The Keeper speaks: subtitle always, voice when available.
-  const say = useCallback((key: KeeperLineKey | null, text?: string) => {
-    const t = key ? KEEPER_LINES[key] : text ?? "";
-    setLine({ text: t, key: Date.now() });
-    if (key) void speak({ line: key });
+  // The Keeper speaks one of his recorded lines; the subtitle appears the moment his voice does.
+  // `text` lets a case-specific subtitle (his actual question) ride on a recorded line.
+  const say = useCallback((key: KeeperLineKey, text?: string) => {
+    const t = text ?? KEEPER_LINES[key];
+    speak({ line: key }, () => setLine({ text: t, key: Date.now() }));
   }, []);
+  const mark = () => {
+    readingSince.current = performance.now();
+    setSince(Date.now());
+  };
+
+  // Every recorded line is loaded once, up front, so none of them lags.
+  useEffect(() => {
+    preloadVoices([...Object.keys(KEEPER_LINES), "demo-challenge-brief", "demo-challenge-ten", "demo-surfaced", "demo-declined"]);
+  }, []);
+
+  // Soft jazz while he reads; silence again when he speaks his ruling or asks his question.
+  useEffect(() => {
+    sfx.music(stage === "reading" || stage === "deliberating" || stage === "sending");
+    return () => sfx.music(false);
+  }, [stage]);
 
   // Arrival: the room settles, then he asks for your details.
   useEffect(() => {
@@ -73,7 +92,6 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
   useEffect(() => {
     if (!session || !["reading", "deliberating"].includes(stage)) return;
     let alive = true;
-    let stillSaid = false;
     const tick = async () => {
       try {
         const c = await gate.poll(session);
@@ -85,11 +103,10 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           setDraft("");
           setStage("challenge");
           sfx.play("bell");
-          setLine({ text: c.challengeQuestion, key: Date.now() });
-          void speak(
-            demo
-              ? { file: c.challengeQuestion.startsWith("That is rather brief") ? "demo-challenge-brief" : "demo-challenge-ten" }
-              : { submissionId: session.id, token: session.token, kind: "challenge" },
+          const q = c.challengeQuestion;
+          speak(
+            demo ? { file: q.startsWith("That is rather brief") ? "demo-challenge-brief" : "demo-challenge-ten" } : { line: "question" },
+            () => setLine({ text: q, key: Date.now() }),
           );
           return;
         }
@@ -106,18 +123,18 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           setTimeout(() => {
             sfx.play("drawer");
             setSettled(c.status === "surfaced" ? "pleased" : "sorry");
-            setLine({ text: c.keeperLine ?? KEEPER_LINES[c.status === "surfaced" ? "surfacedSeal" : c.status === "held" ? "held" : "declinedSeal"], key: Date.now() });
-            void speak(
-              demo
-                ? { file: c.status === "surfaced" ? "demo-surfaced" : "demo-declined" }
-                : { submissionId: session.id, token: session.token, kind: "verdict" },
+            const key = c.status === "surfaced" ? "surfacedSeal" : c.status === "held" ? "held" : "declinedSeal";
+            const text = c.keeperLine ?? KEEPER_LINES[key];
+            speak(demo ? { file: c.status === "surfaced" ? "demo-surfaced" : "demo-declined" } : { line: key }, () =>
+              setLine({ text, key: Date.now() }),
             );
           }, 1100);
           return;
         }
-        if (!stillSaid && performance.now() - readingSince.current > 14000) {
-          stillSaid = true;
-          say("stillReading");
+        // One gentle word if it's taking a while. Once per case, never on a loop.
+        if (!patienceSaid.current && performance.now() - readingSince.current > 15000) {
+          patienceSaid.current = true;
+          say("patience");
         }
       } catch (err) {
         // A slip that no longer matches (or a case that's gone) won't fix itself: stop and say so.
@@ -153,7 +170,8 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
       const r = await gate.submit({ name: visitor.name, email: visitor.email, audio, text, heard: rec.heard });
       setSession(r.session);
       setKase(r.case);
-      readingSince.current = performance.now();
+      mark();
+      patienceSaid.current = false;
       setStage("reading");
       say("reading");
       sfx.play("typewriter");
@@ -172,13 +190,18 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
       setError("Answer the Keeper's question, aloud or in writing.");
       return;
     }
+    const link = proof.trim().startsWith("http") ? proof.trim() : proof.trim() ? `https://${proof.trim()}` : "";
+    if (!/^https?:\/\/[^\s.]+\.[^\s]{2,}/.test(link)) {
+      setError("Add a link that backs up your case. It's required.");
+      return;
+    }
     sfx.play("paper");
     try {
-      const c = await gate.answer(session, { audio, text, heard: rec.heard });
+      const c = await gate.answer(session, { audio, text, heard: rec.heard, proof: link });
       setKase(c);
-      readingSince.current = performance.now();
+      mark();
       setStage("deliberating");
-      say("heard");
+      say("filed");
     } catch (e) {
       setError(e instanceof GateError ? e.message : "The answer didn't reach the desk. Try again.");
     }
@@ -190,7 +213,7 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
     try {
       const c = await gate.writeInstead(session, draft.trim());
       setKase(c);
-      readingSince.current = performance.now();
+      mark();
       setStage(c.status === "deliberating" ? "deliberating" : "reading");
       say("reading");
     } catch (e) {
@@ -240,8 +263,11 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
 
       {/* The paper slid across the desk */}
       <div className="fixed inset-x-0 z-40 flex flex-col items-center gap-4 px-4" style={{ bottom: `calc(${BAR} + 18px)` }}>
+        {(stage === "reading" || stage === "deliberating" || stage === "sending") && (
+          <KeeperThinking status={kase?.status ?? "received"} stage={stage} since={since} />
+        )}
         {/* The Keeper's subtitle sits above the paper, never on it */}
-        <div className="pointer-events-none flex min-h-[44px] w-full justify-center" aria-live="polite">
+        <div className={`pointer-events-none min-h-[44px] w-full justify-center ${stage === "challenge" ? "hidden sm:flex" : "flex"}`} aria-live="polite">
           <AnimatePresence mode="wait">
             {line && (
               <motion.p
@@ -354,28 +380,54 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
           )}
 
           {(stage === "reading" || stage === "deliberating") && (
-            <Paper id="reading" className="w-full max-w-[600px] px-8 py-6" tilt={0.4}>
-              <PaperHeading kicker="Filed · awaiting the Keeper">{stage === "reading" ? "Under review" : "Deliberating"}</PaperHeading>
-              <p className="max-h-[120px] overflow-hidden font-type text-[15px] leading-[26px] text-ink/80 [mask-image:linear-gradient(#000_70%,transparent)]">
-                {kase?.transcript ?? "Transcribing what you said…"}
-              </p>
-              <div className="mt-4 flex items-center gap-3 border-t border-ink/15 pt-3 font-type text-[12px] tracking-[0.1em] text-ink/70 uppercase">
-                <Dots /> {stage === "reading" ? "The Keeper is reading against the house rules" : "The Keeper is weighing your answer"}
-              </div>
-              <p className="mt-2 font-serif text-[13px] text-ink/65 ">You can close this page. Your case is already on file.</p>
+            <Paper id="reading" className="w-full max-w-[600px] px-7 py-5" tilt={0.4}>
+              {stage === "reading" ? (
+                <>
+                  <PaperHeading kicker="Filed · the Keeper is reading">What you said</PaperHeading>
+                  <Transcript text={kase?.transcript} pending="Transcribing your words, exactly as you said them…" />
+                  <p className="mt-3 font-serif text-[13px] text-ink/65">You can close this page. Your case is on file and the answer will reach you by email.</p>
+                </>
+              ) : (
+                <>
+                  <PaperHeading kicker="Filed · you can leave now">Your case is filed</PaperHeading>
+                  {kase?.challengeQuestion && <p className="mb-1 font-type text-[12px] tracking-[0.1em] text-ink/60 uppercase">Your answer to: {kase.challengeQuestion}</p>}
+                  <Transcript text={kase?.challengeAnswer} pending="Transcribing your answer, exactly as you said it…" />
+                  <p className="mt-3 font-serif text-[14px] leading-snug text-ink/80">
+                    You can leave now. Whatever the Keeper decides, his answer and his reasons will reach you at{" "}
+                    <span className="font-type">{visitor.email || "your email"}</span>.
+                  </p>
+                </>
+              )}
             </Paper>
           )}
 
           {stage === "challenge" && kase?.challengeQuestion && (
-            <Paper id="challenge" ruled className="w-full max-w-[640px] pt-6 pr-8 pb-6 pl-16" tilt={-0.3}>
+            <Paper id="challenge" ruled className="max-h-[calc(100dvh-14vh-96px)] w-full max-w-[640px] overflow-y-auto overscroll-contain pt-5 pr-5 pb-5 pl-12 sm:pt-6 sm:pr-8 sm:pb-6 sm:pl-16" tilt={-0.3}>
               <p className="font-flourish text-[16px] leading-tight text-oxblood ">One question from the Keeper</p>
-              <h2 className="mt-2 font-flourish text-[clamp(20px,1.7vw,25px)] leading-snug text-ink ">“{kase.challengeQuestion}”</h2>
+              <h2 className="mt-2 font-flourish text-[17px] leading-snug text-ink sm:text-[clamp(20px,1.7vw,25px)]">“{kase.challengeQuestion}”</h2>
               <div className="mt-3">
                 {writing ? (
                   <PaperArea autoFocus rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your answer…" maxLength={3000} aria-label="Your answer, written" />
                 ) : (
                   <LiveWords heard={rec.heard} interim={rec.interim} placeholder={rec.state === "done" ? "Recorded." : "Answer aloud. Short and specific wins."} />
                 )}
+              </div>
+              <div className="mt-4 rounded-[3px] border-2 border-oxblood/60 bg-oxblood/[0.04] px-4 py-3">
+                <label htmlFor="proof" className="flex items-center justify-between gap-3 font-type text-[12px] tracking-[0.14em] text-oxblood uppercase">
+                  <span>Proof that backs this up</span>
+                  <span className="rounded-[2px] bg-oxblood px-1.5 py-0.5 text-[10px] text-paper">Required</span>
+                </label>
+                <input
+                  id="proof"
+                  type="url"
+                  inputMode="url"
+                  required
+                  value={proof}
+                  onChange={(e) => setProof(e.target.value)}
+                  placeholder="https://your-site.com, a post, a repo, a deck…"
+                  className="mt-2 block w-full border-0 border-b border-ink/40 bg-transparent px-0 py-1.5 font-type text-[16px] text-ink placeholder:text-ink/40 focus:border-ink focus:ring-0 focus:outline-none"
+                />
+                <p className="mt-1.5 font-serif text-[12px] text-ink/65">The Keeper won&apos;t open it. It goes on your case file for {recipient.name} to check.</p>
               </div>
               <FormError error={error} />
               <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-ink/15 pt-4">
@@ -402,50 +454,87 @@ export function VisitorJourney({ recipient, skipDoor = false }: { recipient: Rec
             </Paper>
           )}
 
-          {stage === "verdict" && kase && settled && <Verdict kase={kase} recipient={recipient} visitorEmail={visitor.email} />}
+          {stage === "verdict" && kase && settled && (
+            <Verdict
+              kase={kase}
+              recipient={recipient}
+              visitorEmail={visitor.email}
+              onRetry={() => {
+                hush();
+                setSession(null);
+                setKase(null);
+                setSettled(null);
+                setDraft("");
+                setProof("");
+                setWriting(false);
+                setError(null);
+                rec.reset();
+                setStage("speak");
+                say("listen");
+              }}
+            />
+          )}
         </AnimatePresence>
       </div>
     </main>
   );
 }
 
-function Verdict({ kase, recipient, visitorEmail }: { kase: VisitorCase; recipient: Recipient; visitorEmail: string }) {
+function Verdict({ kase, recipient, visitorEmail, onRetry }: { kase: VisitorCase; recipient: Recipient; visitorEmail: string; onRetry: () => void }) {
   const surfaced = kase.status === "surfaced";
   const held = kase.status === "held";
   return (
-    <Paper id="verdict" className="w-full max-w-[600px] px-8 pt-7 pb-6" tilt={-0.8}>
+    <Paper id="verdict" className="max-h-[62vh] w-full max-w-[600px] overflow-y-auto px-7 pt-6 pb-5" tilt={-0.8}>
       <div className="flex items-start justify-between gap-4">
-        <PaperHeading kicker={`Case file · ${recipient.name}`}>
-          {surfaced ? "On the pile" : held ? "Filed, unread" : "Not through the wicket"}
-        </PaperHeading>
+        <PaperHeading kicker={`Case file · ${recipient.name}`}>{surfaced ? "Access granted" : held ? "Filed, unread" : "Not today"}</PaperHeading>
         <StampMark tone={surfaced || held ? "oxblood" : "ink"} delay={0.05}>
           {surfaced ? "Surfaced" : held ? "Received" : "Not today"}
         </StampMark>
       </div>
       <p className="font-serif text-[16px] leading-relaxed text-ink/85">
         {surfaced ? (
-          <>
-            {recipient.name} has been notified and your case is waiting in their review pile. A confirmation is on its way to{" "}
-            <span className="font-type">{visitorEmail}</span>; any reply arrives in that same thread, and you can answer it directly.
-          </>
+          <>{recipient.name} has been notified and your case is on their desk. Any reply arrives by email, in one thread you can answer.</>
         ) : held ? (
           <>The Keeper couldn&apos;t rule tonight, so your case went to {recipient.name} as-is. Nothing was lost.</>
         ) : (
-          <>This one didn&apos;t meet {recipient.name}&apos;s rules. It&apos;s kept on file, not thrown away.</>
+          <>{kase.feedback ?? `This one didn't meet ${recipient.name}'s rules. It's kept on file, not thrown away.`}</>
         )}
       </p>
-      <p className="mt-3 font-serif text-[13px] text-ink/65 ">
-        {surfaced ? "A reading is promised. A reply isn't." : "Specific asks with a clear reason for choosing this person do best."}
+      {surfaced && kase.feedback && <p className="mt-2 font-serif text-[15px] leading-relaxed text-ink/75">{kase.feedback}</p>}
+      {kase.improve && kase.improve.length > 0 && (
+        <div className="mt-3">
+          <p className="font-type text-[12px] tracking-[0.14em] text-ink/60 uppercase">{surfaced ? "For the conversation ahead" : "To make a stronger case"}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 font-serif text-[15px] text-ink/85">
+            {kase.improve.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="mt-3 font-serif text-[13px] text-ink/65">
+        The Keeper&apos;s full notes are on their way to <span className="font-type">{visitorEmail}</span>.
       </p>
-      <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4">
-        <Link href="/" className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
-          What is Wicket?
-        </Link>
-        <Link href="/office" className="font-type text-[13px] text-ink/70 underline decoration-ink/30 underline-offset-4 hover:text-ink">
-          Get a door of your own
-        </Link>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-4">
+        {!surfaced && !held ? <PaperButton onClick={onRetry}>Try again</PaperButton> : <span />}
+        <div className="flex gap-4">
+          <Link href="/" className="font-type text-[12px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+            What is Wicket?
+          </Link>
+          <Link href="/office" className="font-type text-[12px] text-ink/60 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+            Get a door
+          </Link>
+        </div>
       </div>
     </Paper>
+  );
+}
+
+/** What was heard, in full, readable and scrollable before the Keeper rules. */
+function Transcript({ text, pending }: { text?: string | null; pending: string }) {
+  return (
+    <div className="max-h-[22vh] overflow-y-auto overscroll-contain rounded-[2px] border border-ink/15 bg-ink/[0.03] px-3 py-2" tabIndex={0} aria-label="Transcript">
+      <p className="font-type text-[15px] leading-[25px] whitespace-pre-wrap text-ink/85">{text ?? <span className="text-ink/50">{pending}</span>}</p>
+    </div>
   );
 }
 
@@ -464,16 +553,6 @@ function FormError({ error }: { error: string | null }) {
         </motion.p>
       )}
     </AnimatePresence>
-  );
-}
-
-function Dots() {
-  return (
-    <span className="inline-flex gap-1" aria-hidden>
-      {[0, 1, 2].map((i) => (
-        <motion.span key={i} className="size-1.5 rounded-full bg-ink/60" animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18 }} />
-      ))}
-    </span>
   );
 }
 

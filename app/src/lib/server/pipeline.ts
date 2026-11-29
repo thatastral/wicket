@@ -10,7 +10,7 @@ import {
   telegram,
   telegramReady,
 } from "./channels";
-import { notificationEmail, relayEmail, replyEmailBody, visitorConfirmationEmail } from "./templates";
+import { notificationEmail, relayEmail, replyEmailBody, visitorConfirmationEmail, visitorDeclinedEmail } from "./templates";
 import { contactShared } from "./views";
 import { appUrl } from "./security";
 
@@ -43,13 +43,13 @@ async function reviewLink(submissionId: string) {
 
 async function transcribe(job: Job) {
   const { submissionId, stage } = job.payload as { submissionId: string; stage: "case" | "challenge" };
-  const { s } = await load(submissionId);
+  const { s, r } = await load(submissionId);
   if (stale(s, stage === "case" ? ["received", "transcribing"] : ["challenge", "deliberating", "transcribing"])) return;
   if (stage === "challenge" && s.challenge_answer) return;
   const audio = stage === "case" ? s.audio_path : s.challenge_audio_path;
   if (!audio) throw new PermanentError("no audio on file");
   await setSub(s.id, { status: "transcribing" });
-  const text = await transcribeFile(audio);
+  const text = await transcribeFile(audio, { names: [r.display_name, r.slug, s.visitor_name] });
   if (stage === "case") {
     await setSub(s.id, { transcript: text, status: "evaluating" });
     await db.insert("messages", { submission_id: s.id, author: "visitor", channel: "voice", body: text });
@@ -95,13 +95,23 @@ async function rule(job: Job) {
   const surfaced = ruling.verdict.decision === "qualify";
   await setSub(s.id, {
     status: surfaced ? "surfaced" : "declined",
-    verdict: { ...ruling.verdict, headline: ruling.headline?.replace(/["“”]/g, "").slice(0, 90) },
+    verdict: {
+      ...ruling.verdict,
+      headline: ruling.headline?.replace(/["“”]/g, "").slice(0, 90),
+      feedback: ruling.feedback?.slice(0, 800),
+      improve: (ruling.improve ?? []).slice(0, 3).map((x) => x.slice(0, 140)),
+    },
     summary: ruling.summary,
     keeper_line: ruling.keeperLine,
     urgency: ruling.urgency,
   });
   await db.insert("messages", { submission_id: s.id, author: "keeper", channel: "text", body: ruling.keeperLine });
   if (surfaced) await escalate(s.id, r);
+  else if (emailReady()) {
+    // Not today: the visitor still hears back, with why and what would make a stronger case.
+    const n = await db.insertIgnore<{ id: string }>("notifications", { submission_id: s.id, channel: "visitor_email" }, "submission_id,channel");
+    if (n) await enqueue("notify", { submissionId: s.id, notificationId: n.id, channel: "visitor_email" });
+  }
 }
 
 /** Queue one notification per available channel. Each one retries on its own. */
@@ -132,7 +142,7 @@ async function notify(job: Job) {
       const mail = notificationEmail(r, s, link);
       await sendEmail({ to: r.email, ...mail, labels: ["wicket", "notification"], priority: s.urgency !== "low" });
     } else if (channel === "visitor_email") {
-      const mail = visitorConfirmationEmail(r, s);
+      const mail = s.status === "declined" ? visitorDeclinedEmail(r, s) : visitorConfirmationEmail(r, s);
       const sent = await sendEmail({ to: s.visitor_email, ...mail, labels: ["wicket", "visitor"] });
       await setSub(s.id, { email_thread_id: sent.thread_id, last_email_message_id: sent.message_id });
     } else if (channel === "telegram") {

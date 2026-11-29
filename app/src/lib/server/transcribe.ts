@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { readFile, unlink } from "node:fs/promises";
 import { extname } from "node:path";
 import { promisify } from "node:util";
-import { connector, connectorJson, isConfigured } from "./connectors";
+import { connector, ConnectorError, connectorJson, isConfigured } from "./connectors";
 import { generateText } from "./gemini";
 
 type Transcript = { id: string; status: "queued" | "processing" | "completed" | "error"; text?: string; error?: string };
@@ -22,14 +22,14 @@ const MAX_INLINE = 5.5 * 1024 * 1024; // base64 grows it by a third; the Sprites
  * down, or errors, Gemini listens to the same audio instead. Only "nobody said anything"
  * is final; everything else is retried by the job queue.
  */
-export async function transcribeFile(path: string, opts: { timeoutMs?: number } = {}) {
+export async function transcribeFile(path: string, opts: { timeoutMs?: number; names?: string[] } = {}) {
   const audio = await readFile(path);
   if (audio.byteLength === 0) throw new TranscriptionError("empty recording", false);
 
   let firstErr: unknown = null;
   if (isConfigured("assemblyai") && audio.byteLength <= MAX_UPLOAD) {
     try {
-      return await assemblyai(audio, opts.timeoutMs);
+      return await assemblyai(audio, opts.timeoutMs, opts.names);
     } catch (err) {
       if (err instanceof TranscriptionError && err.message === "no speech detected") throw err;
       firstErr = err;
@@ -42,7 +42,7 @@ export async function transcribeFile(path: string, opts: { timeoutMs?: number } 
   return gemini(path, audio);
 }
 
-async function assemblyai(audio: Buffer, timeoutMs = 90_000) {
+async function assemblyai(audio: Buffer, timeoutMs = 90_000, names: string[] = []) {
   const upload = await connector("assemblyai", "/v2/upload", {
     method: "POST",
     headers: { "content-type": "application/octet-stream" },
@@ -55,16 +55,24 @@ async function assemblyai(audio: Buffer, timeoutMs = 90_000) {
     .map((m) => m.trim())
     .filter(Boolean);
 
+  const body = {
+    audio_url: upload.upload_url,
+    speech_models: models,
+    language_detection: true,
+    punctuate: true,
+    format_text: true,
+    disfluencies: false,
+  };
+  const terms = names.map((n) => n.trim()).filter((n) => n.length > 1).slice(0, 10);
+  // Key terms (like the door owner's name) are spelled right; if the model won't take them, go without.
   const created = await connectorJson<Transcript>("assemblyai", "/v2/transcript", {
     method: "POST",
-    json: {
-      audio_url: upload.upload_url,
-      speech_models: models,
-      language_detection: true,
-      punctuate: true,
-      format_text: true,
-      disfluencies: false,
-    },
+    json: terms.length ? { ...body, keyterms_prompt: terms } : body,
+  }).catch((err) => {
+    if (terms.length && err instanceof ConnectorError && err.status === 400) {
+      return connectorJson<Transcript>("assemblyai", "/v2/transcript", { method: "POST", json: body });
+    }
+    throw err;
   });
 
   const deadline = Date.now() + timeoutMs;

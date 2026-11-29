@@ -44,6 +44,20 @@ export async function generateText(opts: { system: string; parts: Part[]; temper
 }
 
 async function generate(body: unknown, timeoutMs = 60_000): Promise<string> {
+  // Low thinking keeps each ruling to a few seconds; if a model rejects the setting, retry without it.
+  const fast = (b: unknown) => {
+    const o = b as { generationConfig?: Record<string, unknown> };
+    return { ...o, generationConfig: { ...(o.generationConfig ?? {}), thinkingConfig: { thinkingLevel: "low" } } };
+  };
+  try {
+    return await generateOnce(fast(body), timeoutMs);
+  } catch (err) {
+    if (err instanceof ConnectorError && err.status === 400 && /thinking/i.test(err.message)) return generateOnce(body, timeoutMs);
+    throw err;
+  }
+}
+
+async function generateOnce(body: unknown, timeoutMs: number): Promise<string> {
   const models = [...new Set([MODEL(), FALLBACK()])];
   let last: unknown;
   for (const model of models) {

@@ -112,6 +112,9 @@ export type Verdict = {
   missing: string[];
   /** Owner email subject, written from the visitor's own words. */
   headline?: string;
+  /** What the Keeper tells the visitor, and how they could make a stronger case. */
+  feedback?: string;
+  improve?: string[];
   /** A short verbatim line from the visitor, shown in the owner's email. */
   quote?: string;
 };
@@ -128,6 +131,7 @@ export type Submission = {
   challenge_question: string | null;
   challenge_audio_path: string | null;
   challenge_answer: string | null;
+  proof_url: string | null;
   extracted: Record<string, unknown> | null;
   verdict: Verdict | null;
   summary: string | null;

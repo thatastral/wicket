@@ -47,6 +47,7 @@ export type CaseFile = {
   inputMode: "voice" | "text";
   transcript: string | null;
   challenge: { question: string; answer: string | null } | null;
+  proofUrl?: string | null;
   extracted: { who?: string; ask?: string; whyThisPerson?: string; offered?: string[]; linksMentioned?: string[] } | null;
   verdict: { decision: string; score: number; reasons: string[]; missing: string[] } | null;
   summary: string | null;

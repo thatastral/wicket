@@ -45,6 +45,8 @@ export const visitorSubmission = (s: Submission) => ({
   transcript: s.transcript,
   challengeQuestion: s.status === "challenge" ? s.challenge_question : null,
   challengeAnswer: s.challenge_answer,
+  feedback: s.verdict?.feedback ?? null,
+  improve: s.verdict?.improve ?? [],
   keeperLine: s.keeper_line,
   final: ["surfaced", "declined", "failed"].includes(s.status),
 });
@@ -65,6 +67,7 @@ export const reviewSubmission = (s: Submission, messages: Message[], notificatio
   inputMode: s.input_mode,
   transcript: s.transcript,
   challenge: s.challenge_question ? { question: s.challenge_question, answer: s.challenge_answer } : null,
+  proofUrl: s.proof_url,
   extracted: s.extracted,
   verdict: s.verdict,
   summary: s.summary,

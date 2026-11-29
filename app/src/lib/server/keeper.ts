@@ -135,6 +135,8 @@ keeperLine: one in-character sentence spoken to the visitor right now (max 30 wo
 
 export type FinalRuling = {
   verdict: Verdict;
+  feedback: string;
+  improve: string[];
   headline: string;
   summary: string;
   keeperLine: string;
@@ -151,6 +153,9 @@ ${criteriaBlock(r)}
 
 Make the final ruling on this case. Decision must be "qualify" or "decline" (no further challenges).
 ${s.challenge_question ? "Weigh the answer to your challenge heavily: a vague or evasive answer to a fair question is a reason to decline." : ""}
+${s.proof_url ? "The visitor attached a proof link. You may NOT open it; judge only whether a link of that kind plausibly backs their claim (e.g. a company site, a post, a repo, a deck) and say so in your reasons. Its presence is a point in their favour; its absence when proof was asked for is not." : ""}
+feedback: written straight to the visitor, plain and kind, 2-3 sentences, no persona: why the case passed or did not, referring to what they actually said.
+improve: if declined, 2-3 short concrete things that would make a stronger case next time (each under 14 words). If qualified, 1-2 tips for the conversation ahead.
 summary: for the owner, 2-3 plain sentences (no persona, no flourish): who, what they want, why it might matter. Max 60 words.
 urgency: "high" only if time-sensitive AND a strong fit; "low" if fine but can wait; else "normal". This decides how loudly the owner's phone is buzzed.
 headline: the email subject line the owner sees. You are now selling this visitor to the owner, like a trusted chief of staff flagging the one thing worth their time today. Write fresh copy from what the visitor said: lead with what is in it for the owner (the opportunity, the result, the money, the person), make it specific and intriguing so they want to open it, and keep it true to what was said. Never quote the visitor or reuse more than three of their words in a row; no quotation marks. 40-65 characters. Sentence case, no exclamation marks, no emoji, no ALL CAPS, no hype words like "amazing" or "game-changing". You may use the visitor's first name.
@@ -159,6 +164,7 @@ keeperLine: one in-character sentence to the visitor (max 30 words). If qualifie
       `<visitor>\nName: ${clean(s.visitor_name)}\n${clean(s.transcript ?? "")}\n</visitor>`,
       s.challenge_question ? `Your challenge: ${s.challenge_question}` : "",
       s.challenge_question ? `<visitor>\n${clean(s.challenge_answer ?? "(no answer)")}\n</visitor>` : "",
+      s.proof_url ? `Proof link (not opened): ${clean(s.proof_url)}` : "",
     ]
       .filter(Boolean)
       .join("\n"),
@@ -168,10 +174,12 @@ keeperLine: one in-character sentence to the visitor (max 30 words). If qualifie
         verdict: { ...verdictSchema, properties: { ...verdictSchema.properties, decision: { type: "STRING", enum: ["qualify", "decline"] } } },
         summary: str,
         headline: str,
+        feedback: str,
+        improve: strArr,
         keeperLine: str,
         urgency: { type: "STRING", enum: ["low", "normal", "high"] },
       },
-      required: ["verdict", "summary", "headline", "keeperLine", "urgency"],
+      required: ["verdict", "summary", "headline", "feedback", "improve", "keeperLine", "urgency"],
     },
   });
 }

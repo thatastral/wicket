@@ -88,6 +88,7 @@ ${reasons.length ? `${label("Why it got through")}
 <table role="presentation" cellpadding="0" cellspacing="0">${reasons
       .map((x) => `<tr><td style="vertical-align:top;padding:0 10px 8px 0;font-size:14px;line-height:21px;color:${INK}">&ndash;</td><td style="padding:0 0 8px;font-size:14px;line-height:21px;color:${INK}">${esc(x)}</td></tr>`)
       .join("")}</table>` : ""}
+${s.proof_url ? `${label("Proof they gave")}<p style="margin:0 0 8px;font-size:15px;line-height:22px"><a href="${esc(s.proof_url)}" style="color:${INK}">${esc(s.proof_url.replace(/^https?:\/\//, "").slice(0, 80))}</a></p><p style="margin:0;font-size:12px;color:${MUTED}">Not opened by the Keeper. Check it before you click.</p>` : ""}
 ${button(link, "Open the case")}`,
     footer: `The Keeper only writes when a case passes your rules. Replies go through Wicket, so your email address stays private.`,
   });
@@ -121,14 +122,25 @@ ${button(link, "Open the case")}`,
 
 // The visitor ------------------------------------------------------------------------
 
+const tips = (items: string[] | undefined) =>
+  items && items.length
+    ? `<table role="presentation" cellpadding="0" cellspacing="0">${items
+        .map((x) => `<tr><td style="vertical-align:top;padding:0 10px 8px 0;font-size:15px;line-height:22px;color:${INK}">&ndash;</td><td style="padding:0 0 8px;font-size:15px;line-height:22px;color:${INK}">${esc(x)}</td></tr>`)
+        .join("")}</table>`
+    : "";
+
+/** Access granted: what happens now, in plain words. */
 export function visitorConfirmationEmail(r: Recipient, s: Submission) {
-  const subject = `Your case is with ${r.display_name}`;
+  const subject = `Access granted: your case is with ${r.display_name}`;
+  const fb = s.verdict?.feedback;
   const text = [
     `Hello ${firstName(s.visitor_name)},`,
     "",
-    `Your case passed the Keeper and is now with ${r.display_name}.`,
+    `Your case passed the Keeper and is now with ${r.display_name}. They've been notified.`,
+    fb ? `\n${fb}` : "",
     "",
-    "A reply isn't guaranteed. If one comes, it arrives in this thread, and you can answer by replying here.",
+    "What happens next: if they answer, it arrives in this thread, and you can reply here directly. A reading is promised; a reply isn't.",
+    s.verdict?.improve?.length ? `\nFor the conversation ahead:\n${s.verdict.improve.map((x) => `- ${x}`).join("\n")}` : "",
     "",
     "As filed:",
     s.summary ?? "",
@@ -136,11 +148,41 @@ export function visitorConfirmationEmail(r: Recipient, s: Submission) {
   const html = shell({
     preview: `Your case passed the Keeper and is now with ${r.display_name}.`,
     body: `
-${kicker("Your case passed the Keeper")}${title(`With ${r.display_name}`, 24)}
-${para(`Hello ${firstName(s.visitor_name)}, the Keeper stamped your case and placed it on ${r.display_name}'s desk.`)}
-${para("A reply isn't guaranteed. If one comes, it arrives in this thread, and you can answer by replying here.", 15)}
-${s.summary ? `${label("As filed")}${para(s.summary, 15)}` : ""}`,
+${kicker("Access granted")}${title(`Your case is with ${r.display_name}`, 24)}
+${para(`Hello ${firstName(s.visitor_name)}, the Keeper stamped your case and placed it on ${r.display_name}'s desk. They've been notified.`)}
+${fb ? para(fb, 15) : ""}
+${label("What happens next")}${para("If they answer, it arrives in this thread, and you can reply here directly. A reading is promised; a reply isn't.", 15)}
+${s.verdict?.improve?.length ? `${label("For the conversation ahead")}${tips(s.verdict.improve)}` : ""}
+${s.summary ? `${label("As filed")}${para(s.summary, 15)}` : ""}<div style="height:20px">&nbsp;</div>`,
     footer: `Sent by the Keeper at Wicket on behalf of ${esc(r.display_name)}. Addresses on both sides stay private.`,
+  });
+  return { subject, text, html };
+}
+
+/** Not today: why, what would make a stronger case, and a way back to the door. */
+export function visitorDeclinedEmail(r: Recipient, s: Submission) {
+  const subject = `Not today: the Keeper's notes on your case for ${r.display_name}`;
+  const door = `${appUrl()}/w/${r.slug}`;
+  const fb = s.verdict?.feedback ?? "Your case didn't meet the rules this door is kept by.";
+  const text = [
+    `Hello ${firstName(s.visitor_name)},`,
+    "",
+    `The Keeper read your case for ${r.display_name} and it didn't get through this time.`,
+    "",
+    `Why: ${fb}`,
+    s.verdict?.improve?.length ? `\nTo make a stronger case:\n${s.verdict.improve.map((x) => `- ${x}`).join("\n")}` : "",
+    "",
+    `Knock again when you're ready: ${door}`,
+  ].join("\n");
+  const html = shell({
+    preview: "Why it didn't get through, and how to make a stronger case.",
+    body: `
+${kicker("Not today")}${title("The Keeper's notes on your case", 24)}
+${para(`Hello ${firstName(s.visitor_name)}, the Keeper read your case for ${r.display_name} and it didn't get through this time. It's kept on file, not thrown away.`)}
+${label("Why")}${para(fb, 15)}
+${s.verdict?.improve?.length ? `${label("To make a stronger case")}${tips(s.verdict.improve)}` : ""}
+${button(door, "Knock again")}`,
+    footer: `Sent by the Keeper at Wicket on behalf of ${esc(r.display_name)}. Your address stays private.`,
   });
   return { subject, text, html };
 }

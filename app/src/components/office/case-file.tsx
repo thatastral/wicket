@@ -167,6 +167,15 @@ export function CaseFileView({ id }: { id: string }) {
             <h2 className="font-flourish text-[15px] leading-tight text-ink/70 ">The Keeper&apos;s question</h2>
             <p className="mt-2 font-flourish text-[19px] leading-snug ">“{kase.challenge.question}”</p>
             <p className="mt-2 border-l-2 border-ink/25 pl-4 font-type text-[15px] leading-6">{kase.challenge.answer ?? "No answer given."}</p>
+            {kase.proofUrl && (
+              <p className="mt-3 font-type text-[13px] leading-5 text-ink/70">
+                Proof they gave:{" "}
+                <a href={kase.proofUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                  {kase.proofUrl}
+                </a>{" "}
+                <span className="text-ink/50">(not opened by the Keeper)</span>
+              </p>
+            )}
           </section>
         )}
 
