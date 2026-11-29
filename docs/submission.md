@@ -43,19 +43,19 @@ https://wicket-b63id.sprites.app (try a door at https://wicket-b63id.sprites.app
 _(your post link)_
 
 **Is there anything else you'd like the judges to know?**
-Built for the Weird Uncle Award. The Keeper is the agent, and he lives on one Fly.io Sprite. He hears visitors (AssemblyAI), asks one question and rules (Gemini), keeps his ledger (Supabase) and writes to both sides from his own inbox (AgentMail), all through Sprites connectors, so no API keys live on the Sprite. His voice lines were recorded once with ElevenLabs.
+Busy people get knocked on all day: DMs, cold emails, "quick calls". Wicket gives them a door with an AI agent behind it, the Keeper. Visitors plead their case out loud, he asks one pointed question, then rules. Only what matters reaches you, by email and a pinned Telegram ping, and every visitor gets his reasons, including what would make a stronger case.
 
-Under the theatre the plumbing is real: every case runs through a durable Postgres job queue with retries, every visitor gets an email with his reasons (and what to improve on a "not today"), owner and visitor replies share one email thread, and addresses stay private until both sides have spoken.
+He's a fussy old doorman with a rubber stamp who demands proof and "promises a reading, never a reply". Under the costume the plumbing is real: he lives on one Fly.io Sprite and hears visitors (AssemblyAI), asks and rules (Gemini), keeps his ledger (Supabase) and writes to both sides from his own inbox (AgentMail), all through Sprites connectors, so no API keys live on the Sprite. Every case runs through a durable Postgres job queue with retries, owner and visitor replies share one email thread, and addresses stay private until both sides have spoken. It's live and anyone can try it.
 
-The look changed late: the final arcade-noir UI (chunky outlines, a lit wicket door for the I in WICKET) replaced a darker film-noir first pass. That first UI is kept on the `ui-v1-noir` branch (tag `v1-noir-ui`) if you want to see the progression. Launch film: [video link]
+The first, darker UI is kept on the `ui-v1-noir` branch (tag `v1-noir-ui`) to show the progression. Launch film: [video link]
 
 ## Draft social post (tag @flydotio)
 
-> Busy people get knocked on all day. So I built them a smaller door.
+> Busy people get knocked on all day. So I built them a smaller door, with a fussy old doorman behind it.
 >
-> Meet the Keeper: an AI agent on a @flydotio Sprite who guards your door. Visitors plead their case out loud, he asks one question, then rules. The ones that matter reach you by email and a pinned Telegram ping. Everyone else gets his notes.
+> Meet the Keeper, an AI agent who guards your door. Knock, plead your case out loud, and he asks you one question. Then he stamps it: the ones that matter reach you, everyone else gets his notes.
 >
-> He hears with AssemblyAI, thinks with Gemini, keeps his ledger in Supabase and writes with AgentMail, all through Sprites connectors. #Hacksgiving
+> It's a real tool you can use today. Built on a @flydotio Sprite for #Hacksgiving.
 >
 > Knock: https://wicket-b63id.sprites.app/w/demo
 
