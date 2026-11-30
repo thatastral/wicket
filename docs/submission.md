@@ -28,7 +28,7 @@ _(leave blank; ibinoola@gmail.com is the Fly account)_
 Wicket (The Keeper)
 
 **What does your agent do? A sentence or two is perfect.**
-Wicket puts an AI agent, the Keeper, between you and the noise. Anyone who wants your attention has to knock and plead their case out loud; he asks one pointed question about why they need you, then rules: worthy cases reach your inbox and Telegram, and everyone else gets his reasons.
+Wicket (The Keeper) is an AI agent that stands between you and the noise. Anyone who wants your attention has to knock and plead their case out loud; he asks one pointed question about why they need you, then rules: worthy cases reach your inbox and Telegram, and everyone else gets his reasons.
 
 **Which Sprites connector (or connectors) did you use?**
 Google Gemini, AssemblyAI, Supabase Database and AgentMail (4 Sprites connectors; no API keys live on the Sprite). The Keeper's voice lines were recorded once with ElevenLabs and ship as audio files, so visits cost no voice credits.
@@ -43,7 +43,7 @@ https://wicket-b63id.sprites.app (try a door at https://wicket-b63id.sprites.app
 _(your post link)_
 
 **Is there anything else you'd like the judges to know?**
-Busy people get knocked on all day: DMs, cold emails, "quick calls". Wicket gives them a door with an AI agent behind it, the Keeper. Visitors plead their case out loud, he asks one pointed question, then rules. Only what matters reaches you, by email and a pinned Telegram ping, and every visitor gets his reasons, including what would make a stronger case.
+Busy people get knocked on all day: DMs, cold emails, "quick calls". Wicket (The Keeper) is the AI agent standing at their door. Visitors plead their case out loud, he asks one pointed question, then rules. Only what matters reaches you, by email and a pinned Telegram ping, and every visitor gets his reasons, including what would make a stronger case.
 
 He's a fussy old doorman with a rubber stamp who demands proof and "promises a reading, never a reply". Under the costume the plumbing is real: he lives on one Fly.io Sprite and hears visitors (AssemblyAI), asks and rules (Gemini), keeps his ledger (Supabase) and writes to both sides from his own inbox (AgentMail), all through Sprites connectors, so no API keys live on the Sprite. Every case runs through a durable Postgres job queue with retries, owner and visitor replies share one email thread, and addresses stay private until both sides have spoken. It's live and anyone can try it.
 
@@ -66,17 +66,11 @@ The first, darker UI is kept on the `ui-v1-noir` branch (tag `v1-noir-ui`) to sh
 - **Live case:** knock on your own door from another browser or phone, speak a short case, and answer the Keeper's question with a proof link. Within about a minute you get an email from "Wicket Keeper" (signed by the Keeper, Wicket's AI agent) and, if connected, a pinned Telegram message from him.
 - **Report** anything that breaks: the page, what you did, and what you saw.
 
-## X post (final draft, attach the film)
+## X post (final, single post; judges tagged on the video)
 
-> Your inbox has no doorman. So I built one.
+> Everyone wants your attention. So I hired a doorman.
 >
-> Meet the Keeper: an AI agent who stands between you and the noise. To reach you, people knock and plead their case out loud. He asks one hard question, then rules.
+> Wicket (The Keeper) is an AI agent who guards my door. To reach me, plead your case out loud and answer his one question. Worth it? It reaches me. Not? He tells you why.
 >
-> → Worth your time: it lands in your inbox + a pinned Telegram ping
-> → Not today: they get his reasons and how to make a stronger case
-> → Your email stays private until you both reply
->
-> Built on a @flydotio Sprite for #Hacksgiving.
-> Knock on a door: https://wicket-b63id.sprites.app/w/demo
->
-> @Box @pinecone @ollama @apify [TypeSafe AI handle] [judges' personal handles]
+> https://wicket-b63id.sprites.app/w/demo
+> Built on @flydotio #Hacksgiving
