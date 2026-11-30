@@ -28,7 +28,7 @@ _(leave blank; ibinoola@gmail.com is the Fly account)_
 Wicket
 
 **What does your agent do? A sentence or two is perfect.**
-The Keeper is an AI agent that guards your door. Visitors knock and plead their case out loud; he hears them, asks one pointed question and rules, then sends the worthy cases to your inbox and a pinned Telegram ping, and writes the rest a polite "not today" with his reasons.
+Wicket puts an AI agent, the Keeper, between you and the noise. Anyone who wants your attention has to knock and plead their case out loud; he asks one pointed question about why they need you, then rules: worthy cases reach your inbox and Telegram, and everyone else gets his reasons.
 
 **Which Sprites connector (or connectors) did you use?**
 Google Gemini, AssemblyAI, Supabase Database and AgentMail (4 Sprites connectors; no API keys live on the Sprite). The Keeper's voice lines were recorded once with ElevenLabs and ship as audio files, so visits cost no voice credits.
