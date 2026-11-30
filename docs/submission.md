@@ -25,7 +25,7 @@ ibinoola@gmail.com
 _(leave blank; ibinoola@gmail.com is the Fly account)_
 
 **What is your agent called?**
-Wicket
+Wicket (The Keeper)
 
 **What does your agent do? A sentence or two is perfect.**
 Wicket puts an AI agent, the Keeper, between you and the noise. Anyone who wants your attention has to knock and plead their case out loud; he asks one pointed question about why they need you, then rules: worthy cases reach your inbox and Telegram, and everyone else gets his reasons.
