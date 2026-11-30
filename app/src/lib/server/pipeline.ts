@@ -149,14 +149,24 @@ async function notify(job: Job) {
       if (!r.telegram_chat_id) throw new PermanentError("telegram not connected");
       const flag = s.urgency === "high" ? "🔔 Time-sensitive\n" : "";
       const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-      const sent = await telegram<{ message_id: number }>("sendMessage", {
+      const body = `${flag}<b>${esc(s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`)}</b>\n\n${esc((s.summary ?? "").slice(0, 700))}\n\n<i>From ${esc(s.visitor_name)}. Stamped by the Keeper, Wicket's AI agent.</i>`;
+      const reply_markup = link.startsWith("https://") ? { inline_keyboard: [[{ text: "Open the case", url: link }]] } : undefined;
+      // The case arrives as a card so it stands out in the chat list; plain text if the photo can't be sent.
+      const sent = await telegram<{ message_id: number }>("sendPhoto", {
         chat_id: r.telegram_chat_id,
+        photo: `${appUrl()}/brand/telegram-case.jpg`,
+        caption: body,
         parse_mode: "HTML",
-        text: `${flag}<b>${esc(s.verdict?.headline ?? `${s.visitor_name} passed the Keeper`)}</b>\n\n${esc(s.summary ?? "")}\n\n<i>From ${esc(s.visitor_name)}. Stamped by the Keeper, Wicket's AI agent.</i>`,
-        link_preview_options: { is_disabled: true },
-        reply_markup: link.startsWith("https://")
-          ? { inline_keyboard: [[{ text: "Open the case", url: link }]] }
-          : undefined,
+        reply_markup,
+      }).catch((e) => {
+        console.warn("[wicket] telegram photo failed, sending text", e instanceof Error ? e.message : e);
+        return telegram<{ message_id: number }>("sendMessage", {
+          chat_id: r.telegram_chat_id,
+          parse_mode: "HTML",
+          text: body,
+          link_preview_options: { is_disabled: true },
+          reply_markup,
+        });
       });
       // Pin it so it sits at the top of the chat until the owner answers. Best effort.
       await telegram("pinChatMessage", { chat_id: r.telegram_chat_id, message_id: sent.message_id, disable_notification: true })
