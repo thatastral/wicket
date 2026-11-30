@@ -279,6 +279,7 @@ CUES = [
 # Two pieces, both on the same beat phase (film beats at 0.1 + k*0.5): the hook from the top of the track,
 # then a splice inside the hard-cut breath (7.6) into the run that ends on the track's final hit (75.49 -> film 38.6).
 MUSIC_FILE = IN / "music/the-triple-move-9jackjack8.mp3"
+MASTER_DB = 3.8
 MUSIC_A, MUSIC_SPLICE, MUSIC_B, MUSIC_DB = 2.39, 7.6, 75.49 - 38.6 + 7.6, -24
 
 def mix(name="c"):
@@ -286,7 +287,7 @@ def mix(name="c"):
     fc, labels = [], []
     xf = 0.06
     # duck lightly under each Keeper line only
-    duck = "*".join(f"(1-0.6*max(0,min(1,min((t-{t - 0.15:.2f})/0.15,({t + (b - a):.2f}+0.1-t)/0.25))))" for a, b, t in PHRASES)
+    duck = "*".join(f"(1-0.42*max(0,min(1,min((t-{t - 0.15:.2f})/0.15,({t + (b - a):.2f}+0.1-t)/0.25))))" for a, b, t in PHRASES)
     fc.append(f"[0:a]atrim={MUSIC_A}:{MUSIC_A + MUSIC_SPLICE + xf},asetpts=PTS-STARTPTS,aresample=48000[ma];"
               f"[1:a]atrim={MUSIC_B}:{MUSIC_B + DUR - MUSIC_SPLICE},asetpts=PTS-STARTPTS,aresample=48000[mb];"
               f"[ma][mb]acrossfade=d={xf}:c1=tri:c2=tri,atrim=0:{DUR},volume={MUSIC_DB}dB,"
@@ -306,7 +307,7 @@ def mix(name="c"):
         fc.append(f"[{idx}:a]aresample=48000,{tr}{fx}volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[s{idx}]")
         labels.append(f"[s{idx}]"); idx += 1
     fc.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0,"
-              f"atrim=0:{DUR},loudnorm=I=-15:TP=-1.5:LRA=11[a]")
+              f"atrim=0:{DUR},volume={MASTER_DB}dB,alimiter=limit=0.89:level=false[a]")
     out = CACHE / "mix-c.wav"
     run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "[a]", "-ar", "48000", out])
     return out
